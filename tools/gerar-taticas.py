@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Gera candidatos a exercícios de "tensão de peões" e grava em JSONL.
 
-O Stockfish joga partidas contra si mesmo a partir de aberturas conhecidas. Sempre
-que um lance de peão oferece uma troca (peão contra peão), a posição é analisada em
-todas as opções. Só fica se uma das três decisões for claramente melhor:
+O Stockfish joga partidas contra si mesmo a partir de aberturas conhecidas. Em cada
+posição, os lances de peão que oferecem uma troca (peão contra peão) são analisados em
+todas as respostas. Só fica se uma das três decisões for claramente melhor:
   c = capturar com o peão, a = avançar o peão que podia capturar, i = ignorar.
 
 Uso: pip install chess; python3 tools/gerar-taticas.py --minutos 20 --saida cand.jsonl
@@ -65,6 +65,33 @@ def interesting(b, last, ev, gap):
     if len(ok) > 3: return None
     return k, m, cp, win(cp) - win(cp2), fronts
 
+def examine(eng, b, last, only, seen, rnd, before):
+    """Analisa a posição depois da oferta `last`; devolve o registro ou None."""
+    key = b.board_fen()
+    if key in seen or b.is_check() or b.is_game_over() or not offered(b, last): return None
+    seen.add(key)
+    # filtro rápido: o melhor lance é de uma decisão procurada e a oferta não é um erro grosseiro
+    quick = eng.analyse(b, chess.engine.Limit(depth=8))
+    fronts = {m.from_square for m in offered(b, last)}
+    if not quick.get("pv") or classify(b, quick["pv"][0], fronts) not in only: return None
+    if win(before) - win(-score(quick, b.turn)) > 0.2: return None
+    r = interesting(b, last, evaluate(eng, b, chess.engine.Limit(depth=10)), 0.08)
+    # capturas são muito mais comuns: guarda só parte delas para equilibrar
+    if not r or r[0] not in only or (r[0] == "c" and len(only) > 1 and rnd.random() < 0.6): return None
+    ev = evaluate(eng, b, chess.engine.Limit(depth=17, time=12))
+    r = interesting(b, last, ev, 0.08)
+    if not r or r[0] not in only: return None
+    k, _, _, _, fronts = r
+    lines = {}
+    for kk, (mv, _) in by_cat(b, ev, fronts).items():
+        i = eng.analyse(b, chess.engine.Limit(depth=22, time=12), root_moves=[mv])
+        lines[kk] = {"cp": score(i, b.turn), "pv": [x.uci() for x in i["pv"]]}
+    gap = min(win(lines[k]["cp"]) - win(v["cp"]) for kk, v in lines.items() if kk != k)
+    if gap < 0.08: return None
+    prev = b.copy(); prev.pop()
+    return {"fen": prev.fen(), "last": last.uci(), "cat": k, "phase": phase(b), "ply": b.ply(),
+            "gap": round(gap, 3), "lines": lines, "evals": {x.uci(): v for x, v in ev.items()}}
+
 def worker(idx, seconds, out, lock, seed, only):
     rnd = random.Random(seed * 1000 + idx)
     book = json.loads((ROOT / "openings.json").read_text())["n"]
@@ -88,29 +115,16 @@ def worker(idx, seconds, out, lock, seed, only):
             if abs(top) > 900: break
             w = [math.exp((score(i, b.turn) - top) / 20) for i in infos]
             m = rnd.choices([i["pv"][0] for i in infos], w)[0]
-            pawn = b.piece_type_at(m.from_square) == chess.PAWN
+            # todas as ofertas de troca plausíveis nesta posição, não só a que foi jogada
+            for off in [x for x in b.legal_moves if b.piece_type_at(x.from_square) == chess.PAWN]:
+                if time.time() > end: break
+                b.push(off)
+                rec = examine(eng, b, off, only, seen, rnd, top)
+                b.pop()
+                if rec:
+                    with lock, open(out, "a") as f: f.write(json.dumps(rec) + "\n")
+                    break
             b.push(m)
-            key = b.board_fen()
-            if not pawn or key in seen or b.is_check() or b.is_game_over() or not offered(b, m): continue
-            seen.add(key)
-            r = interesting(b, m, evaluate(eng, b, chess.engine.Limit(depth=10)), 0.08)
-            # capturas são muito mais comuns: guarda só parte delas para equilibrar
-            if not r or r[0] not in only or (r[0] == "c" and len(only) > 1 and rnd.random() < 0.6): continue
-            ev = evaluate(eng, b, chess.engine.Limit(depth=17, time=12))
-            r = interesting(b, m, ev, 0.08)
-            if not r or r[0] not in only: continue
-            k, best, cp, gap, fronts = r
-            lines = {}
-            for kk, (mv, _) in by_cat(b, ev, fronts).items():
-                i = eng.analyse(b, chess.engine.Limit(depth=22, time=12), root_moves=[mv])
-                lines[kk] = {"cp": score(i, b.turn), "pv": [x.uci() for x in i["pv"]]}
-            cps = {kk: win(v["cp"]) for kk, v in lines.items()}
-            if any(cps[k] - v < 0.08 for kk, v in cps.items() if kk != k): continue
-            prev = b.copy(); prev.pop()
-            rec = {"fen": prev.fen(), "last": m.uci(), "cat": k, "phase": phase(b), "ply": b.ply(),
-                   "gap": round(min(cps[k] - v for kk, v in cps.items() if kk != k), 3),
-                   "lines": lines, "evals": {x.uci(): v for x, v in ev.items()}}
-            with lock, open(out, "a") as f: f.write(json.dumps(rec) + "\n")
     eng.quit()
 
 if __name__ == "__main__":
