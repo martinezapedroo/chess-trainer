@@ -216,6 +216,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
       <label class="tog"><input type="checkbox" id="hide"> Modo treino (esconder dicas na minha vez)</label>
       <label class="tog" title="Tecla A"><input type="checkbox" id="arrows-on" checked> Mostrar setas</label>
       <label class="tog" title="Melhor lance, imprecisão, erro…"><input type="checkbox" id="grade-on" checked> Avaliar lances</label>
+      <label class="tog" title="Ao clicar numa peça: verde é bom, cinza é neutro, vermelho perde material"><input type="checkbox" id="dots-on" checked> Colorir casas possíveis</label>
     </div>
     <div id="botdlg" class="botdlg" hidden role="dialog" aria-labelledby="botdlg-t"></div>
     <div id="moves"></div>
@@ -4419,6 +4420,7 @@ const S = {
   engineView: null,      // {fen, lines, depth}
   showLines: false,
   hideSuggest: (() => { try { return localStorage.getItem('xadrez-esconder-lances') === '1'; } catch (e) { return false; } })(),
+  colorDots: (() => { try { return localStorage.getItem('xadrez-colorir-casas') !== '0'; } catch (e) { return true; } })(),
   showArrows: (() => { try { return localStorage.getItem('xadrez-setas') !== '0'; } catch (e) { return true; } })(),
 };
 const LEVELS = [
@@ -4992,7 +4994,7 @@ function renderBoard() {
     if (targets.has(sq)) {
       const o = targets.get(sq);
       const dot = document.createElement('i');
-      const showQuality = !(S.hideMyHints && g.turn() === S.me && !S.revealOnce);
+      const showQuality = S.colorDots && !(S.hideMyHints && g.turn() === S.me && !S.revealOnce);
       dot.className = 'dot ' + (p ? 'cap ' : '') + (showQuality ? o.cls : 'ok');
       d.appendChild(dot);
     }
@@ -5600,7 +5602,7 @@ function renderPositionPlan() {
     else if (hidden) html += '<p class="muted">Modo treino ativo: clique em "Mostrar dica" para ver a avaliação das casas.</p>';
     else {
       html += '<ul class="plist">' + list.slice(0, 6).map(o => `<li class="h-${o.cls}"><b>${SAN_PT(o.m.san)}</b> <span>${o.reasons.slice(0, 3).map(esc).join(' · ') || 'Lance neutro'}</span></li>`).join('') + '</ul>';
-      html += '<p class="muted small">Pontos no tabuleiro: <span class="lg good"></span> bons · <span class="lg ok"></span> neutros · <span class="lg bad"></span> perdem material</p>';
+      if (S.colorDots) html += '<p class="muted small">Pontos no tabuleiro: <span class="lg good"></span> bons · <span class="lg ok"></span> neutros · <span class="lg bad"></span> perdem material</p>';
     }
     html += '</div>';
   } else {
@@ -5747,6 +5749,12 @@ $('level').onchange = e => { S.level = +e.target.value; };
 $('flip').onclick = () => { S.flipped = !S.flipped; renderBoard(); };
 $('auto').onchange = e => { S.autoOpp = e.target.checked; maybeAuto(); renderPanels(); };
 $('hide').onchange = e => { S.hideMyHints = e.target.checked; refresh(); };
+$('dots-on').checked = S.colorDots;
+$('dots-on').onchange = e => {
+  S.colorDots = e.target.checked;
+  try { localStorage.setItem('xadrez-colorir-casas', S.colorDots ? '1' : '0'); } catch (err) {}
+  renderBoard(); renderPanels();
+};
 $('arrows-on').checked = S.showArrows;
 $('arrows-on').onchange = e => {
   S.showArrows = e.target.checked;
