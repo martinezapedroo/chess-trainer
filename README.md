@@ -8,6 +8,7 @@ Site para estudar xadrez no navegador, sem servidor e sem instalação.
 - **Stockfish no navegador**: avaliação da posição, melhores linhas, classificação de cada lance (melhor, imprecisão, erro, capivarada) e revisão da partida inteira.
 - **Jogar contra o bot**: a partir de qualquer posição (atual, inicial, FEN/PGN ou fim de uma linha treinada), com 5 níveis.
 - **Treinar aberturas**: Gambito do Rei e Gambito da Dama, linha por linha. Primeiro você aprende seguindo as setas, depois pratica sem ajuda. Inclui linhas principais e erros possíveis do adversário.
+- **Treinar táticas**: exercícios por tema, resolvidos no tabuleiro. O primeiro tema é **tensão de peões**: o adversário oferece uma troca e você decide entre capturar, avançar ou ignorar. Depois de cada exercício, o site compara as três opções com as linhas do Stockfish e mostra em qual decisão você mais erra.
 - **Aparência**: cores do tabuleiro, estilos de peças, som e animação.
 
 O progresso e as preferências ficam salvos no `localStorage` do navegador.
@@ -35,12 +36,29 @@ O arquivo `.nojekyll` evita que o GitHub Pages processe os arquivos.
 | --- | --- |
 | `index.html` | Página principal: tabuleiro, análise, Stockfish, bot (o código principal e o chess.js estão embutidos aqui) |
 | `trainer.js` / `trainer.css` | Modo "Treinar aberturas" |
+| `tactics.js` | Modo "Treinar táticas" (para adicionar um tema, acrescente um item em `THEMES`) |
+| `tactics-tensao-peoes.json` | Exercícios de tensão de peões, já analisados (não precisam do motor no navegador) |
+| `tools/` | Scripts que geram os exercícios com o Stockfish; o site não depende deles |
 | `courses.js` | Linhas e notas das aberturas (para adicionar uma abertura, acrescente um item em `TR_COURSES`) |
 | `theme.js` | Aparência, som e animação |
 | `chess.js` | Regras do xadrez ([chess.js](https://github.com/jhlywa/chess.js), BSD-2-Clause) usada pelo treino |
 | `openings.json` | Nomes de aberturas ([lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), CC0) |
 | `engine/` | [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19 lite (GPL-3.0) |
 | `pieces-*.svg` | Desenhos das peças |
+
+## Gerar mais exercícios
+
+Precisa de Python, `pip install chess` e do `stockfish` instalado no sistema:
+
+```bash
+python3 tools/gerar-taticas.py --minutos 20 --semente 1 --saida cand.jsonl
+```
+
+```bash
+python3 tools/montar-taticas.py cand.jsonl
+```
+
+O segundo comando substitui o `tactics-tensao-peoes.json` inteiro: passe todos os arquivos de candidatos que quiser manter. Use outra semente para obter posições novas e `--decisoes a` para gerar só exercícios de avançar, que são os mais raros.
 
 ## Licenças
 

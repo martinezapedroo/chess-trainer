@@ -2,9 +2,9 @@
 .mode-btn{border:0;background:transparent;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
 .mode-btn.on{background:var(--accent);color:#fff}
 header .hleft{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-#trainer{display:grid;grid-template-columns:minmax(300px,600px) minmax(320px,460px);gap:26px;justify-content:center;padding:20px 22px 40px;align-items:start}
-body:not(.mode-trainer) #trainer{display:none}
-body.mode-trainer main, body.mode-trainer header .controls{display:none}
+#trainer,#tactics{display:grid;grid-template-columns:minmax(300px,600px) minmax(320px,460px);gap:26px;justify-content:center;padding:20px 22px 40px;align-items:start}
+body:not(.mode-trainer) #trainer,body:not(.mode-tactics) #tactics{display:none}
+body:is(.mode-trainer,.mode-tactics) :is(main,header .controls){display:none}
 .tboard{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
 .tarrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .sq.wrong::after{content:"";position:absolute;inset:0;background:rgba(192,57,43,.55)}
@@ -41,7 +41,7 @@ body.mode-trainer main, body.mode-trainer header .controls{display:none}
 .tm.done{font-weight:600}
 .tdone{background:#f7f4ec;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
 .tdone h4{margin:0 0 4px;font-family:var(--serif);font-size:17px}
-@media (max-width:920px){#trainer{grid-template-columns:1fr;padding:14px}#trainer .left{position:static}.modes{margin-left:0}}
+@media (max-width:920px){#trainer,#tactics{grid-template-columns:minmax(0,1fr);padding:14px}.modes{margin-left:0}}
 /* casas sempre do mesmo tamanho: o conteúdo (peça, ponto, destaque) não pode alargar a coluna */
 #board,.tboard{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))}
 #board .sq,.tboard .sq{min-width:0;min-height:0;overflow:hidden}
@@ -59,7 +59,7 @@ body.mode-trainer main, body.mode-trainer header .controls{display:none}
 @media (prefers-reduced-motion:reduce){.tdone-ov,.tdone-card{animation:none}}
 
 /* botões desabilitados do treino: cursor de "não permitido", não de "carregando" */
-#trainer .btn:disabled{cursor:not-allowed}
+#trainer .btn:disabled,#tactics .btn:disabled{cursor:not-allowed}
 /* jogar contra o bot */
 .botbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#e3f1e7;border:1px solid #b9d9c3;border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:13.5px}
 .botbar[hidden],.botdlg[hidden]{display:none}
@@ -72,3 +72,17 @@ body.mode-trainer main, body.mode-trainer header .controls{display:none}
 .botopt input{accent-color:var(--accent)}
 .botlvls{display:flex;flex-wrap:wrap;gap:4px 14px}
 .botdlg textarea{min-height:60px;margin-top:4px}
+
+/* treino de táticas */
+#tactics .tlname{margin:12px 0 8px}
+.pdec{margin:8px 0 12px;padding-left:20px;font-size:14px}.pdec li{margin:3px 0}
+.pphase{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.pst{display:grid;grid-template-columns:76px 1fr 72px;align-items:center;gap:10px;font-size:13.5px;padding:3px 0}
+.pst .tbar{max-width:none}
+.popt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.popt.best{border-color:var(--chance);background:#f0f7f2}
+.popt-h{display:flex;justify-content:space-between;align-items:center}
+.popt p{margin:4px 0 6px;font-size:13.8px}
+.pl{line-height:1.9}
+.pl-mv{border:0;background:none;font:inherit;font-size:13.5px;color:var(--ink);padding:1px 4px;border-radius:4px;cursor:pointer}
+.pl-mv:hover{background:#e9e3d5}.pl-mv.cur{background:#d6e8cb;font-weight:600}
