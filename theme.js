@@ -117,13 +117,13 @@ css.textContent = `
 .ghost.svgpc,.ghost .svgpc{width:100%;height:100%}
 .promo-in .pc.svgpc{width:62px;height:62px;padding:6px}
 .look-wrap{position:relative}
-#arrows,#tarrows{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.55))}
-:is(#arrows,#tarrows) [stroke="#3f8f5f"]{stroke:var(--ar-me)}:is(#arrows,#tarrows) [fill="#3f8f5f"]{fill:var(--ar-me)}
-:is(#arrows,#tarrows) [stroke="#4a7fb5"]{stroke:var(--ar-opp)}:is(#arrows,#tarrows) [fill="#4a7fb5"]{fill:var(--ar-opp)}
-:is(#arrows,#tarrows) [stroke="#c8642a"]{stroke:var(--ar-eng)}:is(#arrows,#tarrows) [fill="#c8642a"]{fill:var(--ar-eng)}
-:is(#arrows,#tarrows) [stroke="#e8a33d"]{stroke:var(--ar-hov)}:is(#arrows,#tarrows) [fill="#e8a33d"]{fill:var(--ar-hov)}
-:is(#arrows,#tarrows) g[opacity="0.55"]{opacity:.78}
-:is(#arrows,#tarrows) g:not([opacity="0.55"]){opacity:.95}
+#arrows,#tarrows,#parrows{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+:is(#arrows,#tarrows,#parrows) [stroke="#3f8f5f"]{stroke:var(--ar-me)}:is(#arrows,#tarrows,#parrows) [fill="#3f8f5f"]{fill:var(--ar-me)}
+:is(#arrows,#tarrows,#parrows) [stroke="#4a7fb5"]{stroke:var(--ar-opp)}:is(#arrows,#tarrows,#parrows) [fill="#4a7fb5"]{fill:var(--ar-opp)}
+:is(#arrows,#tarrows,#parrows) [stroke="#c8642a"]{stroke:var(--ar-eng)}:is(#arrows,#tarrows,#parrows) [fill="#c8642a"]{fill:var(--ar-eng)}
+:is(#arrows,#tarrows,#parrows) [stroke="#e8a33d"]{stroke:var(--ar-hov)}:is(#arrows,#tarrows,#parrows) [fill="#e8a33d"]{fill:var(--ar-hov)}
+:is(#arrows,#tarrows,#parrows) g[opacity="0.55"]{opacity:.78}
+:is(#arrows,#tarrows,#parrows) g:not([opacity="0.55"]){opacity:.95}
 .look-btn{display:inline-flex;align-items:center;gap:6px}
 .look-btn .sw{display:inline-grid;grid-template-columns:7px 7px;grid-template-rows:7px 7px;border-radius:2px;overflow:hidden}
 .look-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:300;width:min(420px,92vw);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 12px 32px -12px rgba(30,40,30,.35)}
@@ -164,7 +164,7 @@ function renderPop() {
     <button class="look-opt ${s[0] === (pref.soundType || 'classico') ? 'on' : ''}" data-snd="${s[0]}" aria-pressed="${s[0] === (pref.soundType || 'classico')}"><b>${s[1]}</b><span style="color:var(--muted)">${s[2]}</span></button>`).join('')}</div>
     <p class="look-note" style="margin-top:6px">Clique num som para ouvir um lance e uma captura.</p>
     <h4 style="margin-top:14px">Lances</h4><div class="row"><label class="tog"><input type="checkbox" id="lk-sound" ${pref.sound !== false ? 'checked' : ''}> Som das peças</label><label class="tog"><input type="checkbox" id="lk-anim" ${pref.anim !== false ? 'checked' : ''}> Animação</label></div>
-    <p class="look-note">A escolha vale para os dois tabuleiros e fica salva neste navegador. Peças Clássicas: CC BY-SA 3.0 (Wikimedia, Cburnett). Staunty: CC BY-NC-SA 4.0 (Lichess).</p>`;
+    <p class="look-note">A escolha vale para todos os tabuleiros e fica salva neste navegador. Peças Clássicas: CC BY-SA 3.0 (Wikimedia, Cburnett). Staunty: CC BY-NC-SA 4.0 (Lichess).</p>`;
   // pré-visualização de cada conjunto com o próprio desenho
   SETS.forEach(s => {
     const box = pop.querySelector(`[data-preview="${s[0]}"]`);
@@ -296,6 +296,7 @@ watchBoard(document.getElementById('board'));
   if (cb) { cb.checked = on; cb.onchange = () => setGrade(cb.checked); }
 }
 watchBoard(document.getElementById('tboard'));
+watchBoard(document.getElementById('pboard'));
 
 // ---------- página parada: os painéis não podem encolher a página a cada lance ----------
 {

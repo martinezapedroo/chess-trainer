@@ -38,7 +38,9 @@ import { TR_COURSES } from './courses.js';
   function setMode(m) {
     document.body.classList.toggle('mode-trainer', m === 'trainer');
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    document.body.classList.toggle('mode-tactics', m === 'tactics');
     if (m === 'trainer') { renderTrainer(); }
+    document.dispatchEvent(new CustomEvent('modechange', { detail: m }));
   }
   document.querySelectorAll('.mode-btn').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 

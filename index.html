@@ -183,7 +183,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
 <body>
 <header>
   <div class="hleft"><h1>Treinador de <span>Aberturas & Planos</span></h1>
-    <div class="modes" role="tablist"><button class="mode-btn on" data-mode="play">Jogar e analisar</button><button class="mode-btn" data-mode="trainer">Treinar aberturas</button></div></div>
+    <div class="modes" role="tablist"><button class="mode-btn on" data-mode="play">Jogar e analisar</button><button class="mode-btn" data-mode="trainer">Treinar aberturas</button><button class="mode-btn" data-mode="tactics">Treinar táticas</button></div></div>
   <div class="controls">
     <div class="seg" role="group" aria-label="Jogar de">
       <button class="side-btn on" data-c="w">Treinar de Brancas</button>
@@ -246,7 +246,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
   </div>
   <section class="right" id="tpanel"></section>
 </section>
+<section id="tactics">
+  <div class="left">
+    <div class="statusbar"><span id="pstatus"></span></div>
+    <div class="board-wrap">
+      <div id="pboard" class="tboard"></div>
+      <svg id="parrows" class="tarrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="under"><button class="btn" id="pflip" title="Girar o tabuleiro">⇅ Girar</button></div>
+  </div>
+  <section class="right" id="ppanel"></section>
+</section>
 <script type="module" src="trainer.js"></script>
+<script type="module" src="tactics.js"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>
 <script type="module">
@@ -5717,6 +5729,7 @@ $('arrows-on').onchange = e => {
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => { S.tab = t.dataset.tab; renderPanels(); });
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'TEXTAREA') return;
+  if (document.body.classList.contains('mode-tactics')) return; // tactics.js tem os próprios atalhos
   if (e.key === 'ArrowLeft') $('back').click();
   if (e.key === 'ArrowRight') $('fwd').click();
   if (e.key === 'f') $('flip').click();
