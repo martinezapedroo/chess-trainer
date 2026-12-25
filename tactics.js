@@ -73,7 +73,7 @@ const THEMES = [
       if (last && (last.from === sq || last.to === sq)) d.classList.add('last');
       if (S.sel === sq) d.classList.add('sel');
       if (S.wrongSq === sq) d.classList.add('wrong');
-      if (S.state === 'play' && !S.peek && S.hint >= 2 && best.slice(0, 2) === sq) d.classList.add('hintsq');
+      if (S.state === 'play' && !S.peek && S.hint && best.slice(0, 2) === sq) d.classList.add('hintsq');
       const p = g.get(sq);
       if (p) {
         const s = document.createElement('span');
@@ -280,15 +280,22 @@ const THEMES = [
       delete PROG[S.theme.id]; save(); render();
     });
   }
+  // 1ª dica: a peça; 2ª dica: a decisão
+  const PIECE = { p: 'o peão', n: 'o cavalo', b: 'o bispo', r: 'a torre', q: 'a dama', k: 'o rei' };
+  function hintPiece(pz) {
+    const g = new Chess(pz.fen), from = pz.lines[pz.cat].uci.slice(0, 2);
+    g.move(pz.last);
+    return `${PIECE[g.get(from).type]} de ${from}`;
+  }
   function renderPuzzle() {
     const pz = S.pz, head = `<div class="thead"><button class="linkbtn" id="pexit">← ${S.theme.name}</button><span class="tbadge n">${PHASES[pz.phase]}</span><span class="tbadge n">${LEVELS[pz.lvl]}</span></div>`;
     if (S.state !== 'solved') {
       status.textContent = S.state === 'intro' ? 'O adversário vai jogar…' : S.peek ? 'Vendo a posição antes do lance do adversário' : `Sua vez · você joga de ${colorName(S.color)}`;
-      const hint = S.hint ? `<div class="tmsg learn" style="margin-top:8px">Dica: a melhor decisão aqui é <b>${DEC[pz.cat].inf}</b>.${S.hint > 1 ? ' A peça certa está destacada.' : ''}</div>` : '';
+      const hint = S.hint ? `<div class="tmsg learn" style="margin-top:8px">Dica: jogue com <b>${hintPiece(pz)}</b>, a peça destacada no tabuleiro.${S.hint > 1 ? ` A melhor decisão aqui é <b>${DEC[pz.cat].inf}</b>.` : ''}</div>` : '';
       panel.innerHTML = `<div class="panel">${head}
         <h3 class="tlname">Capturar, avançar ou ignorar?</h3>
         <div class="tmsg ${S.msg ? S.msg.kind : 'info'}" role="status">${S.msg ? S.msg.html : `O adversário ${S.state === 'intro' ? 'vai oferecer' : `jogou <b>${fig(pz.lastSan)}</b> e oferece`} uma troca de peões. Jogue o melhor lance no tabuleiro.`}</div>${hint}
-        <div class="row" style="margin-top:12px"><button class="btn sm" id="phint" ${S.state === 'play' && S.hint < 2 ? '' : 'disabled'}>Dica</button><button class="btn sm" id="psol" ${S.state === 'play' ? '' : 'disabled'}>Ver solução</button></div></div>`;
+        <div class="row" style="margin-top:12px"><button class="btn sm" id="phint" ${S.state === 'play' && S.hint < 2 ? '' : 'disabled'}>${S.hint ? 'Mais uma dica' : 'Dica'}</button><button class="btn sm" id="psol" ${S.state === 'play' ? '' : 'disabled'}>Ver solução</button></div></div>`;
       on('#phint', () => { record(false, null); S.hint++; S.peek = false; render(); });
       on('#psol', reveal);
     } else {
