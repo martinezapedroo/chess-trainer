@@ -132,6 +132,7 @@ import { TR_COURSES } from './courses.js';
     const sq = el.dataset.sq, p = T.g.get(sq);
     if (T.sel && T.sel !== sq && tryUserMove(T.sel, sq)) return;
     if (p && p.color === T.g.turn()) {
+      const again = T.sel === sq;
       T.sel = sq; renderBoard();
       const pc = boardEl.querySelector(`.sq[data-sq="${sq}"] .pc`);
       if (pc) {
@@ -141,7 +142,7 @@ import { TR_COURSES } from './courses.js';
         ghost.style.fontSize = getComputedStyle(pc).fontSize;
         ghost.style.opacity = 0;
         document.body.appendChild(ghost);
-        drag = { from: sq, ghost, size, moved: false, x0: e.clientX, y0: e.clientY, pc };
+        drag = { from: sq, again, ghost, size, moved: false, x0: e.clientX, y0: e.clientY, pc };
         boardEl.setPointerCapture(e.pointerId);
       }
     } else { T.sel = null; renderBoard(); }
@@ -159,6 +160,7 @@ import { TR_COURSES } from './courses.js';
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const sqEl = el && el.closest && el.closest('.sq');
     if (d.moved && sqEl && sqEl.dataset.sq !== d.from && tryUserMove(d.from, sqEl.dataset.sq)) return;
+    if (d.again && !d.moved) T.sel = null; // segundo clique na mesma peça: tira a seleção
     renderBoard();
   });
   boardEl.addEventListener('pointercancel', () => { if (drag) { drag.ghost.remove(); drag = null; renderBoard(); } });
