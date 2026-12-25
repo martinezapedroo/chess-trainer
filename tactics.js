@@ -107,13 +107,14 @@ const THEMES = [
     const sq = el.dataset.sq, p = S.g.get(sq);
     if (S.sel && S.sel !== sq && tryMove(S.sel, sq)) return;
     if (!p || p.color !== S.color) { S.sel = null; renderBoard(); return; }
+    const again = S.sel === sq;
     S.sel = sq; renderBoard();
     const pc = boardEl.querySelector(`.sq[data-sq="${sq}"] .pc`);
     const size = el.getBoundingClientRect().width, ghost = pc.cloneNode(true);
     ghost.classList.add('ghost');
     ghost.style.cssText = `width:${size}px;height:${size}px;font-size:${getComputedStyle(pc).fontSize};opacity:0`;
     document.body.appendChild(ghost);
-    drag = { from: sq, ghost, size, moved: false, x0: e.clientX, y0: e.clientY, pc };
+    drag = { from: sq, again, ghost, size, moved: false, x0: e.clientX, y0: e.clientY, pc };
     boardEl.setPointerCapture(e.pointerId);
   });
   boardEl.addEventListener('pointermove', e => {
@@ -128,6 +129,7 @@ const THEMES = [
     const d = drag; drag = null; d.ghost.remove();
     const at = document.elementFromPoint(e.clientX, e.clientY), sqEl = at && at.closest('#pboard .sq');
     if (d.moved && sqEl && sqEl.dataset.sq !== d.from && tryMove(d.from, sqEl.dataset.sq)) return;
+    if (d.again && !d.moved) S.sel = null; // segundo clique na mesma peça: tira a seleção
     renderBoard();
   });
   boardEl.addEventListener('pointercancel', () => { if (drag) { drag.ghost.remove(); drag = null; renderBoard(); } });

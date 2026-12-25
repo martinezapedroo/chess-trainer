@@ -258,8 +258,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
   <section class="right" id="ppanel"></section>
 </section>
 <!-- aumente o ?v= (aqui, no trainer.css e no import de theme.js) ao mudar esses arquivos, para o navegador não misturar versões -->
-<script type="module" src="trainer.js?v=4"></script>
-<script type="module" src="tactics.js?v=5"></script>
+<script type="module" src="trainer.js?v=5"></script>
+<script type="module" src="tactics.js?v=6"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>
 <script type="module">
@@ -5041,6 +5041,7 @@ boardEl.addEventListener('pointerdown', e => {
   const p = S.game.get(sq);
   if (S.selected && S.selected !== sq && tryMove(S.selected, sq)) return;
   if (p && p.color === S.game.turn() && !(S.autoOpp && S.game.turn() !== S.me)) {
+    const again = S.selected === sq;
     S.selected = sq;
     renderBoard(); renderPanels();
     const pc = boardEl.querySelector(`.sq[data-sq="${sq}"] .pc`);
@@ -5051,7 +5052,7 @@ boardEl.addEventListener('pointerdown', e => {
       ghost.style.width = ghost.style.height = size + 'px';
       ghost.style.fontSize = getComputedStyle(pc).fontSize;
       document.body.appendChild(ghost);
-      drag = { from: sq, ghost, size, moved: false, x0: e.clientX, y0: e.clientY };
+      drag = { from: sq, again, ghost, size, moved: false, x0: e.clientX, y0: e.clientY };
       pc.classList.add('lifted');
       moveGhost(e);
       boardEl.setPointerCapture(e.pointerId);
@@ -5073,6 +5074,7 @@ boardEl.addEventListener('pointerup', e => {
   const el = document.elementFromPoint(e.clientX, e.clientY);
   const sqEl = el && el.closest && el.closest('.sq');
   if (sqEl && sqEl.dataset.sq !== d.from && d.moved) { if (tryMove(d.from, sqEl.dataset.sq)) return; }
+  if (d.again && !d.moved) { S.selected = null; renderPanels(); } // segundo clique na mesma peça: tira a seleção
   renderBoard();
 });
 boardEl.addEventListener('pointercancel', () => { if (drag) { drag.ghost.remove(); drag = null; renderBoard(); } });
