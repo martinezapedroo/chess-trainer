@@ -1,4 +1,4 @@
-import './theme.js';
+import './theme.js?v=4';
 import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js';
 // ===================== Treino de aberturas (aprender → praticar) =====================
