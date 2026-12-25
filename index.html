@@ -4418,6 +4418,7 @@ const S = {
   evalCache: new Map(),  // posKey → {score:{cp,mate}, best, depth}
   engineView: null,      // {fen, lines, depth}
   showLines: false,
+  hideSuggest: (() => { try { return localStorage.getItem('xadrez-esconder-lances') === '1'; } catch (e) { return false; } })(),
   showArrows: (() => { try { return localStorage.getItem('xadrez-setas') !== '0'; } catch (e) { return true; } })(),
 };
 const LEVELS = [
@@ -5360,7 +5361,7 @@ function updateArrows() {
   const hidden = S.hideMyHints && g.turn() === S.me && !S.revealOnce;
   engineArrow = null;
   const v = S.engineView;
-  if (S.engineOn && !hidden && v && v.fen === g.fen() && v.lines[0] && v.depth >= 8) {
+  if (S.engineOn && !hidden && !S.hideSuggest && v && v.fen === g.fen() && v.lines[0] && v.depth >= 8) {
     const m = uciToMove(new Chess(v.fen), v.lines[0].pv[0]);
     if (m) engineArrow = { from: m.from, to: m.to };
   }
@@ -5435,6 +5436,27 @@ function renderSuggestions(hist, myTurn) {
   const box = $('suggest');
   currentArrows = [];
   if (g.isGameOver()) { box.innerHTML = '<h3>Fim de partida</h3><p class="muted">Clique em "Nova partida" para jogar de novo, ou desfaça lances para revisar.</p>'; renderArrows(); return; }
+  // painel escondido pelo usuário: sem lances, sem setas e sem título que entregue algo da posição
+  const setHidden = v => {
+    S.hideSuggest = v;
+    try { localStorage.setItem('xadrez-esconder-lances', v ? '1' : '0'); } catch (e) {}
+    S.hoverArrow = null;
+    renderSuggestions(S.game.history(), S.game.turn() === S.me); updateArrows();
+    $('sugtoggle').focus();
+  };
+  if (S.hideSuggest) {
+    S.suggestUsesEngine = false;
+    box.innerHTML = '<div class="eng-head"><h3>Sugestões de lances</h3><button class="btn sm" id="sugtoggle" aria-expanded="false">Mostrar</button></div><p class="muted small">Escondidas, junto com as setas do tabuleiro.</p>';
+    $('sugtoggle').onclick = () => setHidden(false);
+    renderArrows();
+    return;
+  }
+  const bindToggle = () => {
+    const h = box.querySelector('h3'), head = document.createElement('div');
+    head.className = 'eng-head'; h.replaceWith(head);
+    head.innerHTML = '<button class="btn sm" id="sugtoggle" aria-expanded="true">Esconder</button>'; head.prepend(h);
+    $('sugtoggle').onclick = () => setHidden(true);
+  };
   const hidden = S.hideMyHints && myTurn && !S.revealOnce;
   const book = bookMoves(g, hist);
   let html = '';
@@ -5452,6 +5474,7 @@ function renderSuggestions(hist, myTurn) {
   if (hidden) {
     html += `<button class="btn reveal" id="reveal">Mostrar dica</button><p class="muted small">Modo treino: pense primeiro, depois confira.</p>`;
     box.innerHTML = html;
+    bindToggle();
     $('reveal').onclick = () => { S.revealOnce = true; renderBoard(); renderPanels(); };
     renderArrows();
     return;
@@ -5498,6 +5521,7 @@ function renderSuggestions(hist, myTurn) {
   }
   html += '</ul><p class="muted small">Passe o mouse para ver a seta; clique para jogar o lance.</p>';
   box.innerHTML = html;
+  bindToggle();
   updateArrows();
   box.querySelectorAll('li[data-san]').forEach(li => {
     const san = li.dataset.san;
