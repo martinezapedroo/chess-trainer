@@ -38,7 +38,8 @@ body:is(.mode-trainer,.mode-tactics) :is(main,header .controls){display:none}
 .tmsg.opp{background:#f1ede2;border-color:#9b9384}
 .tmoves{margin-top:12px;display:grid;grid-template-columns:30px 1fr 1fr;gap:2px 6px;font-size:13.5px;background:#f7f4ec;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:150px;overflow:auto}
 .tm.hidden{color:#b7b0a2}
-.tm.done{font-weight:600}
+.tm.done{font:inherit;font-weight:600;text-align:left;border:0;background:none;color:inherit;padding:0 4px;margin-left:-4px;border-radius:4px;cursor:pointer}
+.tm.done:hover{background:#e9e3d5}.tm.done.cur{background:#d6e8cb}
 .tdone{background:#f7f4ec;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
 .tdone h4{margin:0 0 4px;font-family:var(--serif);font-size:17px}
 @media (max-width:920px){#trainer,#tactics{grid-template-columns:minmax(0,1fr);padding:14px}.modes{margin-left:0}}

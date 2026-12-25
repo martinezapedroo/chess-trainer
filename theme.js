@@ -249,7 +249,7 @@ function slide(board, from, to) {
   const pc = tEl.querySelector('.pc'); if (!pc) return;
   const r0 = fEl.getBoundingClientRect(), r1 = tEl.getBoundingClientRect(), pr = pc.getBoundingClientRect();
   const fly = pc.cloneNode(true);
-  fly.classList.add('ghost');
+  fly.classList.add('ghost', 'fly');
   fly.style.cssText = `position:fixed;left:${r0.left + pr.left - r1.left}px;top:${r0.top + pr.top - r1.top}px;width:${pr.width}px;height:${pr.height}px;font-size:${getComputedStyle(pc).fontSize};margin:0`;
   document.body.appendChild(fly);
   pc.style.visibility = 'hidden';
@@ -268,6 +268,7 @@ function diffBoards(board, a, b) {
   if (!came.length || came.length > 2 || gone.length > 4) return; // girar, reiniciar etc.: sem som
   playSound(b.size < a.size);
   if (pref.anim === false || reduceMotion.matches || performance.now() - dragEnd < 250) return;
+  document.querySelectorAll('.fly').forEach(e => e.remove()); // lances seguidos: não sobrepor animações
   convert(board);
   came.forEach(([to, v]) => {
     const from = gone.find(([k, w]) => w === v && k !== to) || (came.length === 1 ? gone.find(([k, w]) => w[0] === v[0] && k !== to) : null);

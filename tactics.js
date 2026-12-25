@@ -47,7 +47,8 @@ const THEMES = [
     state: 'idle',     // intro | play | wait | solved
     first: true, hint: 0, tried: null, msg: null,
     sel: null, last: null, wrongSq: null, flipped: false, timer: null,
-    line: null,        // linha em exibição: { k, sans, pos }
+    line: null,        // linha em exibição: { k, sans, pos }; pos -1 = antes da oferta do adversário
+    peek: false,       // antes de resolver: vendo a posição anterior à oferta
   };
 
   // ---------- tabuleiro ----------
@@ -60,7 +61,7 @@ const THEMES = [
   }
   const uci = m => m.from + m.to + (m.promotion || '');
   function renderBoard() {
-    const g = S.g || new Chess();
+    const g = S.peek ? new Chess(S.pz.fen) : S.g || new Chess(), last = S.peek ? null : S.last;
     const targets = new Set(S.sel ? g.moves({ square: S.sel, verbose: true }).map(m => m.to) : []);
     const best = S.pz && S.pz.lines[S.pz.cat].uci;
     boardEl.innerHTML = '';
@@ -69,10 +70,10 @@ const THEMES = [
       const d = document.createElement('div');
       d.className = 'sq ' + ((f + r) % 2 ? 'light' : 'dark');
       d.dataset.sq = sq;
-      if (S.last && (S.last.from === sq || S.last.to === sq)) d.classList.add('last');
+      if (last && (last.from === sq || last.to === sq)) d.classList.add('last');
       if (S.sel === sq) d.classList.add('sel');
       if (S.wrongSq === sq) d.classList.add('wrong');
-      if (S.state === 'play' && S.hint >= 2 && best.slice(0, 2) === sq) d.classList.add('hintsq');
+      if (S.state === 'play' && !S.peek && S.hint >= 2 && best.slice(0, 2) === sq) d.classList.add('hintsq');
       const p = g.get(sq);
       if (p) {
         const s = document.createElement('span');
@@ -85,19 +86,23 @@ const THEMES = [
       if (row === 7) d.insertAdjacentHTML('beforeend', `<b class="crd fl">${FILES[f]}</b>`);
       boardEl.appendChild(d);
     }
-    // na linha em exibição, a seta mostra o próximo lance
+    // ao rever, a seta mostra o próximo lance
     let svg = '';
-    if (S.line && S.line.pos < S.line.sans.length) {
+    if (S.peek || S.line && S.line.pos < 0) svg = arrow(S.pz.last.slice(0, 2), S.pz.last.slice(2, 4), '#4a7fb5');
+    else if (S.line && S.line.pos < S.line.sans.length) {
       const m = new Chess(g.fen()).move(S.line.sans[S.line.pos]);
       svg = arrow(m.from, m.to, m.color === S.color ? '#3f8f5f' : '#4a7fb5');
     }
     arrowsEl.innerHTML = svg;
+    $('pback').disabled = !canStep(-1);
+    $('pfwd').disabled = !canStep(1);
   }
 
   // interação (clique ou arrastar)
   let drag = null;
   boardEl.addEventListener('pointerdown', e => {
     const el = e.target.closest('.sq');
+    if (S.peek) { step(1); return; } // tocar no tabuleiro volta à posição atual
     if (!el || S.state !== 'play' || S.view !== 'puzzle') return;
     const sq = el.dataset.sq, p = S.g.get(sq);
     if (S.sel && S.sel !== sq && tryMove(S.sel, sq)) return;
@@ -147,7 +152,7 @@ const THEMES = [
   function resetPos() { S.g = new Chess(S.pz.fen); S.last = S.g.move(S.pz.last); S.sel = null; S.wrongSq = null; S.line = null; }
   function start(pz) {
     clearTimeout(S.timer);
-    Object.assign(S, { view: 'puzzle', pz, first: true, hint: 0, tried: null, msg: null, line: null, sel: null, last: null, wrongSq: null, state: 'intro' });
+    Object.assign(S, { view: 'puzzle', pz, first: true, hint: 0, tried: null, msg: null, line: null, peek: false, sel: null, last: null, wrongSq: null, state: 'intro' });
     S.g = new Chess(pz.fen);
     S.color = S.g.turn() === 'w' ? 'b' : 'w';
     S.flipped = S.color === 'b';
@@ -196,6 +201,7 @@ const THEMES = [
     return true;
   }
   function reveal() {
+    S.peek = false;
     record(false, null);
     resetPos();
     S.last = S.g.move(S.pz.lines[S.pz.cat].pv[0]);
@@ -205,8 +211,8 @@ const THEMES = [
   }
   function showLine(k, pos) {
     const sans = S.pz.lines[k].pv;
-    pos = Math.max(0, Math.min(sans.length, pos));
     resetPos();
+    if (pos < 0) { S.g = new Chess(S.pz.fen); S.last = null; }
     for (let i = 0; i < pos; i++) S.last = S.g.move(sans[i]);
     S.line = { k, sans, pos };
     render();
@@ -296,24 +302,37 @@ const THEMES = [
         <h4 class="sec">Comparando as opções</h4>
         ${keys.map(k => `<div class="popt ${k === pz.cat ? 'best' : ''}"><div class="popt-h"><b>${DEC[k].name}</b><span class="ls ${pz.lines[k].cp < 0 ? 'neg' : 'pos'}" title="Avaliação do Stockfish do seu ponto de vista">${evalTxt(pz.lines[k].cp)}</span></div>
           <p>${fig(pz.lines[k].why)}</p><div class="pl">${lineHtml(k, g0.fen())}</div></div>`).join('')}
-        <div class="row"><button class="btn sm" id="plb" ${S.line && S.line.pos > 0 ? '' : 'disabled'}>◀ Lance anterior</button><button class="btn sm" id="plf" ${!S.line || S.line.pos < S.line.sans.length ? '' : 'disabled'}>Próximo lance ▶</button></div>
-        <p class="muted small">Clique num lance para ver no tabuleiro. A avaliação é do seu ponto de vista: +1,0 equivale a um peão de vantagem.</p></div>`;
+        <p class="muted small">Clique num lance para ver no tabuleiro, ou use Voltar e Avançar. A avaliação é do seu ponto de vista: +1,0 equivale a um peão de vantagem.</p></div>`;
       on('#pnext', () => start(pickNext()));
       on('#pagain', () => start(pz));
       on('.pl-mv', b => showLine(b.dataset.k, +b.dataset.pos));
-      on('#plb', () => step(-1));
-      on('#plf', () => step(1));
     }
-    on('#pexit', () => { clearTimeout(S.timer); S.view = 'home'; S.state = 'idle'; S.pz = null; S.line = null; S.flipped = false; S.sel = null; S.wrongSq = null; S.g = new Chess(); S.last = null; render(); });
+    on('#pexit', () => { clearTimeout(S.timer); S.view = 'home'; S.state = 'idle'; S.pz = null; S.line = null; S.peek = false; S.flipped = false; S.sel = null; S.wrongSq = null; S.g = new Chess(); S.last = null; render(); });
   }
-  function step(d) { S.line ? showLine(S.line.k, S.line.pos + d) : showLine(S.pz.cat, d > 0 ? 1 : 0); }
+  // voltar e avançar: antes de resolver, só a oferta do adversário; depois, a linha escolhida
+  const linePos = () => S.line ? S.line.pos : 1;
+  function canStep(d) {
+    if (S.view !== 'puzzle') return false;
+    if (S.state === 'play') return d < 0 ? !S.peek : S.peek;
+    if (S.state !== 'solved') return false;
+    const to = linePos() + d;
+    return to >= -1 && to <= S.pz.lines[S.line ? S.line.k : S.pz.cat].pv.length;
+  }
+  function step(d) {
+    if (!canStep(d)) return;
+    if (S.state === 'play') { S.peek = d < 0; S.sel = null; renderBoard(); return; }
+    // quem acertou com outro lance bom vê primeiro o lance da linha principal
+    showLine(S.line ? S.line.k : S.pz.cat, !S.line && d > 0 && S.tried && !S.tried.best ? 1 : linePos() + d);
+  }
   function render() {
     renderBoard();
     if (S.view === 'themes') renderThemes(); else if (S.view === 'home') renderHome(); else renderPuzzle();
   }
+  $('pback').onclick = () => step(-1);
+  $('pfwd').onclick = () => step(1);
   $('pflip').onclick = () => { S.flipped = !S.flipped; renderBoard(); };
   document.addEventListener('keydown', e => {
-    if (!document.body.classList.contains('mode-tactics') || S.view !== 'puzzle' || S.state !== 'solved') return;
+    if (!document.body.classList.contains('mode-tactics') || S.view !== 'puzzle') return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); }
   });
   document.addEventListener('modechange', e => { if (e.detail === 'tactics') render(); });
