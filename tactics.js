@@ -269,7 +269,10 @@ const THEMES = [
     on('#pback', () => { S.view = 'themes'; S.theme = null; render(); });
     on('[data-ph]', b => { S.phase = b.dataset.ph; render(); });
     on('#pgo', () => start(pickNext()));
-    on('#preset', () => { if (!confirm('Apagar seu progresso neste tema?')) return; delete PROG[S.theme.id]; save(); render(); });
+    on('#preset', b => { // dois cliques em vez de confirm(), que é bloqueado em páginas incorporadas
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Clique de novo para apagar seu progresso'; return; }
+      delete PROG[S.theme.id]; save(); render();
+    });
   }
   function renderPuzzle() {
     const pz = S.pz, head = `<div class="thead"><button class="linkbtn" id="pexit">← ${S.theme.name}</button><span class="tbadge n">${PHASES[pz.phase]}</span><span class="tbadge n">${LEVELS[pz.lvl]}</span></div>`;
