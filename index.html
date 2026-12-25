@@ -178,7 +178,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
   .pc{font-size:10.5vw}
 }
 </style>
-<link rel="stylesheet" href="trainer.css">
+<link rel="stylesheet" href="trainer.css?v=4">
 </head>
 <body>
 <header>
@@ -257,8 +257,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
   </div>
   <section class="right" id="ppanel"></section>
 </section>
-<script type="module" src="trainer.js"></script>
-<script type="module" src="tactics.js"></script>
+<!-- aumente o ?v= (aqui, no trainer.css e no import de theme.js) ao mudar esses arquivos, para o navegador não misturar versões -->
+<script type="module" src="trainer.js?v=4"></script>
+<script type="module" src="tactics.js?v=4"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>
 <script type="module">

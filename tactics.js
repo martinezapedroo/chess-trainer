@@ -283,13 +283,13 @@ const THEMES = [
   function renderPuzzle() {
     const pz = S.pz, head = `<div class="thead"><button class="linkbtn" id="pexit">← ${S.theme.name}</button><span class="tbadge n">${PHASES[pz.phase]}</span><span class="tbadge n">${LEVELS[pz.lvl]}</span></div>`;
     if (S.state !== 'solved') {
-      status.textContent = S.state === 'intro' ? 'O adversário vai jogar…' : `Sua vez · você joga de ${colorName(S.color)}`;
+      status.textContent = S.state === 'intro' ? 'O adversário vai jogar…' : S.peek ? 'Vendo a posição antes do lance do adversário' : `Sua vez · você joga de ${colorName(S.color)}`;
       const hint = S.hint ? `<div class="tmsg learn" style="margin-top:8px">Dica: a melhor decisão aqui é <b>${DEC[pz.cat].inf}</b>.${S.hint > 1 ? ' A peça certa está destacada.' : ''}</div>` : '';
       panel.innerHTML = `<div class="panel">${head}
         <h3 class="tlname">Capturar, avançar ou ignorar?</h3>
         <div class="tmsg ${S.msg ? S.msg.kind : 'info'}" role="status">${S.msg ? S.msg.html : `O adversário ${S.state === 'intro' ? 'vai oferecer' : `jogou <b>${fig(pz.lastSan)}</b> e oferece`} uma troca de peões. Jogue o melhor lance no tabuleiro.`}</div>${hint}
         <div class="row" style="margin-top:12px"><button class="btn sm" id="phint" ${S.state === 'play' && S.hint < 2 ? '' : 'disabled'}>Dica</button><button class="btn sm" id="psol" ${S.state === 'play' ? '' : 'disabled'}>Ver solução</button></div></div>`;
-      on('#phint', () => { record(false, null); S.hint++; render(); });
+      on('#phint', () => { record(false, null); S.hint++; S.peek = false; render(); });
       on('#psol', reveal);
     } else {
       status.textContent = S.line ? 'Vendo a linha no tabuleiro' : 'Exercício resolvido';
@@ -314,13 +314,15 @@ const THEMES = [
   function canStep(d) {
     if (S.view !== 'puzzle') return false;
     if (S.state === 'play') return d < 0 ? !S.peek : S.peek;
+    if (S.state === 'wait') return d < 0; // desfaz o lance errado sem esperar
     if (S.state !== 'solved') return false;
     const to = linePos() + d;
     return to >= -1 && to <= S.pz.lines[S.line ? S.line.k : S.pz.cat].pv.length;
   }
   function step(d) {
     if (!canStep(d)) return;
-    if (S.state === 'play') { S.peek = d < 0; S.sel = null; renderBoard(); return; }
+    if (S.state === 'wait') { clearTimeout(S.timer); resetPos(); S.state = 'play'; render(); return; }
+    if (S.state === 'play') { S.peek = d < 0; S.sel = null; render(); return; }
     // quem acertou com outro lance bom vê primeiro o lance da linha principal
     showLine(S.line ? S.line.k : S.pz.cat, !S.line && d > 0 && S.tried && !S.tried.best ? 1 : linePos() + d);
   }
