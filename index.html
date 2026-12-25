@@ -5596,7 +5596,7 @@ function renderTabs(info, hist) {
 function renderPositionPlan() {
   const g = S.game;
   const me = S.me;
-  let html = `<div class="eng-head"><span class="muted small">${S.showPlan ? 'Planos e cores das casas possíveis' : 'Planos e cores escondidos'}</span><button class="btn sm" id="plantoggle" aria-expanded="${S.showPlan}">${S.showPlan ? 'Esconder' : 'Mostrar'}</button></div>`;
+  let html = `<div class="eng-head" style="margin-bottom:10px"><span class="muted small">${S.showPlan ? 'Planos e cores das casas possíveis' : 'Planos e cores escondidos'}</span><button class="btn sm" id="plantoggle" aria-expanded="${S.showPlan}">${S.showPlan ? 'Esconder' : 'Mostrar'}</button></div>`;
   if (!S.showPlan) return html + '<p class="muted small">As casas possíveis aparecem todas em cinza no tabuleiro.</p>';
   // peça selecionada
   if (S.selected) {
