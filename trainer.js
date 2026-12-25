@@ -32,6 +32,7 @@ import { TR_COURSES } from './courses.js';
     queue: null,         // fila de "praticar todas"
     timer: null,
     flipped: false,
+    viewPly: null,       // lance em exibição ao rever a linha (null = posição atual)
   };
 
   // ---------- modo da página ----------
@@ -70,10 +71,13 @@ import { TR_COURSES } from './courses.js';
     try { return g2.move(T.moves[T.ply]); } catch (e) { return null; }
   }
   function renderBoard() {
-    const g = T.g || new Chess();
+    const rev = T.viewPly !== null;
+    const g = rev ? new Chess() : T.g || new Chess();
+    let last = T.last;
+    if (rev) { last = null; for (let i = 0; i < T.viewPly; i++) last = g.move(T.moves[i]); }
     const legal = T.sel ? g.moves({ square: T.sel, verbose: true }) : [];
     const targets = new Set(legal.map(m => m.to));
-    const exp = T.view === 'session' && !T.busy && userTurn() ? expectedMove() : null;
+    const exp = !rev && T.view === 'session' && !T.busy && userTurn() ? expectedMove() : null;
     const showFrom = exp && (T.phase === 'learn' || T.hintLevel >= 1);
     boardEl.innerHTML = '';
     order().forEach((sq, i) => {
@@ -81,7 +85,7 @@ import { TR_COURSES } from './courses.js';
       const d = document.createElement('div');
       d.className = 'sq ' + ((f + r) % 2 === 1 ? 'light' : 'dark');
       d.dataset.sq = sq;
-      if (T.last && (T.last.from === sq || T.last.to === sq)) d.classList.add('last');
+      if (last && (last.from === sq || last.to === sq)) d.classList.add('last');
       if (T.sel === sq) d.classList.add('sel');
       if (T.wrongSq === sq) d.classList.add('wrong');
       if (showFrom && exp.from === sq) d.classList.add('hintsq');
@@ -101,13 +105,29 @@ import { TR_COURSES } from './courses.js';
     let svg = '';
     if (exp && (T.phase === 'learn' || T.hintLevel >= 2)) svg += arrow(exp.from, exp.to, '#3f8f5f', 0.2, 0.85);
     arrowsEl.innerHTML = svg;
+    tq('tback').disabled = !canStep(-1);
+    tq('tfwd').disabled = !canStep(1);
   }
+  // rever os lances já jogados, sem mexer no treino em andamento
+  const canStep = d => {
+    if ((T.view !== 'session' && T.view !== 'done') || T.wrongSq) return false;
+    const to = (T.viewPly === null ? T.ply : T.viewPly) + d;
+    return to >= 0 && to <= T.ply;
+  };
+  function viewAt(n) {
+    T.viewPly = n === T.ply ? null : n;
+    T.sel = null; T.ovOpen = false; ovEl.hidden = true;
+    renderBoard();
+    tq('tpanel').querySelectorAll('.tm.done').forEach(e => e.classList.toggle('cur', +e.dataset.ply === n));
+  }
+  const step = d => { if (canStep(d)) viewAt((T.viewPly === null ? T.ply : T.viewPly) + d); };
   const userTurn = () => T.g && T.course && T.g.turn() === T.course.color;
 
   // interação (clique ou arrastar)
   let drag = null;
   boardEl.addEventListener('pointerdown', e => {
     const el = e.target.closest('.sq');
+    if (T.viewPly !== null) { viewAt(T.ply); return; } // tocar no tabuleiro volta à posição atual
     if (!el || T.view !== 'session' || T.busy || !userTurn()) return;
     const sq = el.dataset.sq, p = T.g.get(sq);
     if (T.sel && T.sel !== sq && tryUserMove(T.sel, sq)) return;
@@ -264,6 +284,7 @@ import { TR_COURSES } from './courses.js';
     return '<span class="tbadge n">nova</span>';
   }
   function renderTrainer() {
+    T.viewPly = null;
     renderBoard();
     ovEl.hidden = !(T.view === 'done' && T.ovOpen);
     const panel = tq('tpanel');
@@ -291,11 +312,11 @@ import { TR_COURSES } from './courses.js';
         return `<li><div><b>${tfigText(tesc(l.name))}</b> ${statusBadge(p)}<div class="muted small">${nUser} lances seus${p.runs ? ` · melhor prática: ${p.best} erro${p.best === 1 ? '' : 's'}` : ''}</div></div>
           <div class="tl-btns"><button class="btn sm" data-learn="${i}">Aprender</button><button class="btn sm primary" data-prac="${i}" ${p.learned ? '' : 'disabled title="Aprenda a linha primeiro"'}>Praticar</button></div></li>`;
       }).join('') + '</ul>';
-      tq('tpanel').innerHTML = `<div class="panel"><button class="linkbtn" id="tback">← Aberturas</button>
+      tq('tpanel').innerHTML = `<div class="panel"><button class="linkbtn" id="tcourses">← Aberturas</button>
         <h3 style="margin-top:6px">${tesc(c.name)}</h3><p class="small">${tesc(c.intro)}</p>
         <div class="row"><button class="btn primary" id="tqueue" ${learnedN ? '' : 'disabled'}>Praticar todas as aprendidas (${learnedN})</button><button class="linkbtn" id="treset">Zerar progresso</button></div>
         ${(c.groups || [['main', 'Linhas principais', ''], ['error', 'Erros possíveis do oponente', '']]).map(([g, t, d]) => group(g, tfigText(tesc(t)), tesc(d))).join('')}</div>`;
-      tq('tback').onclick = () => { T.view = 'courses'; T.course = null; renderTrainer(); };
+      tq('tcourses').onclick = () => { T.view = 'courses'; T.course = null; renderTrainer(); };
       tq('tqueue').onclick = startQueue;
       tq('treset').onclick = () => { delete PROG[c.id]; saveProg(); renderTrainer(); toastT('Progresso desta abertura zerado.'); };
       panel.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { T.queue = null; startLine(+b.dataset.learn, 'learn'); });
@@ -308,7 +329,7 @@ import { TR_COURSES } from './courses.js';
     // lista de lances da linha
     let movesHtml = '';
     for (let k = 0; k < T.moves.length; k += 2) {
-      const cell = j => j >= T.moves.length ? '<span></span>' : (j < T.ply ? `<span class="tm done">${tfigSan(T.moves[j])}</span>` : `<span class="tm hidden">${T.phase === 'learn' || T.view === 'done' ? tfigSan(T.moves[j]) : '•••'}</span>`);
+      const cell = j => j >= T.moves.length ? '<span></span>' : (j < T.ply ? `<button class="tm done" data-ply="${j + 1}">${tfigSan(T.moves[j])}</button>` : `<span class="tm hidden">${T.phase === 'learn' || T.view === 'done' ? tfigSan(T.moves[j]) : '•••'}</span>`);
       movesHtml += `<span class="mn">${k / 2 + 1}.</span>${cell(k)}${cell(k + 1)}`;
     }
     const phaseTag = T.phase === 'learn' ? '<span class="tphase learn">1 · Aprender</span>' : '<span class="tphase prac">2 · Praticar</span>';
@@ -387,6 +408,13 @@ import { TR_COURSES } from './courses.js';
     t.textContent = msg; t.className = 'on';
     clearTimeout(ttimer); ttimer = setTimeout(() => t.classList.remove('on'), 3500);
   }
+  tq('tpanel').addEventListener('click', e => { const b = e.target.closest('.tm.done'); if (b && !T.wrongSq) viewAt(+b.dataset.ply); });
+  tq('tback').onclick = () => step(-1);
+  tq('tfwd').onclick = () => step(1);
+  document.addEventListener('keydown', e => {
+    if (!document.body.classList.contains('mode-trainer') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
+  });
   tq('tflip').onclick = () => { T.flipped = !T.flipped; renderBoard(); };
   T.g = new Chess();
   window.__trainer = { T, startLine, setMode, TR_COURSES };
