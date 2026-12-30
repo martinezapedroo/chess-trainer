@@ -20,8 +20,6 @@ const ARROWS = {
   lavanda: ['#0b8a3e', '#123f96', '#ff5a00', '#ffc400'],
   oceano: ['#1fb85c', '#0a2557', '#ff6a00', '#ffd000'],
 };
-const _unused = [
-];
 const SETS = [
   ['classicas', 'Clássicas', 'estilo Lichess/Wikipedia', 'pieces-classicas.svg'],
   ['staunty', 'Staunty', 'modernas, arredondadas', 'pieces-staunty.svg'],
@@ -36,7 +34,7 @@ const SOUNDS = [
   ['bolha', 'Bolha', 'leve, tipo "pop"', (t, c) => { tone(t, 0.3, 700, 280, 0.08); if (c) tone(t + 0.06, 0.28, 900, 350, 0.08); }],
 ];
 const KEY = 'xadrez-aparencia';
-let pref = { pal: 'salvia', set: 'simbolos', sound: true, anim: true, soundType: 'classico' };
+let pref = { pal: 'salvia', set: 'staunty', sound: true, anim: true, soundType: 'classico' };
 try { Object.assign(pref, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {} };
 const GLYPH_TYPE = { '\u265A': 'k', '\u265B': 'q', '\u265C': 'r', '\u265D': 'b', '\u265E': 'n', '\u265F': 'p' };
@@ -63,6 +61,15 @@ function loadSet(s) {
     loaded[s[0]] = true;
     return true;
   }).catch(() => false);
+}
+
+// miniatura de uma posição, para as listas
+export function thumb(fen, flipped) {
+  let sq = [];
+  fen.split(' ')[0].replace(/\//g, '').split('').forEach(ch => { if (/\d/.test(ch)) for (let i = 0; i < +ch; i++) sq.push(''); else sq.push(ch); });
+  if (flipped) sq = sq.reverse();
+  const glyph = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F' };
+  return `<span class="thumb" aria-hidden="true">${sq.map((p, i) => `<i${(Math.floor(i / 8) + i % 8) % 2 ? ' class="d"' : ''}>${p ? `<span class="pc ${p === p.toUpperCase() ? 'pw' : 'pb'}">${glyph[p.toLowerCase()]}\uFE0E</span>` : ''}</i>`).join('')}</span>`;
 }
 
 function convert(root) {
@@ -96,7 +103,7 @@ function apply() {
   r.setProperty('--dark', pal[3]);
   const ar = ARROWS[pal[0]] || ARROWS.salvia;
   ['--ar-me', '--ar-opp', '--ar-eng', '--ar-hov'].forEach((k, i) => r.setProperty(k, ar[i]));
-  const set = SETS.find(s => s[0] === pref.set) || SETS[2];
+  const set = SETS.find(s => s[0] === pref.set) || SETS[1];
   if (!set[3]) { unconvert(document.body); return; }
   loadSet(set).then(ok => { if (ok) { unconvert(document.body); convert(document.body); } });
 }
@@ -124,28 +131,31 @@ css.textContent = `
 :is(#arrows,#tarrows,#parrows) [stroke="#e8a33d"]{stroke:var(--ar-hov)}:is(#arrows,#tarrows,#parrows) [fill="#e8a33d"]{fill:var(--ar-hov)}
 :is(#arrows,#tarrows,#parrows) g[opacity="0.55"]{opacity:.78}
 :is(#arrows,#tarrows,#parrows) g:not([opacity="0.55"]){opacity:.95}
-.look-btn{display:inline-flex;align-items:center;gap:6px}
-.look-btn .sw{display:inline-grid;grid-template-columns:7px 7px;grid-template-rows:7px 7px;border-radius:2px;overflow:hidden}
-.look-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:300;width:min(420px,92vw);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 12px 32px -12px rgba(30,40,30,.35)}
+.look-btn{color:#fff;background:rgba(255,255,255,.09);box-shadow:none}
+.look-btn:hover,.look-btn[aria-expanded=true]{background:rgba(255,255,255,.18);box-shadow:none}
+.look-btn .sw{display:inline-grid;grid-template-columns:7px 7px;grid-template-rows:7px 7px;border-radius:3px;overflow:hidden}
+.look-pop{position:absolute;top:calc(100% + 10px);right:0;z-index:300;width:min(440px,92vw);max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-radius:var(--r-l);padding:20px;box-shadow:var(--shadow-up)}
+.look-pop :focus-visible{outline-color:var(--accent)}
 .look-pop[hidden]{display:none}
-.look-pop h4{margin:0 0 8px;font-family:var(--serif);font-size:15px;font-weight:600}
-.look-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.look-opt{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px;cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px}
-.look-opt.on{border:2px solid var(--accent);padding:5px}
-.look-mini{display:grid;grid-template-columns:repeat(4,12px);grid-template-rows:repeat(4,12px);border-radius:3px;overflow:hidden}
+.look-pop h4{margin:0 0 10px;font-family:var(--serif);font-size:18px;font-weight:500}
+.look-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+.look-opt{border:0;background:var(--soft);border-radius:var(--r-m);padding:10px 6px 8px;cursor:pointer;font:inherit;font-size:12.5px;line-height:1.3;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;transition:background .18s,box-shadow .18s}
+.look-opt:hover{background:var(--hover)}
+.look-opt.on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.look-mini{display:grid;grid-template-columns:repeat(4,12px);grid-template-rows:repeat(4,12px);border-radius:4px;overflow:hidden}
 .look-sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.look-sets .look-opt{padding:8px 6px}
+.look-sets .look-opt{padding:10px 6px}
 .look-pcs{display:flex;gap:2px;height:30px;align-items:center;border-radius:4px;padding:0 3px}
 .look-pcs .pc{font-size:24px}
 .look-pcs .pc.svgpc{width:28px;height:28px}
-.look-note{font-size:11.5px;color:var(--muted);margin:10px 0 0}
+.look-note{font-size:12.5px;line-height:1.45;color:var(--muted);margin:10px 0 0}
 .look-back,.look-head{display:none}
 /* telas pequenas: painel preso à parte de baixo da tela, com rolagem própria */
 @media (max-width:920px){
-.look-back:not([hidden]){display:block;position:fixed;inset:0;z-index:299;background:rgba(20,25,20,.42)}
-.look-pop{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;max-width:520px;margin:0 auto;max-height:80vh;max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+.look-back:not([hidden]){display:block;position:fixed;inset:0;z-index:299;background:rgba(15,30,22,.5)}
+.look-pop{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;max-width:520px;margin:0 auto;max-height:80vh;max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom))}
 .look-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1;margin:0 -14px 10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
-.look-head b{font-family:var(--serif);font-size:17px}
+.look-head b{font-family:var(--serif);font-weight:500;font-size:20px}
 .look-opt{min-width:0;overflow-wrap:anywhere}
 body.look-open{overflow:hidden}
 }
@@ -170,10 +180,10 @@ function renderPop() {
     <h4>Peças</h4><div class="look-sets">${SETS.map(s => `
     <button class="look-opt ${s[0] === pref.set ? 'on' : ''}" data-set="${s[0]}" aria-pressed="${s[0] === pref.set}">
       <span class="look-pcs" data-preview="${s[0]}" style="background:${pal[2]}">${pcHtml('\u265E', true)}${pcHtml('\u265B', false)}${pcHtml('\u265D', true)}</span><b>${s[1]}</b><span style="color:var(--muted)">${s[2]}</span></button>`).join('')}</div>
-    <h4 style="margin-top:14px">Som dos lances</h4><div class="look-sets">${SOUNDS.map(s => `
+    <h4 style="margin-top:20px">Som dos lances</h4><div class="look-sets">${SOUNDS.map(s => `
     <button class="look-opt ${s[0] === (pref.soundType || 'classico') ? 'on' : ''}" data-snd="${s[0]}" aria-pressed="${s[0] === (pref.soundType || 'classico')}"><b>${s[1]}</b><span style="color:var(--muted)">${s[2]}</span></button>`).join('')}</div>
     <p class="look-note" style="margin-top:6px">Clique num som para ouvir um lance e uma captura.</p>
-    <h4 style="margin-top:14px">Lances</h4><div class="row"><label class="tog"><input type="checkbox" id="lk-sound" ${pref.sound !== false ? 'checked' : ''}> Som das peças</label><label class="tog"><input type="checkbox" id="lk-anim" ${pref.anim !== false ? 'checked' : ''}> Animação</label></div>
+    <h4 style="margin-top:20px">Lances</h4><div class="row"><label class="tog"><input type="checkbox" id="lk-sound" ${pref.sound !== false ? 'checked' : ''}> Som das peças</label><label class="tog"><input type="checkbox" id="lk-anim" ${pref.anim !== false ? 'checked' : ''}> Animação</label></div>
     <p class="look-note">A escolha vale para todos os tabuleiros e fica salva neste navegador. Peças Clássicas: CC BY-SA 3.0 (Wikimedia, Cburnett). Staunty: CC BY-NC-SA 4.0 (Lichess).</p>`;
   pop.querySelector('#lookclose').onclick = () => { setOpen(false); btn.focus(); };
   // pré-visualização de cada conjunto com o próprio desenho

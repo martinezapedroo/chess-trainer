@@ -37,6 +37,7 @@ O arquivo `.nojekyll` evita que o GitHub Pages processe os arquivos.
 | `index.html` | Página principal: tabuleiro, análise, Stockfish, bot (o código principal e o chess.js estão embutidos aqui) |
 | `trainer.js` / `trainer.css` | Modo "Treinar aberturas" |
 | `tactics.js` | Modo "Treinar táticas" (para adicionar um tema, acrescente um item em `THEMES`) |
+| `fonts/` | Fontes Newsreader (títulos) e Figtree (textos), licença SIL OFL 1.1 |
 | `tactics-tensao-peoes.json` | Exercícios de tensão de peões, já analisados (não precisam do motor no navegador) |
 | `tools/` | Scripts que geram os exercícios com o Stockfish; o site não depende deles |
 | `courses.js` | Linhas e notas das aberturas (para adicionar uma abertura, acrescente um item em `TR_COURSES`) |
