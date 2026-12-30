@@ -4,7 +4,7 @@ import { thumb } from './theme.js?v=7';
 // Para adicionar um tema: gere um JSON no mesmo formato e acrescente um item aqui.
 const THEMES = [
   {
-    id: 'tensao-peoes', name: 'Tensão de peões', file: 'tactics-tensao-peoes.json',
+    id: 'tensao-peoes', name: 'Tensão de peões', file: 'tactics-tensao-peoes.json?v=2',
     blurb: 'O adversário oferece uma troca de peões. Capturar, avançar ou ignorar?',
     thumb: 'rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR',
   },
@@ -19,7 +19,8 @@ const THEMES = [
     a: { name: 'Avançar', past: 'avançou o peão', inf: 'avançar o peão e deixar a captura de lado' },
     i: { name: 'Ignorar', past: 'ignorou a troca', inf: 'ignorar a troca e jogar outra coisa' },
   };
-  const PHASES = { todas: 'Todas', abertura: 'Abertura', meio: 'Meio-jogo', final: 'Final' };
+  const PHASES = { todas: 'Todas', abertura: 'Abertura', meio: 'Meio-jogo', final: 'Final', minhas: 'Suas aberturas' };
+  const COURSES = { kg: 'Gambito do Rei', qg: 'Gambito da Dama', petroff: 'Defesa Petroff', 'quatro-cavalos': 'Quatro Cavalos' };
   const LEVELS = { 1: 'Fácil', 2: 'Médio', 3: 'Difícil' };
   const $ = id => document.getElementById(id);
   const fig = s => String(s).replace(/(^|[^A-Za-z])([KQRBN])(?=[a-h]?[1-8]?x?[a-h][1-8])/g, (m, a, p) => `${a}<span class="fig">${FIG[p]}\uFE0E</span>`)
@@ -51,6 +52,7 @@ const THEMES = [
     first: true, hint: 0, tried: null, msg: null,
     sel: null, last: null, wrongSq: null, flipped: false, timer: null,
     line: null,        // linha em exibição: { k, sans, pos }; pos -1 = antes da oferta do adversário
+    reply: null,       // resposta do adversário ao lance errado, mostrada com seta: { from, to }
     peek: false,       // antes de resolver: vendo a posição anterior à oferta
   };
 
@@ -96,6 +98,7 @@ const THEMES = [
       const m = new Chess(g.fen()).move(S.line.sans[S.line.pos]);
       svg = arrow(m.from, m.to, m.color === S.color ? '#3f8f5f' : '#4a7fb5');
     }
+    if (S.state === 'wait' && S.reply) svg = arrow(S.reply.from, S.reply.to, '#b5443a');
     arrowsEl.innerHTML = svg;
     $('pvolta').disabled = !canStep(-1);
     $('pavanca').disabled = !canStep(1);
@@ -138,7 +141,7 @@ const THEMES = [
   boardEl.addEventListener('pointercancel', () => { if (drag) { drag.ghost.remove(); drag = null; renderBoard(); } });
 
   // ---------- sessão ----------
-  const pool = () => S.list.filter(p => S.phase === 'todas' || p.phase === S.phase);
+  const pool = () => S.list.filter(p => S.phase === 'todas' || (S.phase === 'minhas' ? p.course : p.phase === S.phase));
   function pickNext() {
     const P = prog(), all = pool().filter(p => p !== S.pz);
     const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -154,13 +157,13 @@ const THEMES = [
     }
     return all.sort((a, b) => P.done[a.id].at - P.done[b.id].at)[0] || S.pz;
   }
-  function resetPos() { S.g = new Chess(S.pz.fen); S.last = S.g.move(S.pz.last); S.sel = null; S.wrongSq = null; S.line = null; }
+  function resetPos() { S.g = new Chess(S.pz.fen); S.last = S.g.move(S.pz.last); S.sel = null; S.wrongSq = null; S.line = null; S.reply = null; }
   // telas pequenas: tabuleiro no topo da tela, para o texto caber logo abaixo dele
   const small = matchMedia('(max-width:920px)');
   const showTop = () => { if (small.matches) scrollTo(0, 0); };
   function start(pz) {
     clearTimeout(S.timer);
-    Object.assign(S, { view: 'puzzle', pz, first: true, hint: 0, tried: null, msg: null, line: null, peek: false, sel: null, last: null, wrongSq: null, state: 'intro' });
+    Object.assign(S, { view: 'puzzle', pz, first: true, hint: 0, tried: null, msg: null, line: null, peek: false, sel: null, last: null, wrongSq: null, reply: null, state: 'intro' });
     S.g = new Chess(pz.fen);
     S.color = S.g.turn() === 'w' ? 'b' : 'w';
     S.flipped = S.color === 'b';
@@ -183,6 +186,16 @@ const THEMES = [
     P.done[S.pz.id] = { ok, at: P.count };
     save();
   }
+  // o que o adversário faz depois de um lance errado
+  const YOURS = { p: 'seu peão', n: 'seu cavalo', b: 'seu bispo', r: 'sua torre', q: 'sua dama' };
+  function punish(mv) {
+    const san = S.pz.replies && S.pz.replies[uci(mv)];
+    if (!san) return null;
+    const g = new Chess(S.g.fen()), m = g.move(san), chk = g.isCheckmate() ? ', mate' : g.isCheck() ? ', com xeque' : '';
+    const text = m.captured && m.to === mv.to ? `Ele captura ${YOURS[m.captured]}: <b>${fig(san)}</b>${chk}.`
+      : m.captured ? `Ele responde <b>${fig(san)}</b> e captura ${YOURS[m.captured]}${chk}.` : `Ele responde <b>${fig(san)}</b>${chk}.`;
+    return { from: m.from, to: m.to, text };
+  }
   function tryMove(from, to) {
     const c = S.g.moves({ square: from, verbose: true }).filter(m => m.to === to);
     if (!c.length) return false;
@@ -202,11 +215,14 @@ const THEMES = [
     S.wrongSq = mv.to; S.state = 'wait';
     // tomar com uma peça o peão oferecido não é nem captura de peão por peão nem ignorar
     const pieceTook = mv.piece !== 'p' && mv.to === pz.last.slice(2, 4) && mv.captured;
+    const line = Object.values(pz.lines).find(l => l.uci === uci(mv)), drop = `A avaliação cai de ${evalTxt(top)} para ${evalTxt(cp)}.`;
+    S.reply = punish(mv);
+    const why = line ? fig(line.why) : `${S.reply ? S.reply.text + ' ' : ''}${drop}`;
     S.msg = dec === pz.cat && !pieceTook
-      ? { kind: 'warn', html: `<b>Decisão certa</b> (${DEC[dec].inf}), mas <b>${fig(mv.san)}</b> não é o lance. Procure outro.` }
-      : { kind: 'bad', html: `✗ <b>${fig(mv.san)}</b>: você ${pieceTook ? 'capturou com uma peça' : DEC[dec].past}. ${uci(mv) === pz.lines[dec]?.uci && pz.lines[dec].why ? fig(pz.lines[dec].why) : `Sua posição cai de ${evalTxt(top)} para ${evalTxt(cp)}.`} Tente de novo.` };
+      ? { kind: 'warn', html: `<b>Decisão certa</b> (${DEC[dec].inf}), mas <b>${fig(mv.san)}</b> não é o lance. ${why} Procure outro.` }
+      : { kind: 'bad', html: `✗ <b>${fig(mv.san)}</b>: você ${pieceTook ? 'capturou com uma peça' : DEC[dec].past}. ${why} Tente de novo.` };
     render();
-    S.timer = setTimeout(() => { resetPos(); S.state = 'play'; render(); }, 1100);
+    S.timer = setTimeout(() => { resetPos(); S.state = 'play'; render(); }, S.reply ? 1800 : 1100);
     return true;
   }
   function reveal() {
@@ -297,7 +313,7 @@ const THEMES = [
     return `${PIECE[g.get(from).type]} de ${from}`;
   }
   function renderPuzzle() {
-    const pz = S.pz, head = `<div class="thead"><button class="linkbtn" id="pexit">${BACK}${S.theme.name}</button><span class="tbadge n">${PHASES[pz.phase]}</span><span class="tbadge n">${LEVELS[pz.lvl]}</span></div>`;
+    const pz = S.pz, head = `<div class="thead"><button class="linkbtn" id="pexit">${BACK}${S.theme.name}</button><span class="tbadge n">${pz.course ? COURSES[pz.course] : PHASES[pz.phase]}</span><span class="tbadge n">${LEVELS[pz.lvl]}</span></div>`;
     if (S.state !== 'solved') {
       status.textContent = S.state === 'intro' ? 'O adversário vai jogar…' : S.peek ? 'Vendo a posição antes do lance do adversário' : `Sua vez · você joga de ${colorName(S.color)}`;
       const hint = S.hint ? `<div class="tmsg learn" style="margin-top:8px">Dica: jogue com <b>${hintPiece(pz)}</b>, a peça destacada no tabuleiro.${S.hint > 1 ? ` A melhor decisão aqui é <b>${DEC[pz.cat].inf}</b>.` : ''}</div>` : '';
@@ -313,7 +329,7 @@ const THEMES = [
       const keys = Object.keys(pz.lines).sort((a, b) => (b === pz.cat) - (a === pz.cat) || pz.lines[b].cp - pz.lines[a].cp);
       panel.innerHTML = `<div class="panel tsess">${head}
         <h3 class="tlname">A decisão: ${DEC[pz.cat].name.toLowerCase()}</h3>
-        <div class="tmsg ${S.msg.kind}" role="status">${S.msg.html}</div>
+        <div class="tmsg ${S.msg.kind}" role="status">${S.msg.html}${pz.lesson ? `<p class="plesson"><b>${pz.motif}.</b> ${fig(pz.lesson)}</p>` : ''}</div>
         <div class="row" style="margin:12px 0"><button class="btn primary" id="pnext">Próximo exercício</button><button class="btn" id="pagain">Repetir</button></div>
         <h4 class="sec">Comparando as opções</h4>
         ${keys.map(k => `<div class="popt ${k === pz.cat ? 'best' : ''}"><div class="popt-h"><b>${DEC[k].name}</b><span class="ls ${pz.lines[k].cp < 0 ? 'neg' : 'pos'}" title="Avaliação do Stockfish do seu ponto de vista">${evalTxt(pz.lines[k].cp)}</span></div>

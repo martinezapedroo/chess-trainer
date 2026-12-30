@@ -93,6 +93,7 @@ body:is(.mode-trainer,.mode-tactics,.mode-middle) main{display:none}
 .pphase{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
 .pst{display:grid;grid-template-columns:80px 1fr 72px;align-items:center;gap:12px;font-size:14px;padding:5px 0}
 .pst .tbar{max-width:none}
+.plesson{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(0,0,0,.08);line-height:1.5}
 .popt{background:var(--soft);border-radius:14px;padding:13px 16px;margin-bottom:8px}
 .popt.best{background:var(--chance-bg)}
 .popt-h{display:flex;justify-content:space-between;align-items:center}

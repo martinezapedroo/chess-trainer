@@ -1,0 +1,128 @@
+# Lições dos exercícios de tensão de peões: id | motivo | texto. Só entram no site os exercícios que têm lição.
+ee913a45 | Salve a peça com tempo | O peão de f5 ataca a sua torre. Nc4+ dá xeque antes de qualquer coisa: o bispo toma, a torre retoma e sai do ataque. Com gxf6, o xeque em f2 recupera o peão e ele fica melhor.
+346e99f1 | Tome o peão de graça | exd5 ganha um peão, e Ne3 chega a tempo de defendê-lo. Se você só defende e4, a troca acontece do mesmo jeito e a vantagem some.
+d117603f | Tire o peão que ataca o centro | Se você espera, ele toma em e4 e ganha espaço com ataque ao seu bispo. Depois de exf5 Nf6, o recuo Be2 coloca o bispo na mira da dama de h5: qualquer salto do cavalo vira ataque.
+534f5f0d | Tome antes que ele tome | O peão de h4 ameaça abrir o seu flanco. Com gxh4, a sequência Ng4 Nxg4 Bxg4 troca peças e segura o empate. Se você espera, hxg3 e Ne4 ganham o final.
+2a4dba1d | Contra-ataque | O bispo de b3 está atacado, mas o cavalo de c3 também pode ser. Depois de Bd2, se ele toma o seu bispo, você toma o cavalo. Com dxc4 dxc4, o bispo continua atacado, e agora sem contra-ataque.
+09fac1ba | Ataque maior primeiro | A troca em h4 pode esperar. Rf7, com a torre defendida pelo cavalo de e5, ataca a dama e entra na posição dele. Antes de resolver a tensão, procure uma ameaça maior.
+3f0e4194 | Ataque maior primeiro | Nxf7 dá um garfo na dama e na torre, e o rei não pode tomar o cavalo porque o bispo de c4 o defende. Trocar em c5 ou avançar deixaria escapar uma torre.
+dc86a08b | O peão tem uma função | Seu peão de e5 defende o cavalo de d6. Se ele captura ou avança, o cavalo cai ou perde o apoio. Qxd5+ ganha um peão com xeque e traz a dama com tempo.
+53ef7cec | Tome o peão de graça | Ninguém consegue retomar em d4. Com e4, o peão preto de d4 viraria um passado, apoiado por e5.
+a6105279 | Cuide da ameaça dele | Se axb5, o xeque em f2 e a torre em f6 atacam o seu bispo ao mesmo tempo. Ng4 protege f2 e ataca a torre. Depois disso, a troca em b5 é sua com calma.
+2086dbe3 | Tome antes que ele tome | O peão de f5 ataca o seu bispo. exf5 resolve o ataque e ainda ganha um peão, porque depois de gxf5 é o bispo que retoma.
+51fd77f9 | Tome e ganhe tempo | A dama precisa retomar em g6, e h5 a expulsa em seguida. Você abre linhas com o rei preto ainda no centro. Se você só desenvolve, ele toma em f5 e fica com um peão a mais.
+6c5002fb | Retome logo | O peão de e5 ataca o seu cavalo. dxe5 elimina o atacante e mantém a igualdade. Mover o cavalo deixa o branco avançar com e6 ou ficar com um peão a mais.
+0f49eac9 | Tome o peão de graça | cxb5 ganha um peão e ainda tira do tabuleiro um peão que queria correr. Nas outras opções, o branco joga b6 e ganha um passado perigoso.
+10b807b4 | En passant com ataque | O avanço de d4 atacou o seu bispo de c5. exd3 tira esse peão do tabuleiro e ataca a dama em e2: o problema vira vantagem. Só dá para fazer isso agora.
+9682bdc0 | Lance intermediário | Tomar em g6 na hora permite xeques sem fim com a torre. Ra1+ primeiro melhora a sua torre com xeque, e o peão de g6 continua lá para ser tomado depois.
+4b958a18 | Tome antes que ele tome | O peão de f6 ameaça chegar a g7, a um passo da promoção. gxf6 elimina o perigo, ganha um peão e ainda abre a coluna g para as suas torres.
+4f8b3fa8 | Tome e ataque | O peão de b4 ataca o seu cavalo. axb4 responde atacando o bispo de a5. Se o cavalo recua, bxa3 abre linhas contra o seu rei.
+6464544a | O outro peão | A melhor jogada está longe da tensão. a5 expulsa a torre que defendia o cavalo de d6, e o seu rei toma o cavalo.
+c28433d2 | Tome o peão de graça | gxh4 ganha um peão e cria um passado. Se você defende com …g6, o branco troca em g5, recupera tudo e fica com o ataque.
+230158ea | Corra com o passado | O peão de b3 está a dois passos de virar dama. b2 ataca a torre e quase promove. Trocar em c2 ou resolver h4 joga fora esse trunfo.
+52fe5f78 | Elimine o peão perigoso | O problema não é b4, é o passado de e3. Rxe3 o elimina: depois de Rxf6, Ne4 ataca a torre e o cavalo de d3 fica sem defesa.
+0148f75d | Retome com o peão | O peão de d4 ataca a sua dama. Com cxd4, você elimina esse peão e fica com um centro forte: e5 em seguida expulsa a dama de d6.
+5824cd17 | Conte as capturas | hxg4 ganha um peão e, mesmo depois de Rd2, Nxa3 ganha outro. Com h4, o peão preto de g4 sobrevive e a torre dele entra em d2 com ataque.
+719b5ce8 | Troque peões para empatar | Com um peão a menos, trocar peões ajuda. Depois de hxg4 Bxg4, resta um só peão preto, e o cavalo e o rei o seguram.
+a9eeb77b | Mantenha a tensão | exf5 Bxf5 desenvolve o bispo dele de graça. Nge2 desenvolve o seu cavalo e deixa a decisão para depois. Quem está melhor desenvolvido ganha com a tensão.
+2cc9c15c | Avance para fechar | O peão de h6 quer abrir o seu roque com hxg7. Com g6, a ala continua fechada e o peão de h6 fica travado.
+0466ab83 | Mantenha a tensão | dxc6 traz o cavalo dele para c6 com tempo, e d6 perde o peão. Nc3 desenvolve e segura d5, onde o peão atrapalha as peças pretas.
+df5de08b | Tome antes que ele tome | O peão de f5 ataca o seu cavalo. exf5 elimina esse peão e abre a coluna e contra o rei preto. Depois de Bxg4, a dama retoma e já entra no ataque.
+b6bd623a | Ataque maior primeiro | O bispo de g4 está solto. Bxf7+ atrai o rei, Ng5+ descobre a dama sobre g4, e você recupera a peça com o rei preto exposto. Tomar em h3 abriria o seu próprio roque.
+9166919d | En passant ou nunca | O branco quer fechar a ala com g4. hxg3 só vale neste lance e abre linhas para os seus bispos e torres contra o rei branco.
+4db3becc | Fique com um peão | Tomar em g3 garante que sobre um peão seu. Se ele puder jogar gxf2, você fica só com a dama, e a torre ao lado do peão segura o empate.
+14465941 | Tome antes que ele tome | O peão de f3 ataca g2 e atrapalha o roque. gxf3 acaba com isso. Se você roca primeiro, a torre deixa h1 e o peão de h4 cai com ataque.
+4ad0246c | Guarde o passado | Com …f5, seu peão de e5 virou passado. exf6 trocaria esse trunfo por nada. Nd3 o defende e ainda ataca o peão de b4.
+096eea60 | O peão tem uma função | O peão de d5 defende o cavalo de e4. Capturar em c4 ou avançar solta o cavalo, e o bispo de c2 o toma. Mova o cavalo primeiro.
+ec90e79d | Não solte o peão importante | hxg3+ traz o rei branco para o jogo, e o peão de f3 cai. Com Re1, a torre fica ativa e o empate está ao alcance.
+d89af251 | Crave primeiro | O cavalo de d4 está na frente da dama de e3. Bc5 o crava, e a tomada em b5 pode esperar. Com …c5, o cavalo salta para e6 e ataca a sua dama.
+86f7e822 | Ataque maior primeiro | Qh5+ força …g6, e Nxg6 abre o caminho da dama até a torre de h8. Antes de trocar peões contra um rei no centro, confira os xeques.
+868b98d8 | Garfo no centro | Nd4 ataca a dama de e2 e o bispo de c2 ao mesmo tempo. Tomar em h4 abre o seu próprio rei para Qg4+.
+aa46ab25 | Tome antes que ele tome | O peão de g4 ataca o cavalo de f3. hxg4 Bxg4 devolve o peão, mas salva o cavalo. Todas as outras opções perdem material.
+c09d6826 | Lance com ataque | Bd5 ataca a dama de a2 e abre a casa b3 para o seu cavalo. bxc5 deixaria o cavalo branco chegar a c5 com muita força.
+b21d032c | Tome o peão de graça | Ele não consegue retomar em c4. O xeque em g3 parece incômodo, mas o rei vai a f3 e está seguro, com um peão a mais.
+9742017f | O peão tem uma função | O cavalo de f6 ataca o seu bispo, e o peão de c4 é a única defesa. Capturar ou avançar solta o bispo. Bc6 o tira do ataque e ataca b5.
+32c3406b | O peão tem uma função | Seu peão de d5 já ataca o cavalo de e4. Tomar em c4 ou avançar larga essa presa. Nb4 aumenta a pressão e troca o bispo de d3; tomar o cavalo na hora também serve.
+6e4d2048 | Crie um passado | b4 deixa o peão passado e protegido por a5. Trocar em a4 entregaria os seus peões e o final viraria empate.
+074861dd | O peão tem uma função | O peão de f6 controla e5. Se ele captura ou avança, Ne5+ entra com xeque e o peão branco de d7 promove. Rxa5 ganha um peão sem mexer nessa defesa.
+a72c7d13 | Tome e defenda | O bispo de g5 está atacado. exf6 o defende e ameaça um xeque a descoberto na diagonal. O cavalo de b3 continua preso e cai no lance seguinte.
+7ec12379 | Crie um passado | As damas se atacam. e6 defende a sua e cria um passado perto da promoção. exf6 permite a troca de damas, e a vantagem acaba.
+c7c2fa58 | Feche a ala do seu rei | Trocar em h5 abre a coluna h para a torre branca. Com g5, a ala fica fechada e o ataque perde força.
+a71bd8d7 | Avance com ataque | b4 expulsa o cavalo de c3 e guarda o peão. Trocar em a4 estraga a sua estrutura e solta o centro para o branco.
+36b777ac | Avance com ataque | d6 ataca o bispo de e7, sufoca as peças pretas e abre a diagonal do seu bispo até f7. Tomar en passant ajudaria ele a desenvolver.
+7a82037c | Avance com ataque | O centro está sob pressão. d4 ataca o cavalo de c3 e, quando ele sai, o peão de e4 cai. dxe4 permite Nxe5, com o seu rei ainda no centro.
+70547eb7 | Não abra a linha para ele | axb5 traz o cavalo para b5, em cima da sua dama. a5 mantém a ala fechada e guarda o peão.
+2fbecefe | Avance e guarde o peão | Trocar em h5 estraga os seus peões. g5 passa pelo ataque, tira a casa f6 do cavalo e deixa o peão de f4 para o seu bispo.
+b904a22f | Avance com ataque | g4 ataca o bispo de f5 e ganha tempo. Tomar em h4 dobra os seus peões na coluna h e dá a casa e4 ao cavalo preto.
+04ab847a | Peões lado a lado | e5 forma uma dupla de peões em d5 e e5 que ninguém bloqueia. exf5 ganha um peão, mas deixa peões dobrados e isolados, muito mais fáceis de segurar.
+79fbc2df | Avance com ataque | g3 ataca o bispo de f4 e mantém a coluna g fechada. Com gxh3, a torre entra em g8 com xeque e o seu rei não resiste.
+53ff33b0 | Avance com ataque | d3 ataca o bispo de e2 e ganha tempo. A captura em c4 continua possível no lance seguinte, agora em condições melhores.
+c39490c7 | Avance com ataque | b5 expulsa o cavalo de c6 e ganha espaço. Trocar em a5 abriria a coluna a para a torre preta.
+a70992ac | Avance com ataque | g5 ataca o cavalo de f6 e abre a diagonal da sua dama e do seu bispo até h5. O peão de h5 cai em seguida.
+8640fbb9 | Feche a ala do seu rei | hxg4 abre a coluna g para as torres pretas. Com h4, os peões travam a ala e o seu rei respira.
+60e2fd53 | Feche a favor das suas peças | Trocar em e4 dá uma ótima casa ao cavalo branco. f4 ganha espaço perto do rei branco e mantém o seu cavalo firme em e5.
+a980e9ba | O peão corta a diagonal | O bispo de c1 ataca a sua dama. e3 fecha a diagonal com um peão. Se você toma em d3, a diagonal continua aberta e a dama cai.
+bbd8e3c1 | Avance com ataque | c4 ataca o bispo de d3 e ganha espaço. Trocar em b4 dá ao cavalo branco tempo de se reorganizar e deixa o seu centro fraco.
+feb49909 | Avance com ataque | g5 ataca o cavalo de f6 e ganha espaço. Tomar em h5 estraga os seus peões e não ameaça nada.
+8551257d | Corra com o passado | c6 cria um passado que o rei preto não alcança a tempo. Trocar em d6 traz o rei dele para perto e o final empata.
+f86b07f9 | Avance com ataque | O peão de g4 está atacado. g5 o tira do perigo e expulsa o cavalo de h6. gxf5 Bxf5 desenvolve o adversário de graça.
+82e140ba | Avance com ataque | O branco ameaça abrir a coluna h. g4 evita a troca e ataca o cavalo de f3.
+69a28e6d | Avance com ataque | Se gxh4, o branco ganha h5 com xeque. g4 mantém a coluna h fechada e expulsa o cavalo de f3.
+49b03666 | Tire o peão do ataque | Trocar em c4 abre a coluna c e deixa o seu bispo de c6 cravado contra a dama. d4 evita a abertura e disputa o centro.
+d4321e13 | Peões lado a lado | e5 forma uma dupla de passados em d4 e e5. exf5 ganha um peão, mas separa os dois; d5 perde o apoio de e4.
+8315094f | Avance e ganhe espaço | f5 aperta o rei preto e deixa o bispo de g7 preso atrás do próprio peão de e5. Trocar em e5 abriria o jogo para ele.
+51ff58f5 | Feche a ala do seu rei | gxh3 abre a coluna h para a torre preta. g3 deixa o peão de h3 travado e permite o roque.
+eb81ea6c | Avance com ataque | g3 ataca o cavalo de f4 e deixa o peão de h3 sem apoio. Tomar em h3 estraga os seus peões e dá tempo à torre dele.
+45072063 | Avance com ataque | c4 ataca o bispo de d3 e mantém a ala fechada. Trocar em b4 abre linhas para as peças brancas antes de o seu rei rocar.
+81275bb6 | Defenda avançando | f5 defende o peão de g4 e deixa três peões ligados. Depois de fxe6, o rei branco toma em g4 e a sua vantagem acaba.
+0c125237 | Tire uma casa dele | g4 controla f3, a casa natural do cavalo branco, e mantém a ala fechada. Se você espera, fxg5 recupera um peão e abre linhas.
+60151504 | Peões lado a lado | e5 cria um passado protegido por f4, e o rei branco continua no comando. exf5 ganha um peão, mas a torre preta o ataca na hora.
+c32af159 | Avance com ataque | e4 ataca o cavalo de f3 e ganha espaço. Trocar em d4 traz esse cavalo para o centro e deixa o branco mais bem desenvolvido.
+348333fd | Avance com ataque | g5 expulsa o cavalo de f6 e fecha a ala. Trocar em d5 deixa a tensão de g4 a favor dele: hxg4 vem em seguida.
+45ee051f | Feche a ala do seu rei | Seu rei está em c8. bxa4 abre a coluna a para a torre branca; b4 deixa tudo travado naquele lado.
+dc743b02 | Avance com ataque | b4 expulsa o cavalo de c3 e tira o peão do ataque. Trocar em a4 deixa peões dobrados e fracos na coluna a.
+31f0835a | Tome o peão de graça | Nenhuma peça branca consegue retomar em b4. O avanço c3 só troca um peão, e você continua com um a mais.
+3085a158 | Feche a ala do seu rei | hxg6 abriria o seu rei. g5 fecha a ala, defende f4 e cria um passado. Tomar em h5 traz a torre branca para o ataque.
+b1adc000 | Tome e ataque | cxd5 ganha um peão com ataque ao cavalo de c6. Se você só defende, a troca de damas em d1 tira o seu roque.
+629959fb | Tome e ataque | Há dois peões atacados. fxe5 toma um deles atacando o cavalo de f6, e por isso sobra tempo para retomar em e4 depois.
+ac3d3e80 | Peão do centro primeiro | fxe5 troca um peão de lado por um do centro, e ele não consegue retomar. Se você espera, ele faz a troca em f4 nas condições dele.
+fe4641b3 | O peão dele está cravado | axb4 funciona porque o peão de a3 está preso à torre de a1: se axb4, sua torre de a8 toma em a1. Ainda por cima, o peão ataca o cavalo de c3.
+70cdec9f | Tire o atacante | O peão de b4 ataca o seu cavalo de c5. axb4 elimina o atacante e ninguém retoma. Recuar o cavalo permitiria bxa5.
+b57567eb | Abra a linha contra o rei | O rei preto está em g8 e as suas torres miram a ala. hxg6 abre o jogo antes que ele jogue g5 e feche tudo.
+49e5ef8f | Troque para ganhar uma casa | axb5 cxb5 tira o peão que controlava d5. O bispo vai para lá e ataca a torre de a8.
+1dba495d | Retome e forme uma dupla | A sua dama está atacada. cxd5 elimina o atacante e deixa dois passados ligados em d5 e e6.
+a9330f99 | Mantenha a tensão | dxc6 bxc6 reforça o centro dele. Deixe o peão em d5, onde ele incomoda, e use o tempo para ganhar espaço com g4.
+7bec7f84 | Desenvolva com ataque | Bc4 ataca a dama de d5 e prepara o roque. O peão de d4 não foge. Com cxd4, a dama preta fica forte no centro.
+885ff1d9 | Retome logo | O cavalo de f6 está atacado. dxe5 recupera o peão e resolve o ataque. Perder o roque na troca de damas custa menos do que perder o peão.
+9a6cfd1e | Peça em primeiro lugar | O cavalo de d8 está atacado por duas torres. Antes de pensar em peões, salve a peça: Nb7 sai e ataca d6.
+049f88be | Não abra a linha para ele | bxc3 permite Qxc3+, com ataque ao rei e à torre de a1. b3 mantém tudo fechado, e o peão de c3 fica bloqueado.
+620a3f45 | Apoie o peão | Trocar em e3 desenvolve a dama branca de graça, e avançar para d3 perde o peão. c5 mantém um peão em d4 depois da troca.
+966fe875 | Tome antes que ele tome | Se ele jogar gxh3, o seu rei e o peão de f2 ficam expostos à torre. hxg4 evita isso, e o cavalo em g4 pode ser contornado com Kg2.
+499b1b3a | Retome com o peão | O bispo de f4 defende o peão de c7, seu trunfo. fxe3 o mantém no lugar. Com Bxe3, as trocas trazem a dama preta para c5 com ataque.
+faa7e213 | Retome com o peão | cxd4 mantém o cavalo em c6 e forma um centro forte com e5. Trocar cavalos alivia a posição do branco.
+2d35e319 | Ataque duplo | O cavalo de g4 está solto. Rg6+ ataca o rei e o cavalo ao mesmo tempo. Uma peça vale mais que qualquer troca de peões.
+1dbd3b3f | Tome e ataque | cxd5 ganha um peão e ataca o cavalo de e4. Quando ele recua, os seus peões dominam o centro.
+4ff6adb2 | Elimine o peão perigoso | O peão de g3 quer promover. Com f3, ele joga g2 e você não o segura mais. hxg3 acaba com o perigo e ganha um peão.
+fa0f2b0d | Elimine o peão perigoso | O peão de a3 está a dois passos de promover. Depois de bxa3 Rxa3, a coluna b se abre e a torre dá xeque em b7. Material igual, sem perigo.
+d3cf1ef2 | Não abra a linha contra o seu rei | O seu rei está em b1. bxa4 bxa4+ abre a coluna b com xeque. Rxe6 ganha um peão e deixa a sua torre ativa.
+c6a938a7 | Tire o atacante | O peão de c6 ataca o cavalo de d7 e ameaça b7. bxc6 elimina o peão, e ninguém consegue retomar.
+4f7475d7 | Desenvolva com ataque | Bc4 ataca a dama e prepara o roque. Se dxe5, a troca de damas em d1 deixa o seu rei no centro e ele roca com xeque.
+2eb9e1c1 | Tome e ataque | dxe4 elimina o peão e ataca a dama de d5. Avançar para d4 deixaria o cavalo de f8 cair.
+0cad3b6c | O peão tem uma função | O peão de d4 defende c5. Se dxe5, Nxc5 entra com força. Nd2 ataca a torre de b3 e deixa a tensão no centro.
+c755bcd6 | Abra a diagonal | dxc6 abre a diagonal do bispo de c4 até g8: o rei preto não consegue mais rocar para aquele lado. As torres chegam pelas colunas centrais.
+fcf4029d | O peão tem uma função | O peão de c3 protege a sua dama da torre de c8. Se ele captura, Rxc2 vem em seguida. Bd2 salva o bispo e mantém a coluna fechada.
+82bbc661 | Tome antes que ele tome | O peão de f5 ataca e4 e ameaça f4, em cima do seu bispo. exf5 ganha um peão e acaba com as duas ideias.
+27aebd3b | Resolva as duas tensões | cxb5 e depois dxc5 trocam os peões que sustentavam o centro preto. O peão de d5 fica isolado e vira alvo.
+edaee1c0 | O peão tem uma função | O peão de g5 fecha a linha da dama branca. gxf4 permite Qxf4+, com ataque ao rei e ao bispo de d4. f6 reforça a barreira.
+dfeaf744 | Retome com o peão | cxd4 mantém um peão no centro. Com Nxd4, o peão preto avança para e5 com ataque ao cavalo e o centro passa a ser dele.
+882e6e1f | Cuide da ameaça dele | O cavalo de b4 ameaça um garfo em c2, no rei e na torre. Kd1 protege c2. Tomar em g5 ou avançar deixa o garfo acontecer.
+9060495f | Dispute a diagonal | A diagonal grande decide a posição. Bg7 a ocupa atacando a torre de a1. Se bxc5, quem chega primeiro é o bispo branco, em b2.
+1e688227 | Mire o peão fraco | dxc3 dá à torre branca uma coluna para trabalhar. Rab8 ataca b3, que não pode ser defendido por outro peão, e mantém a pressão.
+762336c7 | Salve a peça com ganho | O cavalo de a6 está na mira do bispo de f1. Nxb4 o tira de lá e ganha um peão. dxc5 deixa Bxa6 estragar a sua posição.
+38a33e76 | Conte os passados | dxc4 dxc4 dá um passado a ele. Rxh7 cria o seu, em h5, e a torre ainda volta a tempo de segurar os peões pretos.
+534c228b | Ataque maior primeiro | O rei preto está sem o peão de f7. Qh5+ força …g6, e o cavalo toma lá com ataque. A tensão em d5 pode esperar.
+f16dc95c | Ocupe a casa primeiro | gxh5 dá a casa f5 ao cavalo preto. f5 toma essa casa para você, abre a diagonal do bispo de c1 e aumenta o ataque.
+efc67af9 | En passant nem sempre | axb6 entrega o peão ao rei preto e o final empata. O cavalo está preso vigiando f8. Traga o rei para o centro com calma e ganhe.
+1a103e06 | Peça em primeiro lugar | O peão de b5 ataca o seu cavalo. Nc5 o salva numa ótima casa. cxb5 Nxb5+ dá um xeque de graça, e c5 perde o cavalo.
+0c6ec53f | A coluna está fechada por um peão | Só o peão de c6 separa a torre branca da sua dama. cxd5 abre a coluna e Rxc8 vem na hora. Qh3+ sai da linha com xeque, e depois a captura serve.
+ed9f0cd1 | Controle a casa do avanço | gxh4 permite d4, com o centro todo para o branco. Bf6 vigia d4 e mantém os seus peões da ala firmes.
