@@ -6,17 +6,27 @@ posição, os lances de peão que oferecem uma troca (peão contra peão) são a
 todas as respostas. Só fica se uma das três decisões for claramente melhor:
   c = capturar com o peão, a = avançar o peão que podia capturar, i = ignorar.
 
-Uso: pip install chess; python3 tools/gerar-taticas.py --minutos 20 --saida cand.jsonl
+Com --cursos, as partidas partem das linhas de courses.js e só valem posições em que joga a
+cor treinada no curso: as estruturas são as que aparecem nas aberturas do usuário.
+
+A análise aqui é rápida: passe a saída por conferir-taticas.py antes de montar.
+
+Uso: pip install chess; python3 tools/gerar-taticas.py --minutos 20 --saida cand.jsonl [--cursos]
 """
-import argparse, json, math, random, time
+import argparse, json, math, random, shutil, subprocess, time
 from multiprocessing import Process, Lock
 from pathlib import Path
 import chess, chess.engine
 
 ROOT = Path(__file__).resolve().parent.parent
+SF = shutil.which("stockfish") or "/usr/games/stockfish"
 
 def win(cp):  # chance de pontuar (0..1) a partir de centipeões, como no Lichess
     return 1 / (1 + math.exp(-0.00368208 * max(-1000, min(1000, cp))))
+
+def course_lines():
+    js = 'import("./courses.js").then(m=>console.log(JSON.stringify(m.TR_COURSES.flatMap(c=>c.lines.map(l=>({c:c.id,w:c.color==="w",m:l.moves.split(" ")}))))))'
+    return json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
 
 def score(info, color):
     return info["score"].pov(color).score(mate_score=10000)
@@ -61,6 +71,8 @@ def interesting(b, last, ev, gap):
     if win(cp) - win(cp2) < gap or not -100 <= cp <= 700: return None
     # tomar o peão oferecido com uma peça não é nenhuma das três decisões
     if k == "i" and m.to_square == last.to_square: return None
+    # ganhar ou trocar uma peça não treina a decisão sobre os peões
+    if k == "i" and b.is_capture(m) and b.piece_type_at(m.to_square) != chess.PAWN: return None
     ok = [x for x, v in ev.items() if win(cp) - win(v) <= 0.04]
     if len(ok) > 3: return None
     return k, m, cp, win(cp) - win(cp2), fronts
@@ -74,17 +86,17 @@ def examine(eng, b, last, only, seen, rnd, before):
     quick = eng.analyse(b, chess.engine.Limit(depth=8))
     fronts = {m.from_square for m in offered(b, last)}
     if not quick.get("pv") or classify(b, quick["pv"][0], fronts) not in only: return None
-    if win(before) - win(-score(quick, b.turn)) > 0.2: return None
+    if win(before) - win(-score(quick, b.turn)) > 0.15: return None
     r = interesting(b, last, evaluate(eng, b, chess.engine.Limit(depth=10)), 0.08)
     # capturas são muito mais comuns: guarda só parte delas para equilibrar
     if not r or r[0] not in only or (r[0] == "c" and len(only) > 1 and rnd.random() < 0.6): return None
-    ev = evaluate(eng, b, chess.engine.Limit(depth=17, time=12))
+    ev = evaluate(eng, b, chess.engine.Limit(depth=14, time=4))
     r = interesting(b, last, ev, 0.08)
     if not r or r[0] not in only: return None
     k, _, _, _, fronts = r
     lines = {}
     for kk, (mv, _) in by_cat(b, ev, fronts).items():
-        i = eng.analyse(b, chess.engine.Limit(depth=22, time=12), root_moves=[mv])
+        i = eng.analyse(b, chess.engine.Limit(depth=16, time=2), root_moves=[mv])
         lines[kk] = {"cp": score(i, b.turn), "pv": [x.uci() for x in i["pv"]]}
     gap = min(win(lines[k]["cp"]) - win(v["cp"]) for kk, v in lines.items() if kk != k)
     if gap < 0.08: return None
@@ -92,36 +104,54 @@ def examine(eng, b, last, only, seen, rnd, before):
     return {"fen": prev.fen(), "last": last.uci(), "cat": k, "phase": phase(b), "ply": b.ply(),
             "gap": round(gap, 3), "lines": lines, "evals": {x.uci(): v for x, v in ev.items()}}
 
-def worker(idx, seconds, out, lock, seed, only):
+def start_course(rnd, lines):
+    """Posição de partida dentro de uma linha de um curso sorteado."""
+    c = rnd.choice(sorted({l["c"] for l in lines}))
+    l = rnd.choice([l for l in lines if l["c"] == c])
+    b = chess.Board()
+    for san in l["m"][:rnd.randint(min(7, len(l["m"])), len(l["m"]))]: b.push_san(san)
+    return b, l
+
+def start_book(rnd, book):
+    b, want = chess.Board(), rnd.randint(4, 12)
+    while b.ply() < want:
+        opts = []
+        for m in b.legal_moves:
+            b.push(m)
+            if " ".join(b.fen().split()[:3]) + " -" in book: opts.append(m)
+            b.pop()
+        if not opts: break
+        b.push(rnd.choice(opts))
+    return b, None
+
+def worker(idx, seconds, out, lock, seed, only, courses):
     rnd = random.Random(seed * 1000 + idx)
-    book = json.loads((ROOT / "openings.json").read_text())["n"]
-    eng = chess.engine.SimpleEngine.popen_uci("stockfish")
+    lines = course_lines() if courses else None
+    book = None if courses else json.loads((ROOT / "openings.json").read_text())["n"]
+    eng = chess.engine.SimpleEngine.popen_uci(SF)
     eng.configure({"Threads": 1, "Hash": 128})
     end, seen = time.time() + seconds, set()
     while time.time() < end:
-        b = chess.Board()
-        want = rnd.randint(4, 12)
-        while b.ply() < want:
-            opts = []
-            for m in b.legal_moves:
-                b.push(m)
-                if " ".join(b.fen().split()[:3]) + " -" in book: opts.append(m)
-                b.pop()
-            if not opts: break
-            b.push(rnd.choice(opts))
+        b, line = start_course(rnd, lines) if courses else start_book(rnd, book)
+        wait = 0  # depois de um exercício, espera a posição mudar bastante antes do próximo
         while not b.is_game_over(claim_draw=True) and b.ply() < 160 and time.time() < end:
             infos = eng.analyse(b, chess.engine.Limit(depth=8), multipv=4)
             top = score(infos[0], b.turn)
             if abs(top) > 900: break
             w = [math.exp((score(i, b.turn) - top) / 20) for i in infos]
             m = rnd.choices([i["pv"][0] for i in infos], w)[0]
+            wait -= 1
+            # no curso, quem responde à oferta tem de ser a cor treinada
+            search = wait <= 0 and (not line or b.turn != line["w"])
             # todas as ofertas de troca plausíveis nesta posição, não só a que foi jogada
-            for off in [x for x in b.legal_moves if b.piece_type_at(x.from_square) == chess.PAWN]:
+            for off in [x for x in b.legal_moves if search and b.piece_type_at(x.from_square) == chess.PAWN]:
                 if time.time() > end: break
                 b.push(off)
                 rec = examine(eng, b, off, only, seen, rnd, top)
                 b.pop()
                 if rec:
+                    wait = 24
+                    if line and rec["phase"] != "final": rec["course"] = line["c"]
                     with lock, open(out, "a") as f: f.write(json.dumps(rec) + "\n")
                     break
             b.push(m)
@@ -134,7 +164,8 @@ if __name__ == "__main__":
     ap.add_argument("--processos", type=int, default=4)
     ap.add_argument("--semente", type=int, default=1)
     ap.add_argument("--decisoes", default="cai", help="gera só estas decisões; 'a' é a mais rara")
+    ap.add_argument("--cursos", action="store_true", help="parte das linhas de courses.js")
     a = ap.parse_args()
     lock = Lock()
-    ps = [Process(target=worker, args=(i, a.minutos * 60, a.saida, lock, a.semente, a.decisoes)) for i in range(a.processos)]
+    ps = [Process(target=worker, args=(i, a.minutos * 60, a.saida, lock, a.semente, a.decisoes, a.cursos)) for i in range(a.processos)]
     [p.start() for p in ps]; [p.join() for p in ps]

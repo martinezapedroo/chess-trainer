@@ -8,7 +8,7 @@ Site para estudar xadrez no navegador, sem servidor e sem instalação.
 - **Stockfish no navegador**: avaliação da posição, melhores linhas, classificação de cada lance (melhor, imprecisão, erro, capivarada) e revisão da partida inteira.
 - **Jogar contra o bot**: a partir de qualquer posição (atual, inicial, FEN/PGN ou fim de uma linha treinada), com 5 níveis.
 - **Treinar aberturas**: Gambito do Rei e Gambito da Dama (de Brancas), Defesa Petroff e Quatro Cavalos (de Pretas), linha por linha. Primeiro você aprende seguindo as setas, depois pratica sem ajuda. Inclui linhas principais e erros possíveis do adversário.
-- **Treinar táticas**: exercícios por tema, resolvidos no tabuleiro. O primeiro tema é **tensão de peões**: o adversário oferece uma troca e você decide entre capturar, avançar ou ignorar. Depois de cada exercício, o site compara as três opções com as linhas do Stockfish e mostra em qual decisão você mais erra.
+- **Treinar táticas**: exercícios por tema, resolvidos no tabuleiro. O primeiro tema é **tensão de peões**: o adversário oferece uma troca e você decide entre capturar, avançar ou ignorar. Se você erra, o site mostra a resposta do adversário no tabuleiro. Depois de cada exercício, explica o motivo do lance, compara as três opções com as linhas do Stockfish e mostra em qual decisão você mais erra. O filtro "Suas aberturas" traz só posições que saem das linhas dos cursos.
 - **Treinar meio-jogo**: 40 exercícios que começam onde as linhas das aberturas terminam. Você escolhe o plano, joga de 4 a 6 lances para executá-lo e pode continuar dali contra o bot. Outros lances bons são aceitos, e em parte dos exercícios o adversário erra sem aviso. Dá para treinar por abertura ou por tema; o que teve erro volta depois.
 - **Aparência**: cores do tabuleiro, estilos de peças, som e animação.
 
@@ -55,14 +55,20 @@ O arquivo `.nojekyll` evita que o GitHub Pages processe os arquivos.
 Precisa de Python, `pip install chess` e do `stockfish` instalado no sistema:
 
 ```bash
-python3 tools/gerar-taticas.py --minutos 20 --semente 1 --saida cand.jsonl
+python3 tools/gerar-taticas.py --cursos --minutos 10 --semente 1 --saida cand.jsonl
 ```
 
 ```bash
-python3 tools/montar-taticas.py cand.jsonl
+python3 tools/conferir-taticas.py cand.jsonl conferidos.jsonl
 ```
 
-O segundo comando substitui o `tactics-tensao-peoes.json` inteiro: passe todos os arquivos de candidatos que quiser manter. Use outra semente para obter posições novas e `--decisoes a` para gerar só exercícios de avançar, que são os mais raros.
+```bash
+python3 tools/montar-taticas.py tools/taticas-conferidos.jsonl conferidos.jsonl --rascunho
+```
+
+O primeiro comando gera candidatos; sem `--cursos`, parte de aberturas variadas. O segundo os analisa a fundo. O terceiro lista os aprovados: escreva a lição de cada um que valer a pena em `tools/taticas-licoes.txt` e rode de novo sem `--rascunho` para escrever o `tactics-tensao-peoes.json`. Só entram exercícios com lição.
+
+Para manter os exercícios novos nas próximas vezes, junte os conferidos deles em `tools/taticas-conferidos.jsonl`. Depois de gerar, aumente o `?v=` do JSON em `tactics.js`.
 
 ## Editar os exercícios de meio-jogo
 
