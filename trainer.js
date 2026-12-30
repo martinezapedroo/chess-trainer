@@ -1,6 +1,6 @@
 import './theme.js?v=5';
 import { Chess } from './chess.js';
-import { TR_COURSES } from './courses.js';
+import { TR_COURSES } from './courses.js?v=2';
 // ===================== Treino de aberturas (aprender → praticar) =====================
 {
   const TFILES = 'abcdefgh';
