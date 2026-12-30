@@ -238,7 +238,7 @@ footer a{color:inherit}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="trainer.css?v=8">
+<link rel="stylesheet" href="trainer.css?v=9">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></symbol></svg>
@@ -281,7 +281,7 @@ footer a{color:inherit}
       </select>
       <label class="tog"><input type="checkbox" id="hide"> Modo treino (esconder dicas na minha vez)</label>
       <label class="tog" title="Tecla A"><input type="checkbox" id="arrows-on" checked> Mostrar setas</label>
-      <label class="tog" title="Melhor lance, imprecisão, erro…"><input type="checkbox" id="grade-on" checked> Avaliar lances</label>
+      <label class="tog" title="Mostra no tabuleiro e na lista: melhor lance, imprecisão, erro…"><input type="checkbox" id="grade-on" checked> Avaliar lances</label>
     </div></details>
     <script>if (matchMedia("(max-width:920px)").matches) document.getElementById("opts").open = false</script>
   </section>
@@ -4437,6 +4437,15 @@ const CLASS = {
   mist:   { pt: 'Erro',        sym: '?', css: 'c-mist' },
   blund:  { pt: 'Capivarada',  sym: '??', css: 'c-blund' },
 };
+// selos desenhados na casa do lance; o tamanho acompanha o da casa
+const BADGE = {
+  book:  '<path d="M12 7.6C10.4 6.5 8.2 6 5.4 6v11c2.8 0 5 .5 6.6 1.6C13.6 17.5 15.8 17 18.6 17V6c-2.8 0-5 .5-6.6 1.6zM12 7.6v11" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/>',
+  best:  '<path d="M12 4.3l2.35 4.9 5.35.7-3.9 3.75.95 5.350L12 16.4 7.25 19l.95-5.350L4.3 9.9l5.35-.7z" fill="#fff"/>',
+  exc:   '<path d="M5 11h2.9v7.5H5zM9.2 11l3-6.3c1.5 0 2.3 1 2.1 2.5l-.4 2.5h3.9c1 0 1.7.9 1.5 1.9l-1.1 5.4c-.2.9-.9 1.5-1.8 1.5H9.2z" fill="#fff"/>',
+  good:  '<path d="M6.2 12.6l3.9 3.9 7.7-8.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  inacc: '?!', mist: '?', blund: '??',
+};
+const badgeSvg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${BADGE[k][0] === '<' ? BADGE[k] : `<text x="12" y="17.6" text-anchor="middle">${BADGE[k]}</text>`}</svg>`;
 function classify(before, after, color, playedUci, bestUci) {
   const wb = winPct(scoreToCp(before)), wa = winPct(scoreToCp(after));
   const loss = color === 'w' ? wb - wa : wa - wb;
@@ -5083,7 +5092,44 @@ function renderBoard() {
     if (row === 7) { const c = document.createElement('b'); c.className = 'crd fl'; c.textContent = FILES[f]; d.appendChild(c); }
     boardEl.appendChild(d);
   });
+  renderBadges();
   renderArrows();
+}
+// selo com a avaliação do lance, no canto superior direito da casa de chegada.
+// Contra o oponente automático a resposta vem logo, então o selo do seu lance continua ao lado do dele.
+let badgesShown = new Set();
+function renderBadges() {
+  boardEl.querySelectorAll('.gb').forEach(e => e.remove());
+  boardEl.querySelectorAll('.graded').forEach(e => e.classList.remove('graded', ...Object.values(CLASS).map(C => C.css)));
+  const now = new Set();
+  const put = (ply, mv, last) => {
+    const a = S.annot[ply];
+    if (!mv || !a || a.san !== S.line[ply - 1] || !CLASS[a.k]) return;
+    const C = CLASS[a.k], at = q => boardEl.querySelector(`.sq[data-sq="${q}"]`);
+    if (last) [mv.from, mv.to].forEach(q => at(q).classList.add('graded', C.css));
+    const key = ply + mv.san + a.k, b = document.createElement('i');
+    b.className = `gb ${C.css}${badgesShown.has(key) ? '' : ' new'}`;
+    b.title = `${mv.san}: ${C.pt}`; b.setAttribute('role', 'img'); b.setAttribute('aria-label', b.title);
+    b.innerHTML = badgeSvg(a.k);
+    at(mv.to).appendChild(b); now.add(key);
+  };
+  if (S.ply && !secretGame()) {
+    put(S.ply, S.lastMove, true);
+    if (S.autoOpp && S.ply > 1 && plyColor(S.ply) !== S.me) {
+      const prev = S.game.history({ verbose: true })[S.ply - 2];
+      if (prev && prev.to !== S.lastMove.to) put(S.ply - 1, prev, false);
+    }
+  }
+  badgesShown = now;
+}
+// ao navegar por uma partida ainda não analisada, avalia o lance que está na tela
+let gradeTimer = null;
+function gradeCurrent() {
+  clearTimeout(gradeTimer);
+  gradeTimer = setTimeout(() => {
+    const a = S.annot[S.ply];
+    if (S.ply && !(a && a.san === S.line[S.ply - 1]) && !document.body.classList.contains('no-grade')) classifyPly(S.ply);
+  }, 200);
 }
 
 function arrowSvg(from, to, color, width = 0.17, opacity = 0.8) {
@@ -5202,7 +5248,7 @@ function goTo(ply) {
   clearTimeout(autoTimer);
   S.ply = Math.max(0, Math.min(S.line.length, ply));
   rebuild(); S.revealOnce = false;
-  refresh(); startAnalysis();
+  refresh(); startAnalysis(); gradeCurrent();
 }
 
 function doMove(mv) {
@@ -5343,21 +5389,22 @@ async function classifyPly(ply, live = false) {
   const mv = g.move(san);
   const fenAfter = g.fen();
   const stillSame = () => S.line[ply - 1] === san && (() => { const h = newStart(); for (let i = 0; i < ply - 1; i++) h.move(S.line[i]); return h.fen() === fenBefore; })();
-  // lance de teoria
-  if ((TREE[kb] || []).some(([s]) => s === san)) {
+  // lance de teoria; a base também tem erros famosos (1. f3 e5 2. g4), então o motor ainda confere se é capivarada
+  const book = (TREE[kb] || []).some(([s]) => s === san);
+  if (book) {
     S.annot[ply] = { k: 'book', loss: 0, acc: 100, san, fenBefore };
-    renderMoves(S.game.history());
-    return S.annot[ply];
+    renderMoves(S.game.history()); renderBadges();
   }
-  if (!engB.ready) return;
+  if (!engB.ready) return S.annot[ply];
   const eb = await ensureEval(fenBefore, 12);
   const ea = await ensureEval(fenAfter, 12);
   if (!eb || !ea || !stillSame()) return;
   const played = mv.from + mv.to + (mv.promotion || '');
   const c = classify(eb.score, ea.score, mv.color, played, eb.best);
+  if (book && c.k !== 'blund') return S.annot[ply];
   const bestMove = uciToMove(new Chess(fenBefore), eb.best);
   S.annot[ply] = { ...c, san, color: mv.color, fenBefore, best: bestMove ? bestMove.san : null, bestUci: eb.best };
-  renderMoves(S.game.history());
+  renderMoves(S.game.history()); renderBadges();
   if (live && ply === S.line.length) feedbackToast(S.annot[ply], ply);
   return S.annot[ply];
 }
@@ -5797,7 +5844,7 @@ function bindGameTab() {
     replaceGame('Carregado.', () => {
       if (S.botMode) stopBot(true);
       S.startFen = o.startFen; S.line = o.line; S.ply = o.line.length; S.annot = {}; S.engineView = null; S.revealOnce = false;
-      rebuild(); refresh(); startAnalysis();
+      rebuild(); refresh(); startAnalysis(); gradeCurrent();
     });
   };
 }
@@ -5899,6 +5946,7 @@ $('level').onchange = e => { S.level = +e.target.value; saveGame(); };
 $('flip').onclick = () => { S.flipped = !S.flipped; renderBoard(); saveGame(); };
 $('auto').onchange = e => { S.autoOpp = e.target.checked; maybeAuto(); renderPanels(); };
 $('hide').onchange = e => { S.hideMyHints = e.target.checked; refresh(); };
+$('grade-on').addEventListener('change', gradeCurrent);
 $('arrows-on').checked = S.showArrows;
 $('arrows-on').onchange = e => {
   S.showArrows = e.target.checked;
@@ -5925,7 +5973,7 @@ document.addEventListener('keydown', e => {
   engineStatus = a ? 'pronto' : 'falhou';
   if (a && !b) console.warn('motor auxiliar indisponível');
   renderEngine(); startAnalysis();
-  if (S.line.length) classifyPly(S.line.length);
+  gradeCurrent();
   maybeAuto();
 })();
 // ---------------- Jogar contra o bot ----------------
