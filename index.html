@@ -261,7 +261,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
   <section class="right" id="ppanel"></section>
 </section>
 <!-- aumente o ?v= (aqui, no trainer.css e no import de theme.js) ao mudar esses arquivos, para o navegador não misturar versões -->
-<script type="module" src="trainer.js?v=8"></script>
+<script type="module" src="trainer.js?v=9"></script>
 <script type="module" src="tactics.js?v=6"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>
@@ -4425,6 +4425,9 @@ const S = {
   showPlan: (() => { try { return localStorage.getItem('xadrez-plano-posicao') !== '0'; } catch (e) { return true; } })(), // plano da posição e cores das casas possíveis
   showArrows: (() => { try { return localStorage.getItem('xadrez-setas') !== '0'; } catch (e) { return true; } })(),
 };
+// partida contra o bot com "Esconder dicas": nada de avaliação, avisos ou lances sugeridos, nem na vez do bot, até a partida acabar
+const secretGame = () => !!(S.botMode && S.hideMyHints && !S.botMode.over);
+const hintsHidden = () => S.hideMyHints && !S.revealOnce && (S.botMode ? !S.botMode.over : S.game.turn() === S.me);
 const LEVELS = [
   { pt: 'Iniciante', skill: 0, depth: 1, multipv: 4, random: 0.35 },
   { pt: 'Casual', skill: 3, depth: 4, multipv: 3, random: 0.15 },
@@ -4473,8 +4476,8 @@ const isDefenseName = s => /Defen[sc]e|Declined|Accepted|Countergambit/.test(s);
 
 function openingInfo(hist) {
   // percorre a partida e guarda o nome mais profundo; detecta saída da teoria
-  const g = new Chess();
-  let last = null, lastPly = 0, outPly = null;
+  const g = newStart();
+  let last = S.startFen ? NAMES[posKey(S.startFen)] || null : null, lastPly = 0, outPly = null;
   for (let i = 0; i < hist.length; i++) {
     g.move(hist[i]);
     const k = posKey(g.fen());
@@ -4528,7 +4531,7 @@ function findPlan(name) {
 function bookMoves(game, hist) {
   const k = posKey(game.fen());
   const legal = new Set(game.moves());
-  const pop = POPULAR[hist.join(' ')];
+  const pop = S.startFen ? null : POPULAR[hist.join(' ')]; // a estatística vale só para partidas desde o início
   const map = new Map();
   (TREE[k] || []).forEach(([san, cnt]) => { if (legal.has(san)) map.set(san, { san, cnt, pct: null }); });
   if (pop) for (const san in pop) if (legal.has(san)) {
@@ -4996,7 +4999,7 @@ function renderBoard() {
     if (targets.has(sq)) {
       const o = targets.get(sq);
       const dot = document.createElement('i');
-      const showQuality = S.showPlan && !(S.hideMyHints && g.turn() === S.me && !S.revealOnce);
+      const showQuality = S.showPlan && !hintsHidden();
       dot.className = 'dot ' + (p ? 'cap ' : '') + (showQuality ? o.cls : 'ok');
       d.appendChild(dot);
     }
@@ -5101,6 +5104,20 @@ function askPromotion(from, to) {
 }
 
 const newStart = () => (S.startFen ? new Chess(S.startFen) : new Chess());
+// cor e número do lance "ply" (1 = primeiro lance da lista), também quando a partida começa de um FEN
+const startOffset = () => (S.startFen && S.startFen.split(' ')[1] === 'b' ? 1 : 0);
+const plyColor = ply => ((ply + startOffset()) % 2 === 1 ? 'w' : 'b');
+const plyNum = ply => ((S.startFen && +S.startFen.split(' ')[5]) || 1) + Math.floor((ply - 1 + startOffset()) / 2);
+// lê um FEN ou PGN sem mexer na partida aberta; lança erro se o texto não for válido
+function parseGameText(t) {
+  const g = new Chess(), standard = g.fen();
+  let line = [];
+  if (/^[rnbqkpRNBQKP1-8\/]+ [wb] /.test(t)) g.load(t);
+  else { g.loadPgn(t); line = g.history(); while (g.undo()); }
+  const startFen = g.fen() === standard ? null : g.fen();
+  if (!line.length && !startFen && !t.startsWith(standard.split(' ')[0])) throw new Error('sem lances');
+  return { line, startFen };
+}
 function rebuild() {
   const g = newStart();
   let last = null;
@@ -5133,9 +5150,10 @@ function doMove(mv) {
   S.selected = null;
   S.revealOnce = false;
   S.hoverArrow = null;
+  if (S.botMode) S.botMode.over = g.isGameOver();
   const k = posKey(g.fen());
   if (prevInBook && !NAMES[k] && !TREE[k]) {
-    toast(res.color === S.me ? 'Você saiu da teoria. A partir daqui, guie-se pelos planos da posição.' : 'O oponente saiu da teoria! Procure ameaças e capturas: lances fora do livro muitas vezes têm falhas.');
+    toast(res.color === S.me ? 'Você saiu da teoria. A partir daqui, guie-se pelos planos da posição.' : secretGame() ? 'O oponente saiu da teoria.' : 'O oponente saiu da teoria! Procure ameaças e capturas: lances fora do livro muitas vezes têm falhas.');
   }
   refresh();
   startAnalysis();
@@ -5270,6 +5288,7 @@ async function classifyPly(ply, live = false) {
   return S.annot[ply];
 }
 function feedbackToast(a, ply) {
+  if (secretGame()) return;
   const C = CLASS[a.k];
   if (a.color === S.me) {
     if (['inacc', 'mist', 'blund'].includes(a.k)) toast(`${C.sym} ${C.pt}: ${SAN_TXT(a.san)}. Melhor era ${SAN_TXT(a.best || '?')}.`, a.k, {
@@ -5286,7 +5305,7 @@ const SAN_TXT = s => s.replace(/[KQRBN]/g, ch => FIG[ch] + '\uFE0E');
 function renderEvalBar() {
   const bar = $('evalbar');
   const v = S.engineView;
-  const hidden = S.hideMyHints && S.game.turn() === S.me && !S.revealOnce;
+  const hidden = hintsHidden();
   bar.hidden = !S.engineOn;
   if (!S.engineOn) return;
   bar.classList.toggle('flip', S.flipped);
@@ -5315,11 +5334,11 @@ function renderEngine() {
   }
   const g = S.game;
   const v = S.engineView;
-  const hidden = S.hideMyHints && g.turn() === S.me && !S.revealOnce;
+  const hidden = hintsHidden();
   let html = `<div class="eng-head"><h3>Stockfish</h3>${engineToggleHtml()}</div>`;
   if (g.isGameOver()) { box.innerHTML = html + '<p class="muted small">Partida encerrada.</p>'; bindEngineToggle(); updateArrows(); return; }
   if (hidden) {
-    html += `<p class="muted small">Modo treino: a avaliação fica escondida até você pedir a dica.</p>`;
+    html += `<p class="muted small">${S.botMode ? 'Avaliação escondida durante a partida. Para ver, peça a dica na sua vez.' : 'Modo treino: a avaliação fica escondida até você pedir a dica.'}</p>`;
   } else if (!v || !v.lines.length) {
     html += `<p class="muted small">Analisando…</p>`;
   } else {
@@ -5364,7 +5383,7 @@ function bindEngineToggle() {
 function updateArrows() {
   // seta laranja = melhor lance do motor (somente quando as dicas estão visíveis)
   const g = S.game;
-  const hidden = S.hideMyHints && g.turn() === S.me && !S.revealOnce;
+  const hidden = hintsHidden();
   engineArrow = null;
   const v = S.engineView;
   if (S.engineOn && !hidden && !S.hideSuggest && v && v.fen === g.fen() && v.lines[0] && v.depth >= 8) {
@@ -5383,7 +5402,7 @@ async function reviewGame() {
   btn.disabled = true;
   const prog = $('revprog');
   for (let p = 1; p <= n; p++) {
-    prog.textContent = `Analisando lance ${Math.ceil(p / 2)} (${p}/${n})…`;
+    prog.textContent = `Analisando lance ${plyNum(p)} (${p}/${n})…`;
     if (!S.annot[p] || S.annot[p].san !== S.line[p - 1]) await classifyPly(p);
     if (S.line.length !== n) break;
   }
@@ -5413,7 +5432,9 @@ function renderPanels() {
 
   // abertura
   const op = $('opening');
-  if (!hist.length) {
+  if (S.startFen && !info.last) {
+    op.innerHTML = `<div class="op-empty">Partida a partir de uma posição montada, sem abertura para identificar.</div>`;
+  } else if (!hist.length && !info.last) {
     op.innerHTML = `<div class="op-empty">Faça o primeiro lance. A abertura e a defesa aparecem aqui.</div>`;
   } else if (!info.last) {
     op.innerHTML = `<div class="op-empty">Abertura pouco comum, sem nome na base.</div>`;
@@ -5427,7 +5448,7 @@ function renderPanels() {
       <div class="op-row"><span class="op-lbl">Defesa <small>(pretas)</small></span><span class="op-val">${esc(sides.black)}</span></div>
       <div class="op-full"><span class="eco">${eco}</span> ${esc(np.fam)}${np.varr ? ' · ' + esc(np.varr) : ''}
         <div class="op-en" title="Nome em inglês (útil para buscar no Chess.com)">${esc(name)}</div></div>
-      <div class="book ${book ? 'in' : 'out'}">${book ? '● Na teoria' : `○ Fora da teoria desde o lance ${Math.ceil(info.outPly / 2)}${info.outPly % 2 ? '' : '…'} (${SAN_PT(hist[info.outPly - 1])})`}</div>`;
+      <div class="book ${book ? 'in' : 'out'}">${book ? '● Na teoria' : `○ Fora da teoria desde o lance ${plyNum(info.outPly)}${plyColor(info.outPly) === 'w' ? '' : '…'} (${SAN_PT(hist[info.outPly - 1])})`}</div>`;
   }
 
   // sugestões
@@ -5463,7 +5484,7 @@ function renderSuggestions(hist, myTurn) {
     head.innerHTML = '<button class="btn sm" id="sugtoggle" aria-expanded="true">Esconder</button>'; head.prepend(h);
     $('sugtoggle').onclick = () => setHidden(true);
   };
-  const hidden = S.hideMyHints && myTurn && !S.revealOnce;
+  const hidden = hintsHidden();
   const book = bookMoves(g, hist);
   let html = '';
   const curInfo = openingInfo(hist);
@@ -5477,6 +5498,13 @@ function renderSuggestions(hist, myTurn) {
     html += `<h3>${myTurn ? 'Ideias de lances para você' : 'Lances prováveis do oponente'}</h3><p class="muted small">Fora da teoria. ${S.engineOn ? 'Enquanto o motor analisa: ' : ''}sugestões de uma heurística simples (material, segurança e princípios).</p>`;
   }
   S.suggestUsesEngine = !book.length;
+  if (hidden && !myTurn) {
+    S.suggestUsesEngine = false;
+    box.innerHTML = '<h3>Sugestões de lances</h3><p class="muted small">Vez do bot. As dicas estão escondidas durante a partida.</p>';
+    bindToggle();
+    renderArrows();
+    return;
+  }
   if (hidden) {
     html += `<button class="btn reveal" id="reveal">Mostrar dica</button><p class="muted small">Modo treino: pense primeiro, depois confira.</p>`;
     box.innerHTML = html;
@@ -5560,7 +5588,10 @@ function renderAlerts(myTurn) {
   if (g.isGameOver()) { box.innerHTML = ''; return; }
   const me = S.me, o = opp(me);
   const rows = [];
-  if (myTurn) {
+  if (secretGame() && !S.revealOnce) {
+    if (myTurn && g.inCheck()) rows.push(['danger', 'Você está em xeque.']);
+    rows.push(['calm', 'Ameaças e oportunidades escondidas durante a partida.']);
+  } else if (myTurn) {
     if (g.inCheck()) rows.push(['danger', 'Você está em xeque: responda (mover o rei, bloquear ou capturar a peça que dá xeque).']);
     const th = threatsOf(g, o);
     th.forEach(t => rows.push(['danger', 'Ameaça do oponente: ' + describeThreat(t)]));
@@ -5568,7 +5599,7 @@ function renderAlerts(myTurn) {
     hang.forEach(h => rows.push(['warn', `Seu ${PIECE_PT[h.type].toLowerCase()} em ${h.sq} está mal defendido.`]));
     const sc = getScored();
     const opps = sc.filter(x => x.reasons.some(r => /mate!|Ganha material|garfo/.test(r))).slice(0, 2);
-    if (!(S.hideMyHints && !S.revealOnce)) opps.forEach(x => rows.push(['chance', `Oportunidade: <b>${SAN_PT(x.m.san)}</b> — ${esc(x.reasons[0])}`]));
+    if (!hintsHidden()) opps.forEach(x => rows.push(['chance', `Oportunidade: <b>${SAN_PT(x.m.san)}</b> — ${esc(x.reasons[0])}`]));
     else if (opps.length) rows.push(['chance', 'Existe uma oportunidade tática nesta posição. Consegue achar?']);
     if (!rows.length) rows.push(['calm', 'Sem ameaças imediatas. Bom momento para melhorar a posição (veja o plano abaixo).']);
   } else {
@@ -5605,7 +5636,7 @@ function renderPositionPlan() {
   if (S.selected) {
     const p = g.get(S.selected);
     const list = getScored().filter(o => o.m.from === S.selected);
-    const hidden = S.hideMyHints && g.turn() === me && !S.revealOnce;
+    const hidden = hintsHidden();
     html += `<div class="card piece-card"><h4>${PIECE_PT[p.type]} em ${S.selected}: para onde ir?</h4>`;
     if (!list.length) html += '<p class="muted">Esta peça não tem lances legais.</p>';
     else if (hidden) html += '<p class="muted">Modo treino ativo: clique em "Mostrar dica" para ver a avaliação das casas.</p>';
@@ -5651,7 +5682,7 @@ function renderOpeningPlan(info) {
 function renderGameTab(hist) {
   const full = fullPgn();
   let html = `<h4 class="sec" style="margin-top:0">Revisão da partida (Stockfish)</h4>
-    <div class="row"><button class="btn primary" id="review">Analisar a partida inteira</button><span id="revprog" class="muted small"></span></div>`;
+    <div class="row"><button class="btn primary" id="review"${secretGame() ? ' disabled style="cursor:default"' : ''}>Analisar a partida inteira</button><span id="revprog" class="muted small"></span></div>`;
   html += reviewSummaryHtml();
   html += `<h4 class="sec">PGN</h4><div class="pgn-box"><textarea id="pgn" readonly>${esc(full)}</textarea>
     <div class="row"><button class="btn" id="copypgn">Copiar PGN</button><span class="muted small">Cole no Chess.com → Analisar → Carregar PGN.</span></div></div>
@@ -5662,19 +5693,20 @@ function renderGameTab(hist) {
 }
 function fullPgn() { const g = newStart(); S.line.forEach(m => g.move(m)); return g.pgn(); }
 function reviewSummaryHtml() {
+  if (secretGame()) return '<p class="muted small">A revisão fica disponível quando a partida acabar ou quando você clicar em "Encerrar e analisar".</p>';
   const n = S.line.length;
   const done = Object.keys(S.annot).filter(k => +k <= n && S.annot[k].san === S.line[k - 1]);
   if (!done.length) return '<p class="muted small">A revisão classifica cada lance (teoria, melhor, imprecisão, erro, capivarada) e mostra onde você saiu do plano.</p>';
   const stat = { w: { acc: [], cnt: {} }, b: { acc: [], cnt: {} } };
-  done.forEach(k => { const a = S.annot[k]; const c = (+k % 2 === 1) ? 'w' : 'b'; stat[c].acc.push(a.acc); stat[c].cnt[a.k] = (stat[c].cnt[a.k] || 0) + 1; });
+  done.forEach(k => { const a = S.annot[k]; const c = plyColor(+k); stat[c].acc.push(a.acc); stat[c].cnt[a.k] = (stat[c].cnt[a.k] || 0) + 1; });
   const accOf = c => stat[c].acc.length ? Math.round(stat[c].acc.reduce((x, y) => x + y, 0) / stat[c].acc.length) : '–';
   const row = c => `<tr><td>${colorPt(c)}${c === S.me ? ' (você)' : ''}</td><td><b>${accOf(c)}%</b></td>${['inacc', 'mist', 'blund'].map(k => `<td class="${CLASS[k].css}">${stat[c].cnt[k] || 0}</td>`).join('')}</tr>`;
   let html = `<table class="rev"><tr><th></th><th>Precisão</th><th>?! Imprecisões</th><th>? Erros</th><th>?? Capivaradas</th></tr>${row('w')}${row('b')}</table>`;
-  const mine = done.filter(k => (+k % 2 === 1 ? 'w' : 'b') === S.me && ['inacc', 'mist', 'blund'].includes(S.annot[k].k)).sort((a, b) => S.annot[b].loss - S.annot[a].loss).slice(0, 6);
+  const mine = done.filter(k => plyColor(+k) === S.me && ['inacc', 'mist', 'blund'].includes(S.annot[k].k)).sort((a, b) => S.annot[b].loss - S.annot[a].loss).slice(0, 6);
   if (mine.length) {
     html += `<h4 class="sec">Seus momentos-chave</h4><ul class="keym">` + mine.sort((a, b) => a - b).map(k => {
       const a = S.annot[k]; const C = CLASS[a.k];
-      return `<li><button class="linkbtn" data-goto="${k - 1}">Lance ${Math.ceil(k / 2)}${k % 2 ? '.' : '…'} ${SAN_PT(a.san)}</button> <span class="${C.css}">${C.sym} ${C.pt}</span> · melhor era <b>${a.best ? SAN_PT(a.best) : '?'}</b></li>`;
+      return `<li><button class="linkbtn" data-goto="${k - 1}">Lance ${plyNum(+k)}${plyColor(+k) === 'w' ? '.' : '…'} ${SAN_PT(a.san)}</button> <span class="${C.css}">${C.sym} ${C.pt}</span> · melhor era <b>${a.best ? SAN_PT(a.best) : '?'}</b></li>`;
     }).join('') + '</ul><p class="muted small">Clique para voltar à posição e tentar achar o lance certo.</p>';
   } else if (done.length >= n) html += '<p class="small">Nenhum erro seu nesta partida. 👏</p>';
   return html;
@@ -5686,29 +5718,31 @@ function bindGameTab() {
   $('loadbtn').onclick = () => {
     const t = $('loadtxt').value.trim();
     if (!t) return;
-    const g = new Chess();
-    try {
-      if (/^[rnbqkpRNBQKP1-8\/]+ [wb] /.test(t)) g.load(t); else g.loadPgn(t);
-      if (g.history().length) { S.startFen = null; S.line = g.history(); S.ply = S.line.length; S.annot = {}; rebuild(); }
-      else { S.game = g; S.line = []; S.ply = 0; S.annot = {}; S.lastMove = null; S.selected = null; S.startFen = g.fen(); }
-      refresh(); startAnalysis(); toast('Carregado.');
-    } catch (e) { $('loadmsg').textContent = 'Não consegui ler esse PGN/FEN.'; }
+    let o;
+    try { o = parseGameText(t); } catch (e) { $('loadmsg').textContent = 'Não consegui ler esse PGN/FEN.'; return; }
+    replaceGame('Carregado.', () => {
+      if (S.botMode) stopBot(true);
+      S.startFen = o.startFen; S.line = o.line; S.ply = o.line.length; S.annot = {}; S.engineView = null; S.revealOnce = false;
+      rebuild(); refresh(); startAnalysis();
+    });
   };
 }
 
 function renderMoves() {
+  saveGame();
   const box = $('moves');
   const line = S.line;
   if (!line.length) { box.innerHTML = '<span class="muted small">Nenhum lance ainda.</span>'; return; }
   let html = '';
   const cell = i => {
     const a = S.annot[i + 1];
-    const ok = a && a.san === line[i];
+    const ok = a && a.san === line[i] && !secretGame();
     const C = ok ? CLASS[a.k] : null;
     const show = C && !['exc', 'good'].includes(a.k);
     return `<span class="ms${i + 1 === S.ply ? ' cur' : ''}${i + 1 > S.ply ? ' future' : ''}" data-ply="${i + 1}">${SAN_PT(line[i])}${show ? `<i class="an ${C.css}" title="${C.pt}">${C.sym}</i>` : ''}</span>`;
   };
-  for (let i = 0; i < line.length; i += 2) html += `<span class="mn">${i / 2 + 1}.</span>${cell(i)}${line[i + 1] ? cell(i + 1) : '<span></span>'}`;
+  // se a partida começa com as pretas, a primeira linha só tem o lance delas
+  for (let i = -startOffset(); i < line.length; i += 2) html += `<span class="mn">${plyNum(i + 1)}.</span>${i < 0 ? '<span class="muted">…</span>' : cell(i)}${line[i + 1] ? cell(i + 1) : '<span></span>'}`;
   box.innerHTML = html;
   box.querySelectorAll('.ms').forEach(el => el.onclick = () => goTo(+el.dataset.ply));
   // rola só a caixa de lances (nunca a página) e só quando o lance atual muda
@@ -5735,6 +5769,39 @@ function toast(msg, kind, action) {
 
 function refresh() { renderBoard(); renderPanels(); renderEngine(); }
 
+// ---------------- Partida guardada (só neste navegador) ----------------
+const GAME_KEY = 'xadrez-partida';
+const snapshot = () => ({
+  line: S.line.slice(), ply: S.ply, startFen: S.startFen || null, me: S.me, flipped: S.flipped, annot: { ...S.annot },
+  autoOpp: S.autoOpp, level: S.level, hide: S.hideMyHints, bot: S.botMode ? { ...S.botMode } : null, prevHide: S.botPrevHide ?? null,
+});
+function saveGame() { try { localStorage.setItem(GAME_KEY, JSON.stringify(snapshot())); } catch (e) {} }
+// devolve false (sem mudar nada) se os dados guardados não formarem uma partida válida
+function restoreGame(s, startup) {
+  try {
+    const g = s.startFen ? new Chess(s.startFen) : new Chess();
+    s.line.forEach(m => g.move(m));
+    if (!(s.ply >= 0 && s.ply <= s.line.length) || !/^[wb]$/.test(s.me) || !LEVELS[s.level] || (s.bot && !LEVELS[s.bot.level])) return false;
+  } catch (e) { return false; }
+  clearTimeout(autoTimer);
+  engA.cancel('live'); engB.cancel('opp'); engB.cancel('cls');
+  S.line = s.line.slice(); S.ply = s.ply; S.startFen = s.startFen; S.me = s.me; S.flipped = !!s.flipped; S.annot = { ...s.annot };
+  S.engineView = null; S.revealOnce = false;
+  S.autoOpp = !!s.autoOpp; S.level = s.level; S.hideMyHints = !!s.hide; S.botMode = s.bot ? { ...s.bot } : null; S.botPrevHide = s.prevHide;
+  $('auto').checked = S.autoOpp; $('level').value = String(S.level); $('hide').checked = S.hideMyHints;
+  document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('on', b.dataset.c === S.me));
+  rebuild(); renderBotBar(); refresh(); startAnalysis();
+  if (!startup) maybeAuto(); // ao abrir o site, quem chama é o carregamento do motor
+  return true;
+}
+const undoGame = prev => ({ label: '↶ Recuperar a anterior', fn: () => restoreGame(prev) });
+// troca a partida do tabuleiro e oferece a anterior de volta
+function replaceGame(msg, fn) {
+  const prev = S.line.length || S.startFen ? snapshot() : null;
+  fn();
+  if (prev) toast(msg, null, undoGame(prev)); else if (msg === 'Carregado.') toast(msg);
+}
+
 // ---------------- Controles ----------------
 function newGame(color, keepBot) {
   clearTimeout(autoTimer);
@@ -5745,17 +5812,17 @@ function newGame(color, keepBot) {
   document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('on', b.dataset.c === color));
   refresh(); startAnalysis(); maybeAuto();
 }
-document.querySelectorAll('.side-btn').forEach(b => b.onclick = () => newGame(b.dataset.c));
-$('newgame').onclick = () => newGame(S.me);
+document.querySelectorAll('.side-btn').forEach(b => b.onclick = () => replaceGame('Nova partida.', () => newGame(b.dataset.c)));
+$('newgame').onclick = () => replaceGame('Nova partida.', () => newGame(S.me));
 $('back').onclick = () => {
   // com oponente automático, voltar até ser a sua vez de novo
   let p = S.ply - 1;
-  if (S.autoOpp && p > 0 && (p % 2 === 0 ? 'w' : 'b') !== S.me) p--;
+  if (S.autoOpp && p > 0 && plyColor(p + 1) !== S.me) p--;
   goTo(p);
 };
 $('fwd').onclick = () => goTo(S.ply + 1);
-$('level').onchange = e => { S.level = +e.target.value; };
-$('flip').onclick = () => { S.flipped = !S.flipped; renderBoard(); };
+$('level').onchange = e => { S.level = +e.target.value; saveGame(); };
+$('flip').onclick = () => { S.flipped = !S.flipped; renderBoard(); saveGame(); };
 $('auto').onchange = e => { S.autoOpp = e.target.checked; maybeAuto(); renderPanels(); };
 $('hide').onchange = e => { S.hideMyHints = e.target.checked; refresh(); };
 $('arrows-on').checked = S.showArrows;
@@ -5774,7 +5841,11 @@ document.addEventListener('keydown', e => {
   if (e.key === 'a') $('arrows-on').click();
 });
 
-newGame('w');
+{
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(GAME_KEY)); } catch (e) {}
+  if (!saved || !restoreGame(saved, true)) newGame('w');
+}
 (async () => {
   const [a, b] = await Promise.all([engA.init(), engB.init()]);
   engineStatus = a ? 'pronto' : 'falhou';
@@ -5799,7 +5870,7 @@ function openBotDialog(preset) {
     <h4 id="botdlg-t">Jogar contra o bot</h4>
     <div class="botsec"><span class="botlbl">Começar a partir de</span>
       ${botPreset ? `<label class="botopt"><input type="radio" name="botsrc" value="preset" checked> Fim da linha <b>${esc(botPreset.name)}</b></label>` : ''}
-      <label class="botopt"><input type="radio" name="botsrc" value="current" ${src === 'current' ? 'checked' : ''} ${hasMoves ? '' : 'disabled'}> Posição que está no tabuleiro${hasMoves ? ` (lance ${Math.ceil(S.ply / 2) || 1})` : ''}</label>
+      <label class="botopt"><input type="radio" name="botsrc" value="current" ${src === 'current' ? 'checked' : ''} ${hasMoves ? '' : 'disabled'}> Posição que está no tabuleiro${hasMoves ? ` (lance ${plyNum(S.ply || 1)})` : ''}</label>
       <label class="botopt"><input type="radio" name="botsrc" value="start" ${src === 'start' ? 'checked' : ''}> Posição inicial</label>
       <label class="botopt"><input type="radio" name="botsrc" value="fen"> Colar FEN ou PGN</label>
       <textarea id="botfen" placeholder="Cole aqui um FEN ou um PGN" hidden></textarea>
@@ -5832,11 +5903,7 @@ function openBotDialog(preset) {
     else {
       const t = fenBox.value.trim();
       if (!t) { $('boterr').textContent = 'Cole um FEN ou PGN primeiro.'; return; }
-      const g = new Chess();
-      try {
-        if (/^[rnbqkpRNBQKP1-8\/]+ [wb] /.test(t)) { g.load(t); startFen = g.fen(); line = []; }
-        else { g.loadPgn(t); line = g.history(); }
-      } catch (e) { $('boterr').textContent = 'Não consegui ler esse FEN/PGN.'; return; }
+      try { ({ line, startFen } = parseGameText(t)); } catch (e) { $('boterr').textContent = 'Não consegui ler esse FEN/PGN.'; return; }
     }
     botPref = { level: lvlV, color: colV, hide };
     try { localStorage.setItem(BOT_PREF_KEY, JSON.stringify(botPref)); } catch (e) {}
@@ -5846,6 +5913,10 @@ function openBotDialog(preset) {
   };
 }
 function startBot(o) {
+  // só oferece a partida anterior de volta se algum lance dela ficar de fora
+  const lost = (S.line.length || S.startFen) && ((S.startFen || null) !== (o.startFen || null) || S.line.some((m, i) => o.line[i] !== m));
+  const prev = lost ? snapshot() : null;
+  const wasHide = S.botMode ? S.botPrevHide : S.hideMyHints;
   clearTimeout(autoTimer);
   engA.cancel('live'); engB.cancel('opp'); engB.cancel('cls');
   S.startFen = o.startFen || null;
@@ -5856,13 +5927,14 @@ function startBot(o) {
   S.flipped = S.me === 'b';
   S.level = o.level; $('level').value = String(o.level);
   S.autoOpp = true; $('auto').checked = true;
-  S.botPrevHide = S.hideMyHints;
+  S.botPrevHide = wasHide;
   S.hideMyHints = !!o.hide; $('hide').checked = S.hideMyHints;
-  S.botMode = { level: o.level, name: o.name };
+  S.botMode = { level: o.level, name: o.name, over: S.game.isGameOver() };
+  S.revealOnce = false;
   document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('on', b.dataset.c === S.me));
   renderBotBar();
   refresh(); startAnalysis(); maybeAuto();
-  toast(S.game.turn() === S.me ? 'Partida começou: sua vez!' : 'Partida começou: o bot joga primeiro.');
+  toast(S.game.turn() === S.me ? 'Partida começou: sua vez!' : 'Partida começou: o bot joga primeiro.', null, prev && undoGame(prev));
 }
 function stopBot(silent) {
   S.botMode = null;
@@ -5890,7 +5962,7 @@ function botGameOver() {
   toast(msg + ' Use "Analisar a partida inteira" na aba Partida para revisar.', g.isCheckmate() && g.turn() !== S.me ? 'best' : undefined);
 }
 $('botbtn').onclick = () => openBotDialog();
-$('level').addEventListener('change', () => { if (S.botMode) { S.botMode.level = S.level; renderBotBar(); } });
+$('level').addEventListener('change', () => { if (S.botMode) { S.botMode.level = S.level; renderBotBar(); saveGame(); } });
 $('auto').addEventListener('change', () => { if (S.botMode && !S.autoOpp) stopBot(false); });
 
 window.__app = { engA, engB, S, getScored, scoreMoves, positionalPlan, threatsOf, openBotDialog };
