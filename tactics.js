@@ -94,8 +94,8 @@ const THEMES = [
       svg = arrow(m.from, m.to, m.color === S.color ? '#3f8f5f' : '#4a7fb5');
     }
     arrowsEl.innerHTML = svg;
-    $('pback').disabled = !canStep(-1);
-    $('pfwd').disabled = !canStep(1);
+    $('pvolta').disabled = !canStep(-1);
+    $('pavanca').disabled = !canStep(1);
   }
 
   // interação (clique ou arrastar)
@@ -152,6 +152,9 @@ const THEMES = [
     return all.sort((a, b) => P.done[a.id].at - P.done[b.id].at)[0] || S.pz;
   }
   function resetPos() { S.g = new Chess(S.pz.fen); S.last = S.g.move(S.pz.last); S.sel = null; S.wrongSq = null; S.line = null; }
+  // telas pequenas: tabuleiro no topo da tela, para o texto caber logo abaixo dele
+  const small = matchMedia('(max-width:920px)');
+  const showTop = () => { if (small.matches) scrollTo(0, 0); };
   function start(pz) {
     clearTimeout(S.timer);
     Object.assign(S, { view: 'puzzle', pz, first: true, hint: 0, tried: null, msg: null, line: null, peek: false, sel: null, last: null, wrongSq: null, state: 'intro' });
@@ -159,6 +162,7 @@ const THEMES = [
     S.color = S.g.turn() === 'w' ? 'b' : 'w';
     S.flipped = S.color === 'b';
     render();
+    if (small.matches) status.parentElement.scrollIntoView();
     S.timer = setTimeout(() => { resetPos(); S.state = 'play'; render(); }, 600);
   }
   // decisão que um lance representa nesta posição
@@ -274,7 +278,7 @@ const THEMES = [
         <li><b>Se eu avançar, ataco alguma peça?</b> Avançar costuma valer quando ganha tempo, cria um peão passado ou tira espaço. Confira se o peão não fica fraco.</li>
         <li><b>Tenho algo mais forte?</b> Xeques, capturas de peças e ameaças maiores vêm antes da troca de peões.</li></ol></details>
       ${statsHtml()}</div>`;
-    on('#pback', () => { S.view = 'themes'; S.theme = null; render(); });
+    on('#pback', () => { S.view = 'themes'; S.theme = null; render(); showTop(); });
     on('[data-ph]', b => { S.phase = b.dataset.ph; render(); });
     on('#pgo', () => start(pickNext()));
     on('#preset', b => { // dois cliques em vez de confirm(), que é bloqueado em páginas incorporadas
@@ -294,7 +298,7 @@ const THEMES = [
     if (S.state !== 'solved') {
       status.textContent = S.state === 'intro' ? 'O adversário vai jogar…' : S.peek ? 'Vendo a posição antes do lance do adversário' : `Sua vez · você joga de ${colorName(S.color)}`;
       const hint = S.hint ? `<div class="tmsg learn" style="margin-top:8px">Dica: jogue com <b>${hintPiece(pz)}</b>, a peça destacada no tabuleiro.${S.hint > 1 ? ` A melhor decisão aqui é <b>${DEC[pz.cat].inf}</b>.` : ''}</div>` : '';
-      panel.innerHTML = `<div class="panel">${head}
+      panel.innerHTML = `<div class="panel tsess">${head}
         <h3 class="tlname">Capturar, avançar ou ignorar?</h3>
         <div class="tmsg ${S.msg ? S.msg.kind : 'info'}" role="status">${S.msg ? S.msg.html : `O adversário ${S.state === 'intro' ? 'vai oferecer' : `jogou <b>${fig(pz.lastSan)}</b> e oferece`} uma troca de peões. Jogue o melhor lance no tabuleiro.`}</div>${hint}
         <div class="row" style="margin-top:12px"><button class="btn sm" id="phint" ${S.state === 'play' && S.hint < 2 ? '' : 'disabled'}>${S.hint ? 'Mais uma dica' : 'Dica'}</button><button class="btn sm" id="psol" ${S.state === 'play' ? '' : 'disabled'}>Ver solução</button></div></div>`;
@@ -304,7 +308,7 @@ const THEMES = [
       status.textContent = S.line ? 'Vendo a linha no tabuleiro' : 'Exercício resolvido';
       const g0 = new Chess(pz.fen); g0.move(pz.last);
       const keys = Object.keys(pz.lines).sort((a, b) => (b === pz.cat) - (a === pz.cat) || pz.lines[b].cp - pz.lines[a].cp);
-      panel.innerHTML = `<div class="panel">${head}
+      panel.innerHTML = `<div class="panel tsess">${head}
         <h3 class="tlname">A decisão: ${DEC[pz.cat].name.toLowerCase()}</h3>
         <div class="tmsg ${S.msg.kind}" role="status">${S.msg.html}</div>
         <div class="row" style="margin:12px 0"><button class="btn primary" id="pnext">Próximo exercício</button><button class="btn" id="pagain">Repetir</button></div>
@@ -316,7 +320,7 @@ const THEMES = [
       on('#pagain', () => start(pz));
       on('.pl-mv', b => showLine(b.dataset.k, +b.dataset.pos));
     }
-    on('#pexit', () => { clearTimeout(S.timer); S.view = 'home'; S.state = 'idle'; S.pz = null; S.line = null; S.peek = false; S.flipped = false; S.sel = null; S.wrongSq = null; S.g = new Chess(); S.last = null; render(); });
+    on('#pexit', () => { clearTimeout(S.timer); S.view = 'home'; S.state = 'idle'; S.pz = null; S.line = null; S.peek = false; S.flipped = false; S.sel = null; S.wrongSq = null; S.g = new Chess(); S.last = null; render(); showTop(); });
   }
   // voltar e avançar: antes de resolver, só a oferta do adversário; depois, a linha escolhida
   const linePos = () => S.line ? S.line.pos : 1;
@@ -337,10 +341,13 @@ const THEMES = [
   }
   function render() {
     renderBoard();
+    $('tactics').classList.toggle('tlist', S.view !== 'puzzle');
+    $('pleave').hidden = S.view !== 'puzzle';
     if (S.view === 'themes') renderThemes(); else if (S.view === 'home') renderHome(); else renderPuzzle();
   }
-  $('pback').onclick = () => step(-1);
-  $('pfwd').onclick = () => step(1);
+  $('pleave').onclick = () => $('pexit').click();
+  $('pvolta').onclick = () => step(-1);
+  $('pavanca').onclick = () => step(1);
   $('pflip').onclick = () => { S.flipped = !S.flipped; renderBoard(); };
   document.addEventListener('keydown', e => {
     if (!document.body.classList.contains('mode-tactics') || S.view !== 'puzzle') return;

@@ -181,16 +181,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
   .pc{font-size:10.5vw}
 }
 </style>
-<link rel="stylesheet" href="trainer.css?v=4">
+<link rel="stylesheet" href="trainer.css?v=5">
 </head>
 <body>
 <header>
   <div class="hleft"><h1>Treinador de <span>Aberturas & Planos</span></h1>
-    <div class="modes" role="tablist"><button class="mode-btn on" data-mode="play">Jogar e analisar</button><button class="mode-btn" data-mode="trainer">Treinar aberturas</button><button class="mode-btn" data-mode="tactics">Treinar táticas</button></div></div>
+    <div class="modes" role="tablist"><button class="mode-btn on" data-mode="play">Jogar<span class="wide"> e analisar</span></button><button class="mode-btn" data-mode="trainer"><span class="wide">Treinar </span><span class="tabn">aberturas</span></button><button class="mode-btn" data-mode="tactics"><span class="wide">Treinar </span><span class="tabn">táticas</span></button></div></div>
   <div class="controls">
     <div class="seg" role="group" aria-label="Jogar de">
-      <button class="side-btn on" data-c="w">Treinar de Brancas</button>
-      <button class="side-btn" data-c="b">Treinar de Pretas</button>
+      <button class="side-btn on" data-c="w"><span class="wide">Treinar de </span>Brancas</button>
+      <button class="side-btn" data-c="b"><span class="wide">Treinar de </span>Pretas</button>
     </div>
     <button class="btn" id="newgame">Nova partida</button>
   </div>
@@ -240,7 +240,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
 </main>
 <section id="trainer">
   <div class="left">
-    <div class="statusbar"><span id="tstatus"></span></div>
+    <div class="statusbar"><span id="tstatus"></span><button class="btn sm sb-exit" id="tleave" hidden>Sair</button></div>
     <div class="board-wrap">
       <div id="tboard" class="tboard"></div>
       <svg id="tarrows" class="tarrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
@@ -251,18 +251,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
 </section>
 <section id="tactics">
   <div class="left">
-    <div class="statusbar"><span id="pstatus"></span></div>
+    <div class="statusbar"><span id="pstatus"></span><button class="btn sm sb-exit" id="pleave" hidden>Sair</button></div>
     <div class="board-wrap">
       <div id="pboard" class="tboard"></div>
       <svg id="parrows" class="tarrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
     </div>
-    <div class="under"><button class="btn" id="pback" title="Seta para a esquerda">◀ Voltar</button><button class="btn" id="pfwd" title="Seta para a direita">Avançar ▶</button><button class="btn" id="pflip" title="Girar o tabuleiro">⇅ Girar</button></div>
+    <div class="under"><button class="btn" id="pvolta" title="Seta para a esquerda">◀ Voltar</button><button class="btn" id="pavanca" title="Seta para a direita">Avançar ▶</button><button class="btn" id="pflip" title="Girar o tabuleiro">⇅ Girar</button></div>
   </div>
   <section class="right" id="ppanel"></section>
 </section>
 <!-- aumente o ?v= (aqui, no trainer.css e no import de theme.js) ao mudar esses arquivos, para o navegador não misturar versões -->
-<script type="module" src="trainer.js?v=9"></script>
-<script type="module" src="tactics.js?v=6"></script>
+<script type="module" src="trainer.js?v=10"></script>
+<script type="module" src="tactics.js?v=7"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>
 <script type="module">

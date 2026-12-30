@@ -87,3 +87,59 @@ body:is(.mode-trainer,.mode-tactics) :is(main,header .controls){display:none}
 .pl{line-height:1.9}
 .pl-mv{border:0;background:none;font:inherit;font-size:13.5px;color:var(--ink);padding:1px 4px;border-radius:4px;cursor:pointer}
 .pl-mv:hover{background:#e9e3d5}.pl-mv.cur{background:#d6e8cb;font-weight:600}
+
+/* ---------- telas pequenas ---------- */
+.sb-exit{display:none}
+@media (max-width:920px){
+  /* nas listas o tabuleiro só mostraria a posição inicial */
+  :is(#trainer,#tactics).tlist .left{display:none}
+  #trainer,#tactics{gap:10px;min-height:100vh;min-height:100dvh;align-content:start}
+  :is(#trainer,#tactics) .statusbar{justify-content:space-between;min-height:34px;margin-bottom:6px;scroll-margin-top:6px}
+  .sb-exit:not([hidden]){display:inline-block}
+  #tstatus,#pstatus{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-exit{flex-shrink:0}
+  /* durante a linha: a explicação e os botões vêm antes do título e da lista de lances */
+  .tsess{display:flex;flex-direction:column;padding:10px 12px}
+  .tsess :is(.tmsg,.tdone){order:-3}
+  .tsess :is(.tmsg,.tdone) + .row{order:-2}
+  .tsess .tdone{margin-top:0}
+  .tsess .thead{margin-top:14px}
+  .tsess .thead .linkbtn{display:none} /* o "Sair" fica acima do tabuleiro */
+  .btn.sm{min-height:36px}
+}
+@media (max-width:600px){
+  .wide{display:none}
+  .tabn{display:inline-block}
+  .tabn::first-letter{text-transform:uppercase}
+  header{padding:8px 14px;gap:8px}
+  header h1{font-size:clamp(13px,4vw,17px);order:1;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .hleft{width:100%}
+  .look-wrap{order:2}
+  .look-btn{padding:6px 11px;font-size:13.5px}
+  .modes{order:3;display:flex;width:100%}
+  .mode-btn{flex:1;padding:9px 4px}
+  .controls{width:100%;justify-content:space-between;flex-wrap:nowrap}
+  main,#trainer,#tactics{padding-top:8px}
+  main{gap:14px}
+}
+/* celular de tela baixa (iPhone SE): Voltar, Avançar e Girar descem para depois da explicação */
+@media (max-width:600px) and (max-height:600px) and (orientation:portrait){
+  :is(#trainer,#tactics):not(.tlist) .left{display:contents}
+  :is(#trainer,#tactics) .under{order:3;margin-top:0}
+  #trainer,#tactics{gap:6px}
+  :is(#trainer,#tactics) .statusbar{margin-bottom:0;min-height:30px;scroll-margin-top:2px}
+  .sb-exit{min-height:30px;padding:3px 11px}
+  .tsess{padding:6px}
+  .tsess .tmsg{padding:7px 10px;font-size:13.5px;line-height:1.35}
+  .tsess .tmsg hr{margin:5px 0}
+}
+/* celular deitado: tabuleiro inteiro à esquerda, texto à direita */
+@media (max-width:920px) and (max-height:500px) and (orientation:landscape){
+  main,#trainer,#tactics{grid-template-columns:calc(100vh - 56px) minmax(0,1fr);grid-template-columns:calc(100dvh - 56px) minmax(0,1fr);gap:14px}
+  :is(#trainer,#tactics).tlist{grid-template-columns:minmax(0,1fr)}
+  .wide,header h1{display:none}
+  .tabn{display:inline-block}
+  .tabn::first-letter{text-transform:uppercase}
+  header{padding:6px 14px;flex-wrap:nowrap}
+  .pc:not(.svgpc){font-size:calc((100vh - 56px) * .105)}
+}
