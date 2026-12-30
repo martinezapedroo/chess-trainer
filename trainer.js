@@ -1,4 +1,4 @@
-import { thumb } from './theme.js?v=6';
+import { thumb } from './theme.js?v=7';
 import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=3';
 // ===================== Treino de aberturas (aprender → praticar) =====================
@@ -38,8 +38,9 @@ import { TR_COURSES } from './courses.js?v=3';
   // ---------- modo da página ----------
   function setMode(m) {
     document.body.classList.toggle('mode-trainer', m === 'trainer');
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     document.body.classList.toggle('mode-tactics', m === 'tactics');
+    document.body.classList.toggle('mode-middle', m === 'middle');
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     if (m === 'trainer') { renderTrainer(); }
     document.dispatchEvent(new CustomEvent('modechange', { detail: m }));
   }
@@ -410,7 +411,12 @@ import { TR_COURSES } from './courses.js?v=3';
       <div class="tdone"><h4>${title}</h4><p class="small">${body}</p></div>
       <div class="row">${btns}</div>
       <div class="tmoves">${movesHtml}</div>
-      <p class="muted small">Dica: depois de dominar, abra a aba "Jogar e analisar" e jogue esta abertura contra o oponente automático para treinar o meio-jogo.</p></div>`;
+      <div id="tmiddle" hidden><p class="small" style="margin:16px 0 8px">Há um treino de meio-jogo que começa nesta posição.</p><button class="btn soft" id="tmiddlego">Treinar o plano daqui</button></div></div>`;
+    if (window.__middle) window.__middle.find(c.id, l.id).then(ex => {
+      const box = tq('tmiddle');
+      if (!ex || !box || T.line !== l && c.lines[T.lineIdx] !== l) return;
+      box.hidden = false; tq('tmiddlego').onclick = () => window.__middle.go(ex);
+    }, () => {});
     tq('texit').onclick = leaveLine;
     const bind = (id, fn) => { const el = tq(id); if (el) el.onclick = fn; };
     bind('tpractice', () => startLine(T.lineIdx, 'practice'));

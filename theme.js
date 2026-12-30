@@ -124,13 +124,13 @@ css.textContent = `
 .ghost.svgpc,.ghost .svgpc{width:100%;height:100%}
 .promo-in .pc.svgpc{width:62px;height:62px;padding:6px}
 .look-wrap{position:relative}
-#arrows,#tarrows,#parrows{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.55))}
-:is(#arrows,#tarrows,#parrows) [stroke="#3f8f5f"]{stroke:var(--ar-me)}:is(#arrows,#tarrows,#parrows) [fill="#3f8f5f"]{fill:var(--ar-me)}
-:is(#arrows,#tarrows,#parrows) [stroke="#4a7fb5"]{stroke:var(--ar-opp)}:is(#arrows,#tarrows,#parrows) [fill="#4a7fb5"]{fill:var(--ar-opp)}
-:is(#arrows,#tarrows,#parrows) [stroke="#c8642a"]{stroke:var(--ar-eng)}:is(#arrows,#tarrows,#parrows) [fill="#c8642a"]{fill:var(--ar-eng)}
-:is(#arrows,#tarrows,#parrows) [stroke="#e8a33d"]{stroke:var(--ar-hov)}:is(#arrows,#tarrows,#parrows) [fill="#e8a33d"]{fill:var(--ar-hov)}
-:is(#arrows,#tarrows,#parrows) g[opacity="0.55"]{opacity:.78}
-:is(#arrows,#tarrows,#parrows) g:not([opacity="0.55"]){opacity:.95}
+#arrows,#tarrows,#parrows,#marrows{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+:is(#arrows,#tarrows,#parrows,#marrows) [stroke="#3f8f5f"]{stroke:var(--ar-me)}:is(#arrows,#tarrows,#parrows,#marrows) [fill="#3f8f5f"]{fill:var(--ar-me)}
+:is(#arrows,#tarrows,#parrows,#marrows) [stroke="#4a7fb5"]{stroke:var(--ar-opp)}:is(#arrows,#tarrows,#parrows,#marrows) [fill="#4a7fb5"]{fill:var(--ar-opp)}
+:is(#arrows,#tarrows,#parrows,#marrows) [stroke="#c8642a"]{stroke:var(--ar-eng)}:is(#arrows,#tarrows,#parrows,#marrows) [fill="#c8642a"]{fill:var(--ar-eng)}
+:is(#arrows,#tarrows,#parrows,#marrows) [stroke="#e8a33d"]{stroke:var(--ar-hov)}:is(#arrows,#tarrows,#parrows,#marrows) [fill="#e8a33d"]{fill:var(--ar-hov)}
+:is(#arrows,#tarrows,#parrows,#marrows) g[opacity="0.55"]{opacity:.78}
+:is(#arrows,#tarrows,#parrows,#marrows) g:not([opacity="0.55"]){opacity:.95}
 .look-btn{color:#fff;background:rgba(255,255,255,.09);box-shadow:none}
 .look-btn:hover,.look-btn[aria-expanded=true]{background:rgba(255,255,255,.18);box-shadow:none}
 .look-btn .sw{display:inline-grid;grid-template-columns:7px 7px;grid-template-rows:7px 7px;border-radius:3px;overflow:hidden}
@@ -326,6 +326,7 @@ watchBoard(document.getElementById('board'));
 }
 watchBoard(document.getElementById('tboard'));
 watchBoard(document.getElementById('pboard'));
+watchBoard(document.getElementById('mboard'));
 
 // ---------- página parada: os painéis não podem encolher a página a cada lance ----------
 {

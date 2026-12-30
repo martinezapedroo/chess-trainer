@@ -238,13 +238,13 @@ footer a{color:inherit}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="trainer.css?v=6">
+<link rel="stylesheet" href="trainer.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></symbol></svg>
 <header>
   <div class="hleft"><h1>Treinador de Aberturas &amp; Planos</h1>
-    <div class="modes" role="tablist"><button class="mode-btn on" data-mode="play">Jogar<span class="wide"> e analisar</span></button><button class="mode-btn" data-mode="trainer">Aberturas</button><button class="mode-btn" data-mode="tactics">Táticas</button></div></div>
+    <div class="modes" role="tablist"><button class="mode-btn on" data-mode="play">Jogar<span class="wide"> e analisar</span></button><button class="mode-btn" data-mode="trainer">Aberturas</button><button class="mode-btn" data-mode="tactics">Táticas</button><button class="mode-btn" data-mode="middle">Meio-jogo</button></div></div>
 </header>
 <main>
   <section class="left">
@@ -322,9 +322,21 @@ footer a{color:inherit}
   </div>
   <section class="right" id="ppanel"></section>
 </section>
+<section id="middle">
+  <div class="left">
+    <div class="statusbar"><span id="mstatus"></span><button class="btn sm sb-exit" id="mleave" hidden>Sair</button></div>
+    <div class="board-wrap">
+      <div id="mboard" class="tboard"></div>
+      <svg id="marrows" class="tarrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="under"><button class="btn" id="mvolta" title="Seta para a esquerda"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg>Voltar</button><button class="btn" id="mavanca" title="Seta para a direita">Avançar<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button><button class="btn" id="mflip" title="Girar o tabuleiro"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button></div>
+  </div>
+  <section class="right" id="mpanel"></section>
+</section>
 <!-- aumente o ?v= (aqui, no trainer.css e no import de theme.js) ao mudar esses arquivos, para o navegador não misturar versões -->
-<script type="module" src="trainer.js?v=11"></script>
-<script type="module" src="tactics.js?v=8"></script>
+<script type="module" src="trainer.js?v=12"></script>
+<script type="module" src="tactics.js?v=9"></script>
+<script type="module" src="middlegame.js?v=1"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>
 <script type="module">
@@ -5896,7 +5908,7 @@ $('arrows-on').onchange = e => {
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => { S.tab = t.dataset.tab; renderPanels(); });
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'TEXTAREA') return;
-  if (document.body.matches('.mode-tactics,.mode-trainer')) return; // os treinos têm os próprios atalhos
+  if (document.body.matches('.mode-tactics,.mode-trainer,.mode-middle')) return; // os treinos têm os próprios atalhos
   if (e.key === 'ArrowLeft') $('back').click();
   if (e.key === 'ArrowRight') $('fwd').click();
   if (e.key === 'f') $('flip').click();

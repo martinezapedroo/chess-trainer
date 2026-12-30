@@ -1,5 +1,5 @@
 import { Chess } from './chess.js';
-import { thumb } from './theme.js?v=6';
+import { thumb } from './theme.js?v=7';
 // ===================== Treino de táticas (exercícios por tema) =====================
 // Para adicionar um tema: gere um JSON no mesmo formato e acrescente um item aqui.
 const THEMES = [

@@ -1,7 +1,7 @@
-/* abas de treino: aberturas, táticas */
-#trainer,#tactics{display:grid;grid-template-columns:minmax(0,var(--bw)) minmax(340px,480px);gap:36px;justify-content:center;padding:22px 24px 48px;align-items:start}
-body:not(.mode-trainer) #trainer,body:not(.mode-tactics) #tactics{display:none}
-body:is(.mode-trainer,.mode-tactics) main{display:none}
+/* abas de treino: aberturas, táticas, meio-jogo */
+#trainer,#tactics,#middle{display:grid;grid-template-columns:minmax(0,var(--bw)) minmax(340px,480px);gap:36px;justify-content:center;padding:22px 24px 48px;align-items:start}
+body:not(.mode-trainer) #trainer,body:not(.mode-tactics) #tactics,body:not(.mode-middle) #middle{display:none}
+body:is(.mode-trainer,.mode-tactics,.mode-middle) main{display:none}
 .tboard{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
 .tarrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .sq.wrong::after{content:"";position:absolute;inset:0;background:rgba(192,57,43,.55)}
@@ -73,7 +73,7 @@ body:is(.mode-trainer,.mode-tactics) main{display:none}
 @media (prefers-reduced-motion:reduce){.tdone-ov,.tdone-card,.botdlg,.botdlg-in{animation:none}}
 
 /* botões desabilitados do treino: cursor de "não permitido", não de "carregando" */
-:is(#trainer,#tactics) .btn:disabled{cursor:not-allowed}
+:is(#trainer,#tactics,#middle) .btn:disabled{cursor:not-allowed}
 
 /* jogar contra o bot */
 .botbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--accent-soft);border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:8px;font-size:14px}
@@ -102,16 +102,31 @@ body:is(.mode-trainer,.mode-tactics) main{display:none}
 .pl-mv{border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink);padding:1px 6px;border-radius:6px;cursor:pointer}
 .pl-mv:hover{background:rgba(18,40,29,.08)}.pl-mv.cur{background:#cfe4d8;font-weight:600}
 
+/* treino de meio-jogo */
+.mplans{flex-direction:column;align-items:stretch;gap:8px;margin-top:12px}
+.mplan{font:inherit;font-size:15px;line-height:1.4;font-weight:500;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;cursor:pointer;transition:background .18s,border-color .18s}
+.mplan:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+.mplan:disabled{color:var(--muted);background:var(--soft);text-decoration:line-through;cursor:not-allowed}
+.tcourse.mg{padding:10px 12px}
+.tcourse.mg .thumb{width:76px;height:76px}
+.tcourse.mg .tc-name{font-size:17.5px}
+.tcourse.mg .tc-blurb{margin:3px 0 5px;font-size:13.5px}
+.mg-moves{list-style:none;margin:0 0 12px;padding:0}
+.mg-moves li{padding:9px 0;border-bottom:1px solid var(--line)}
+.mg-moves li:last-child{border-bottom:0}
+.mg-moves p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.mg-moves .mg-err{background:var(--warn-bg);border-radius:10px;padding:7px 11px;margin:4px 0 6px;color:var(--ink)}
+
 /* ---------- telas pequenas ---------- */
 .sb-exit{display:none}
-@media (max-width:1100px) and (min-width:921px){#trainer,#tactics{gap:24px;grid-template-columns:minmax(0,var(--bw)) minmax(320px,400px)}}
+@media (max-width:1100px) and (min-width:921px){#trainer,#tactics,#middle{gap:24px;grid-template-columns:minmax(0,var(--bw)) minmax(320px,400px)}}
 @media (max-width:920px){
   /* nas listas o tabuleiro só mostraria a posição inicial */
-  :is(#trainer,#tactics).tlist .left{display:none}
-  #trainer,#tactics{grid-template-columns:minmax(0,1fr);padding:14px;gap:10px;min-height:100vh;min-height:100dvh;align-content:start}
-  :is(#trainer,#tactics) .statusbar{justify-content:space-between;min-height:34px;margin-bottom:6px;scroll-margin-top:6px}
+  :is(#trainer,#tactics,#middle).tlist .left{display:none}
+  #trainer,#tactics,#middle{grid-template-columns:minmax(0,1fr);padding:14px;gap:10px;min-height:100vh;min-height:100dvh;align-content:start}
+  :is(#trainer,#tactics,#middle) .statusbar{justify-content:space-between;min-height:34px;margin-bottom:6px;scroll-margin-top:6px}
   .sb-exit:not([hidden]){display:inline-flex}
-  #tstatus,#pstatus{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tstatus,#pstatus,#mstatus{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sb-exit{flex-shrink:0}
   .under{margin-top:8px}
   .board-wrap{border-radius:10px}
@@ -125,6 +140,9 @@ body:is(.mode-trainer,.mode-tactics) main{display:none}
   .tsess .thead{margin-top:18px}
   .tsess .thead .linkbtn{display:none} /* o "Sair" fica acima do tabuleiro */
   .btn.sm{min-height:36px}
+  .mplans{gap:6px}
+  .tsess .tmsg + .mplans{margin-top:8px}
+  .mplan{font-size:14px;line-height:1.35;padding:9px 12px;border-radius:12px}
 }
 @media (max-width:600px){
   .wide{display:none}
@@ -138,7 +156,7 @@ body:is(.mode-trainer,.mode-tactics) main{display:none}
   main .statusbar{flex-wrap:wrap}
   main .controls{order:-1;width:100%;justify-content:space-between}
   .side-btn{padding:6px 16px}
-  main,#trainer,#tactics{padding-top:10px}
+  main,#trainer,#tactics,#middle{padding-top:10px}
   main{gap:14px}
   .under .btn{padding:9px 12px}
   .under #botbtn{flex:1 0 100%;margin:0;padding:11px}
@@ -148,12 +166,18 @@ body:is(.mode-trainer,.mode-tactics) main{display:none}
   .tlines li>div:first-child{flex:1 1 180px}
   .tab{padding:8px 4px;font-size:13px}
 }
+/* na escolha do plano, as três opções ficam logo abaixo do tabuleiro; Voltar, Avançar e Girar descem */
+@media (max-width:920px) and (orientation:portrait){
+  #middle.mplanning .left{display:contents}
+  #middle.mplanning .statusbar{margin-bottom:-4px}
+  #middle.mplanning .under{order:3;margin-top:0}
+}
 /* celular de tela baixa (iPhone SE): Voltar, Avançar e Girar descem para depois da explicação */
 @media (max-width:600px) and (max-height:600px) and (orientation:portrait){
-  :is(#trainer,#tactics):not(.tlist) .left{display:contents}
-  :is(#trainer,#tactics) .under{order:3;margin-top:0}
-  #trainer,#tactics{gap:6px}
-  :is(#trainer,#tactics) .statusbar{margin-bottom:0;min-height:30px;scroll-margin-top:2px}
+  :is(#trainer,#tactics,#middle):not(.tlist) .left{display:contents}
+  :is(#trainer,#tactics,#middle) .under{order:3;margin-top:0}
+  #trainer,#tactics,#middle{gap:6px}
+  :is(#trainer,#tactics,#middle) .statusbar{margin-bottom:0;min-height:30px;scroll-margin-top:2px}
   .sb-exit{min-height:30px;padding:3px 11px}
   .tsess{padding:6px 6px 14px}
   .tsess .tmsg{padding:7px 10px;font-size:13.5px;line-height:1.35;border-radius:var(--r-m)}
@@ -161,8 +185,8 @@ body:is(.mode-trainer,.mode-tactics) main{display:none}
 }
 /* celular deitado: tabuleiro inteiro à esquerda, texto à direita */
 @media (max-width:920px) and (max-height:500px) and (orientation:landscape){
-  main,#trainer,#tactics{grid-template-columns:calc(100vh - 56px) minmax(0,1fr);grid-template-columns:calc(100dvh - 56px) minmax(0,1fr);gap:14px}
-  :is(#trainer,#tactics).tlist{grid-template-columns:minmax(0,1fr)}
+  main,#trainer,#tactics,#middle{grid-template-columns:calc(100vh - 56px) minmax(0,1fr);grid-template-columns:calc(100dvh - 56px) minmax(0,1fr);gap:14px}
+  :is(#trainer,#tactics,#middle).tlist{grid-template-columns:minmax(0,1fr)}
   .wide,header h1{display:none}
   header{padding:6px 14px}
   main .statusbar{flex-wrap:wrap}

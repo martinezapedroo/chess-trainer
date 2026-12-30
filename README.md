@@ -9,6 +9,7 @@ Site para estudar xadrez no navegador, sem servidor e sem instalação.
 - **Jogar contra o bot**: a partir de qualquer posição (atual, inicial, FEN/PGN ou fim de uma linha treinada), com 5 níveis.
 - **Treinar aberturas**: Gambito do Rei e Gambito da Dama (de Brancas), Defesa Petroff e Quatro Cavalos (de Pretas), linha por linha. Primeiro você aprende seguindo as setas, depois pratica sem ajuda. Inclui linhas principais e erros possíveis do adversário.
 - **Treinar táticas**: exercícios por tema, resolvidos no tabuleiro. O primeiro tema é **tensão de peões**: o adversário oferece uma troca e você decide entre capturar, avançar ou ignorar. Depois de cada exercício, o site compara as três opções com as linhas do Stockfish e mostra em qual decisão você mais erra.
+- **Treinar meio-jogo**: 40 exercícios que começam onde as linhas das aberturas terminam. Você escolhe o plano, joga de 4 a 6 lances para executá-lo e pode continuar dali contra o bot. Outros lances bons são aceitos, e em parte dos exercícios o adversário erra sem aviso. Dá para treinar por abertura ou por tema; o que teve erro volta depois.
 - **Aparência**: cores do tabuleiro, estilos de peças, som e animação.
 
 O progresso, as preferências e a partida em andamento ficam salvos no `localStorage` do navegador.
@@ -37,6 +38,8 @@ O arquivo `.nojekyll` evita que o GitHub Pages processe os arquivos.
 | `index.html` | Página principal: tabuleiro, análise, Stockfish, bot (o código principal e o chess.js estão embutidos aqui) |
 | `trainer.js` / `trainer.css` | Modo "Treinar aberturas" |
 | `tactics.js` | Modo "Treinar táticas" (para adicionar um tema, acrescente um item em `THEMES`) |
+| `middlegame.js` | Modo "Treinar meio-jogo" |
+| `middlegame.json` | Exercícios de meio-jogo, com todos os lances já avaliados (gerado, não edite à mão) |
 | `fonts/` | Fontes Newsreader (títulos) e Figtree (textos), licença SIL OFL 1.1 |
 | `tactics-tensao-peoes.json` | Exercícios de tensão de peões, já analisados (não precisam do motor no navegador) |
 | `tools/` | Scripts que geram os exercícios com o Stockfish; o site não depende deles |
@@ -60,6 +63,16 @@ python3 tools/montar-taticas.py cand.jsonl
 ```
 
 O segundo comando substitui o `tactics-tensao-peoes.json` inteiro: passe todos os arquivos de candidatos que quiser manter. Use outra semente para obter posições novas e `--decisoes a` para gerar só exercícios de avançar, que são os mais raros.
+
+## Editar os exercícios de meio-jogo
+
+Os planos, lances e explicações ficam em `tools/meio-jogo.txt`. O script confere cada lance com o Stockfish, avisa se algum lance ou plano não se sustenta e gera `middlegame.json`:
+
+```bash
+python3 tools/montar-meio-jogo.py --cache cache.json
+```
+
+Depois de gerar, aumente o `?v=` de `middlegame.json` em `middlegame.js`.
 
 ## Licenças
 
