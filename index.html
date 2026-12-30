@@ -13,6 +13,8 @@
   --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y} /* só rolagem: sem zoom por toque duplo ou pinça */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 header h1{font-family:var(--serif);font-weight:600;font-size:22px;margin:0;letter-spacing:.2px}
@@ -175,6 +177,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
 @media (max-width:920px){
   main{grid-template-columns:1fr;padding:14px}
   .left{position:static}
+  select.sel,textarea,.botdlg textarea{font-size:16px} /* abaixo de 16px o iPhone dá zoom ao tocar no campo */
   .pc{font-size:10.5vw}
 }
 </style>
@@ -258,7 +261,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 24px}
   <section class="right" id="ppanel"></section>
 </section>
 <!-- aumente o ?v= (aqui, no trainer.css e no import de theme.js) ao mudar esses arquivos, para o navegador não misturar versões -->
-<script type="module" src="trainer.js?v=5"></script>
+<script type="module" src="trainer.js?v=6"></script>
 <script type="module" src="tactics.js?v=6"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>

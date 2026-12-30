@@ -139,13 +139,23 @@ css.textContent = `
 .look-pcs .pc{font-size:24px}
 .look-pcs .pc.svgpc{width:28px;height:28px}
 .look-note{font-size:11.5px;color:var(--muted);margin:10px 0 0}
-@media (max-width:520px){.look-grid{grid-template-columns:repeat(2,1fr)}.look-pop{left:auto;right:-60px}}
+.look-back,.look-head{display:none}
+/* telas pequenas: painel preso à parte de baixo da tela, com rolagem própria */
+@media (max-width:920px){
+.look-back:not([hidden]){display:block;position:fixed;inset:0;z-index:299;background:rgba(20,25,20,.42)}
+.look-pop{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;max-width:520px;margin:0 auto;max-height:80vh;max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+.look-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1;margin:0 -14px 10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.look-head b{font-family:var(--serif);font-size:17px}
+.look-opt{min-width:0;overflow-wrap:anywhere}
+body.look-open{overflow:hidden}
+}
+@media (max-width:360px){.look-pcs .pc.svgpc{width:22px;height:22px}.look-pcs .pc{font-size:20px}}
 `;
 document.head.appendChild(css);
 
 const wrap = document.createElement('div');
 wrap.className = 'look-wrap';
-wrap.innerHTML = `<button class="btn look-btn" id="lookbtn" aria-expanded="false" aria-controls="lookpop"><span class="sw"></span>Aparência</button><div class="look-pop" id="lookpop" hidden></div>`;
+wrap.innerHTML = `<button class="btn look-btn" id="lookbtn" aria-expanded="false" aria-controls="lookpop"><span class="sw"></span>Aparência</button><div class="look-back" id="lookback" hidden></div><div class="look-pop" id="lookpop" role="dialog" aria-label="Aparência" hidden></div>`;
 const hleft = document.querySelector('header .hleft') || document.querySelector('header');
 hleft.appendChild(wrap);
 const btn = wrap.querySelector('#lookbtn'), pop = wrap.querySelector('#lookpop');
@@ -154,7 +164,7 @@ function pcHtml(ch, white) { return `<span class="pc ${white ? 'pw' : 'pb'}">${c
 function renderPop() {
   const pal = PALETTES.find(p => p[0] === pref.pal) || PALETTES[0];
   btn.querySelector('.sw').innerHTML = [pal[2], pal[3], pal[3], pal[2]].map(c => `<i style="background:${c}"></i>`).join('');
-  pop.innerHTML = `<h4>Cores do tabuleiro</h4><div class="look-grid">${PALETTES.map(p => `
+  pop.innerHTML = `<div class="look-head"><b>Aparência</b><button class="btn sm" id="lookclose">Fechar</button></div><h4>Cores do tabuleiro</h4><div class="look-grid">${PALETTES.map(p => `
     <button class="look-opt ${p[0] === pref.pal ? 'on' : ''}" data-pal="${p[0]}" aria-pressed="${p[0] === pref.pal}">
       <span class="look-mini">${Array.from({ length: 16 }, (_, k) => `<i style="background:${(Math.floor(k / 4) + k % 4) % 2 ? p[3] : p[2]}"></i>`).join('')}</span>${p[1]}</button>`).join('')}</div>
     <h4>Peças</h4><div class="look-sets">${SETS.map(s => `
@@ -165,6 +175,7 @@ function renderPop() {
     <p class="look-note" style="margin-top:6px">Clique num som para ouvir um lance e uma captura.</p>
     <h4 style="margin-top:14px">Lances</h4><div class="row"><label class="tog"><input type="checkbox" id="lk-sound" ${pref.sound !== false ? 'checked' : ''}> Som das peças</label><label class="tog"><input type="checkbox" id="lk-anim" ${pref.anim !== false ? 'checked' : ''}> Animação</label></div>
     <p class="look-note">A escolha vale para todos os tabuleiros e fica salva neste navegador. Peças Clássicas: CC BY-SA 3.0 (Wikimedia, Cburnett). Staunty: CC BY-NC-SA 4.0 (Lichess).</p>`;
+  pop.querySelector('#lookclose').onclick = () => { setOpen(false); btn.focus(); };
   // pré-visualização de cada conjunto com o próprio desenho
   SETS.forEach(s => {
     const box = pop.querySelector(`[data-preview="${s[0]}"]`);
@@ -187,15 +198,22 @@ function renderPop() {
   pop.querySelector('#lk-anim').onchange = e => { pref.anim = e.target.checked; save(); };
   pop.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { pref.set = b.dataset.set; save(); apply(); renderPop(); });
 }
+function setOpen(open) {
+  pop.hidden = wrap.querySelector('#lookback').hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('look-open', open);
+}
 btn.onclick = e => {
   e.stopPropagation();
   const open = pop.hidden;
-  pop.hidden = !open; btn.setAttribute('aria-expanded', String(open));
-  if (open) renderPop();
+  setOpen(open);
+  if (open) { renderPop(); pop.scrollTop = 0; }
 };
+// o fundo é um elemento próprio porque o iPhone não envia cliques em áreas vazias da página
+wrap.querySelector('#lookback').onclick = () => setOpen(false);
 pop.addEventListener('click', e => e.stopPropagation());
-document.addEventListener('click', e => { if (!pop.hidden && !wrap.contains(e.target)) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+document.addEventListener('click', e => { if (!pop.hidden && !wrap.contains(e.target)) setOpen(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { setOpen(false); btn.focus(); } });
 
 // ---------- som e animação dos lances (nos dois tabuleiros) ----------
 let actx = null;
