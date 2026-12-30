@@ -7,7 +7,7 @@ Site para estudar xadrez no navegador, sem servidor e sem instalação.
 - **Jogar e analisar**: tabuleiro em que você move os dois lados. O site identifica a abertura e a defesa, sugere os lances mais comuns da teoria e mostra planos para o meio-jogo, ameaças e oportunidades táticas.
 - **Stockfish no navegador**: avaliação da posição, melhores linhas, classificação de cada lance (melhor, imprecisão, erro, capivarada) e revisão da partida inteira.
 - **Jogar contra o bot**: a partir de qualquer posição (atual, inicial, FEN/PGN ou fim de uma linha treinada), com 5 níveis.
-- **Treinar aberturas**: Gambito do Rei e Gambito da Dama, linha por linha. Primeiro você aprende seguindo as setas, depois pratica sem ajuda. Inclui linhas principais e erros possíveis do adversário.
+- **Treinar aberturas**: Gambito do Rei e Gambito da Dama (de Brancas), Defesa Petroff e Quatro Cavalos (de Pretas), linha por linha. Primeiro você aprende seguindo as setas, depois pratica sem ajuda. Inclui linhas principais e erros possíveis do adversário.
 - **Treinar táticas**: exercícios por tema, resolvidos no tabuleiro. O primeiro tema é **tensão de peões**: o adversário oferece uma troca e você decide entre capturar, avançar ou ignorar. Depois de cada exercício, o site compara as três opções com as linhas do Stockfish e mostra em qual decisão você mais erra.
 - **Aparência**: cores do tabuleiro, estilos de peças, som e animação.
 
