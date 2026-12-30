@@ -23,6 +23,7 @@ body:is(.mode-trainer,.mode-tactics,.mode-middle) main{display:none}
 .thumb .pc.svgpc svg{filter:none}
 .tbar{display:inline-block;flex:1;max-width:220px;height:6px;background:#e4eae3;border-radius:4px;overflow:hidden}
 .tbar i{display:block;height:100%;border-radius:4px;background:var(--accent);transition:width .5s var(--ease)}
+#tpanel .sec + p{margin:-4px 0 8px}
 .tlines{list-style:none;padding:0;margin:0}
 .tlines li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.4}
 .tlines li:last-child{border-bottom:0}
@@ -81,6 +82,12 @@ body.no-grade .gb{display:none}
 .tdone-card p{margin:0 0 3px;font-size:14px;color:var(--muted)}
 .tdone-card p b{color:var(--ink)}
 .tdone-card .row{justify-content:center;margin:16px 0 10px}
+@media (max-width:600px),(max-height:500px){
+  .tdone-card{max-width:94%;max-height:98%;overflow-y:auto;padding:14px 14px 10px}
+  .tdone-card h4{font-size:20px;margin-bottom:3px}
+  .tdone-card .row{margin:8px 0 2px;gap:6px}
+  .tdone-card .btn{padding:6px 12px}
+}
 @keyframes tov-in{from{opacity:0}}
 @keyframes tov-pop{from{transform:scale(.96) translateY(6px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tdone-ov,.tdone-card,.botdlg,.botdlg-in{animation:none}}
