@@ -1,4 +1,4 @@
-import './theme.js?v=5';
+import { thumb } from './theme.js?v=7';
 import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=3';
 // ===================== Treino de aberturas (aprender → praticar) =====================
@@ -38,8 +38,9 @@ import { TR_COURSES } from './courses.js?v=3';
   // ---------- modo da página ----------
   function setMode(m) {
     document.body.classList.toggle('mode-trainer', m === 'trainer');
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     document.body.classList.toggle('mode-tactics', m === 'tactics');
+    document.body.classList.toggle('mode-middle', m === 'middle');
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     if (m === 'trainer') { renderTrainer(); }
     document.dispatchEvent(new CustomEvent('modechange', { detail: m }));
   }
@@ -293,12 +294,20 @@ import { TR_COURSES } from './courses.js?v=3';
   }
 
   // ---------- painéis ----------
+  const BACK = '<svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg>';
   function statusBadge(p) {
     if (p.mastered) return '<span class="tbadge m">✓ dominada</span>';
     if (p.learned) return '<span class="tbadge l">aprendida</span>';
     return '<span class="tbadge n">nova</span>';
   }
+  // posição que identifica a abertura: os lances que todas as linhas do curso têm em comum
+  function courseGame(c) {
+    const g = new Chess(), all = c.lines.map(l => l.moves.split(' '));
+    for (let i = 0; all.every(m => m[i] && m[i] === all[0][i]); i++) g.move(all[0][i]);
+    return g;
+  }
   function renderTrainer() {
+    if (T.view === 'course' && T.course) { T.g = courseGame(T.course); T.last = null; }
     T.viewPly = null;
     renderBoard();
     ovEl.hidden = !(T.view === 'done' && T.ovOpen);
@@ -313,8 +322,8 @@ import { TR_COURSES } from './courses.js?v=3';
       panel.innerHTML = `<div class="panel"><h3>Treinar aberturas</h3><p class="muted small">Escolha uma abertura. Cada linha é ensinada em duas fases: primeiro você <b>aprende</b> seguindo as setas, depois <b>pratica</b> sem ajuda até acertar tudo. Além das linhas principais, há linhas com <b>erros comuns do oponente</b> para você aprender a punir.</p>
         ${TR_COURSES.map((c, i) => {
           const done = c.lines.filter(l => lineProg(c, l).mastered).length;
-          return `<button class="tcourse" data-c="${i}"><span class="tc-name">${tesc(c.name)} <small>${c.eco}</small></span><span class="tc-blurb">${tfigText(tesc(c.blurb))}</span>
-            <span class="tc-prog"><span class="tbar"><i style="width:${(done / c.lines.length) * 100}%"></i></span>${done}/${c.lines.length} linhas dominadas</span></button>`;
+          return `<button class="tcourse" data-c="${i}">${thumb(courseGame(c).fen(), c.color === 'b')}<span class="tc-txt"><span class="tc-name">${tesc(c.name)} <small>${c.eco}</small></span><span class="tc-blurb">${tfigText(tesc(c.blurb))}</span>
+            <span class="tc-prog"><span class="tbar"><i style="width:${(done / c.lines.length) * 100}%"></i></span>${done}/${c.lines.length} linhas dominadas</span></span></button>`;
         }).join('')}
         <p class="muted small">Mais aberturas podem ser adicionadas depois.</p></div>`;
       panel.querySelectorAll('.tcourse').forEach(b => b.onclick = () => { T.course = TR_COURSES[+b.dataset.c]; T.view = 'course'; T.g = new Chess(); T.last = null; T.flipped = T.course.color === 'b'; renderTrainer(); showTop(); });
@@ -328,10 +337,10 @@ import { TR_COURSES } from './courses.js?v=3';
         const p = lineProg(c, l);
         const nUser = l.moves.split(' ').filter((_, k) => (k % 2 === 0) === (c.color === 'w')).length;
         return `<li><div><b>${tfigText(tesc(l.name))}</b> ${statusBadge(p)}<div class="muted small">${nUser} lances seus${p.runs ? ` · melhor prática: ${p.best} erro${p.best === 1 ? '' : 's'}` : ''}</div></div>
-          <div class="tl-btns"><button class="btn sm" data-learn="${i}">Aprender</button><button class="btn sm primary" data-prac="${i}" ${p.learned ? '' : 'disabled title="Aprenda a linha primeiro"'}>Praticar</button></div></li>`;
+          <div class="tl-btns"><button class="btn sm ${p.learned ? '' : 'soft'}" data-learn="${i}">Aprender</button><button class="btn sm ${p.learned ? 'soft' : ''}" data-prac="${i}" ${p.learned ? '' : 'disabled title="Aprenda a linha primeiro"'}>Praticar</button></div></li>`;
       }).join('') + '</ul>';
-      tq('tpanel').innerHTML = `<div class="panel"><button class="linkbtn" id="tcourses">← Aberturas</button>
-        <h3 style="margin-top:6px">${tesc(c.name)}</h3><p class="small">${tesc(c.intro)}</p>
+      tq('tpanel').innerHTML = `<div class="panel"><button class="linkbtn" id="tcourses">${BACK}Aberturas</button>
+        <h3 style="margin-top:8px">${tesc(c.name)}</h3><p class="small">${tesc(c.intro)}</p>
         <div class="row"><button class="btn primary" id="tqueue" ${learnedN ? '' : 'disabled'}>Praticar todas as aprendidas (${learnedN})</button><button class="linkbtn" id="treset">Zerar progresso</button></div>
         ${(c.groups || [['main', 'Linhas principais', ''], ['error', 'Erros possíveis do oponente', '']]).map(([g, t, d]) => group(g, tfigText(tesc(t)), tesc(d))).join('')}</div>`;
       tq('tcourses').onclick = () => { T.view = 'courses'; T.course = null; renderTrainer(); showTop(); };
@@ -359,7 +368,7 @@ import { TR_COURSES } from './courses.js?v=3';
     if (T.view === 'session') {
       status.innerHTML = `${userTurn() && !T.busy ? 'Sua vez' : 'Oponente jogando…'} · ${tesc(c.name)}`;
       tq('tpanel').innerHTML = `<div class="panel tsess">
-        <div class="thead"><button class="linkbtn" id="texit">← ${tesc(c.name)}</button>${phaseTag}${queueTag}</div>
+        <div class="thead"><button class="linkbtn" id="texit">${BACK}${tesc(c.name)}</button>${phaseTag}${queueTag}</div>
         <h3 class="tlname">${tfigText(tesc(l.name))}</h3>
         <div class="tprog"><span class="tbar"><i style="width:${(doneUser / userIdx.length) * 100}%"></i></span><span class="small muted">${doneUser}/${userIdx.length} lances</span></div>
         <div class="tmsg ${T.msg ? T.msg.kind : ''}">${T.msg ? T.msg.html : ''}</div>
@@ -377,7 +386,7 @@ import { TR_COURSES } from './courses.js?v=3';
     const p = lineProg(c, l);
     let title, body, btns;
     if (T.phase === 'learn') {
-      title = 'Linha aprendida! 🎓';
+      title = 'Linha aprendida!';
       body = `Agora repita a mesma linha <b>sem ajuda</b>. ${l.plan ? '<br><br><b>Plano a partir daqui:</b> ' + tnote(l.plan) : ''}`;
       btns = `<button class="btn primary" id="tpractice">Praticar esta linha</button><button class="btn" id="trelearn2">Ver de novo</button>`;
     } else {
@@ -397,12 +406,17 @@ import { TR_COURSES } from './courses.js?v=3';
     if (T.phase === 'practice') btns += `<button class="btn" id="tbot">Jogar contra o bot daqui</button>`;
     status.textContent = `${c.name} · linha concluída`;
     tq('tpanel').innerHTML = `<div class="panel tsess">
-      <div class="thead"><button class="linkbtn" id="texit">← ${tesc(c.name)}</button>${phaseTag}${queueTag}</div>
+      <div class="thead"><button class="linkbtn" id="texit">${BACK}${tesc(c.name)}</button>${phaseTag}${queueTag}</div>
       <h3 class="tlname">${tfigText(tesc(l.name))}</h3>
       <div class="tdone"><h4>${title}</h4><p class="small">${body}</p></div>
       <div class="row">${btns}</div>
       <div class="tmoves">${movesHtml}</div>
-      <p class="muted small">Dica: depois de dominar, abra a aba "Jogar e analisar" e jogue esta abertura contra o oponente automático para treinar o meio-jogo.</p></div>`;
+      <div id="tmiddle" hidden><p class="small" style="margin:16px 0 8px">Há um treino de meio-jogo que começa nesta posição.</p><button class="btn soft" id="tmiddlego">Treinar o plano daqui</button></div></div>`;
+    if (window.__middle) window.__middle.find(c.id, l.id).then(ex => {
+      const box = tq('tmiddle');
+      if (!ex || !box || T.line !== l && c.lines[T.lineIdx] !== l) return;
+      box.hidden = false; tq('tmiddlego').onclick = () => window.__middle.go(ex);
+    }, () => {});
     tq('texit').onclick = leaveLine;
     const bind = (id, fn) => { const el = tq(id); if (el) el.onclick = fn; };
     bind('tpractice', () => startLine(T.lineIdx, 'practice'));

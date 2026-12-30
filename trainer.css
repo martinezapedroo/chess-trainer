@@ -1,145 +1,195 @@
-.modes{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin-left:16px}
-.mode-btn{border:0;background:transparent;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
-.mode-btn.on{background:var(--accent);color:#fff}
-header .hleft{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-#trainer,#tactics{display:grid;grid-template-columns:minmax(300px,600px) minmax(320px,460px);gap:26px;justify-content:center;padding:20px 22px 40px;align-items:start}
-body:not(.mode-trainer) #trainer,body:not(.mode-tactics) #tactics{display:none}
-body:is(.mode-trainer,.mode-tactics) :is(main,header .controls){display:none}
+/* abas de treino: aberturas, táticas, meio-jogo */
+#trainer,#tactics,#middle{display:grid;grid-template-columns:minmax(0,var(--bw)) minmax(340px,480px);gap:36px;justify-content:center;padding:22px 24px 48px;align-items:start}
+body:not(.mode-trainer) #trainer,body:not(.mode-tactics) #tactics,body:not(.mode-middle) #middle{display:none}
+body:is(.mode-trainer,.mode-tactics,.mode-middle) main{display:none}
 .tboard{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
 .tarrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .sq.wrong::after{content:"";position:absolute;inset:0;background:rgba(192,57,43,.55)}
 .sq.hintsq::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px rgba(47,125,79,.9)}
-.tcourse{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#f7f4ec;border-radius:10px;padding:12px 14px;margin-top:10px;cursor:pointer;font:inherit;color:var(--ink)}
-.tcourse:hover{border-color:var(--accent)}
-.tc-name{display:block;font-family:var(--serif);font-size:18px;font-weight:600}
-.tc-name small{font-family:var(--sans);font-size:11.5px;color:var(--muted);font-weight:500;margin-left:6px}
-.tc-blurb{display:block;font-size:13.5px;margin:3px 0 8px;color:#3c423d}
-.tc-prog{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
-.tbar{display:inline-block;flex:1;max-width:220px;height:7px;background:#e6e0d2;border-radius:4px;overflow:hidden}
-.tbar i{display:block;height:100%;background:var(--accent)}
+
+/* listas de cursos e temas */
+.tcourse{display:flex;gap:16px;align-items:center;width:calc(100% + 24px);margin:4px -12px 0;text-align:left;border:0;background:transparent;border-radius:16px;padding:12px;cursor:pointer;font:inherit;color:var(--ink);transition:background .18s}
+.tcourse:hover{background:var(--hover)}
+.tcourse:hover .thumb{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(18,40,29,.1),0 14px 22px -12px rgba(18,40,29,.55)}
+.tc-txt{flex:1;min-width:0}
+.tc-name{display:block;font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.2}
+.tc-name small{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-left:5px;white-space:nowrap}
+.tc-blurb{display:block;font-size:14px;line-height:1.45;margin:4px 0 9px;color:var(--ink2)}
+.tc-prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.thumb{flex:none;width:104px;height:104px;border-radius:10px;overflow:hidden;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);box-shadow:0 0 0 1px rgba(18,40,29,.1),0 8px 16px -10px rgba(18,40,29,.5);transition:transform .25s var(--ease),box-shadow .25s}
+.thumb i{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;background:var(--light);font-style:normal}
+.thumb i.d{background:var(--dark)}
+.thumb .pc{font-size:11px;-webkit-text-stroke-width:.3px;text-shadow:none}
+.thumb .pc.svgpc svg{filter:none}
+.tbar{display:inline-block;flex:1;max-width:220px;height:6px;background:#e4eae3;border-radius:4px;overflow:hidden}
+.tbar i{display:block;height:100%;border-radius:4px;background:var(--accent);transition:width .5s var(--ease)}
 .tlines{list-style:none;padding:0;margin:0}
-.tlines li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee8db;font-size:14px}
+.tlines li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.tlines li:last-child{border-bottom:0}
+.tlines b{font-weight:600}
 .tl-btns{display:flex;gap:6px;flex-shrink:0}
-.btn.sm{padding:5px 11px;font-size:13px}
-.tbadge{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:4px;vertical-align:1px}
-.tbadge.n{background:#efeae0;color:var(--muted)}.tbadge.l{background:#e1ebf5;color:#2d5a86}.tbadge.m{background:#dcefe2;color:#22603f}
-.thead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.tphase{font-size:11.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;padding:2px 8px;border-radius:999px}
-.tphase.learn{background:#e1ebf5;color:#2d5a86}.tphase.prac{background:#dcefe2;color:#22603f}
-.tlname{margin:8px 0 6px}
-.tprog{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.tmsg{border-radius:8px;padding:10px 12px;font-size:14px;min-height:46px;border-left:3px solid #a9b2a2;background:#eef0ea}
-.tmsg hr{border:0;border-top:1px dashed rgba(0,0,0,.15);margin:8px 0}
-.tmsg .why{display:block;margin-top:4px;color:#3c423d}
-.tmsg.learn,.tmsg.info{background:#e9f0f7;border-color:#3a6ea5}
-.tmsg.ok{background:#e3f1e7;border-color:var(--chance)}
-.tmsg.bad{background:#f8e7e3;border-color:var(--danger)}
-.tmsg.warn{background:#f8efdc;border-color:var(--warn)}
-.tmsg.opp{background:#f1ede2;border-color:#9b9384}
-.tmoves{margin-top:12px;display:grid;grid-template-columns:30px 1fr 1fr;gap:2px 6px;font-size:13.5px;background:#f7f4ec;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:150px;overflow:auto}
-.tm.hidden{color:#b7b0a2}
-.tm.done{font:inherit;font-weight:600;text-align:left;border:0;background:none;color:inherit;padding:0 4px;margin-left:-4px;border-radius:4px;cursor:pointer}
-.tm.done:hover{background:#e9e3d5}.tm.done.cur{background:#d6e8cb}
-.tdone{background:#f7f4ec;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
-.tdone h4{margin:0 0 4px;font-family:var(--serif);font-size:17px}
-@media (max-width:920px){#trainer,#tactics{grid-template-columns:minmax(0,1fr);padding:14px}.modes{margin-left:0}}
+.tbadge{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:7px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.tbadge.n{background:var(--hover);color:var(--muted)}.tbadge.l{background:var(--info-bg);color:var(--info)}.tbadge.m{background:var(--chance-bg);color:var(--chance)}
+
+/* durante a linha ou o exercício */
+.thead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.thead .linkbtn{margin-right:auto}
+.tphase{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:8px}
+.tphase.learn{background:var(--info-bg);color:var(--info)}.tphase.prac{background:var(--chance-bg);color:var(--chance)}
+.panel .tlname{margin:10px 0 8px}
+.tprog{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.tprog .tbar{max-width:none}
+.tmsg{border-radius:14px;padding:13px 16px;font-size:15px;min-height:50px;background:var(--soft)}
+.tmsg hr{border:0;border-top:1px solid rgba(18,40,29,.12);margin:9px 0}
+.tmsg .why{display:block;margin-top:4px;color:var(--ink2)}
+.tmsg.learn,.tmsg.info{background:var(--info-bg)}
+.tmsg.ok{background:var(--chance-bg)}
+.tmsg.bad{background:var(--danger-bg)}
+.tmsg.warn{background:var(--warn-bg)}
+.tmsg.opp{background:var(--soft)}
+.tmoves{margin-top:16px;display:grid;grid-template-columns:30px 1fr 1fr;gap:4px 6px;font-size:14px;background:var(--soft);border-radius:14px;padding:12px 16px;max-height:176px;overflow:auto}
+.tmoves .mn{color:var(--muted)}
+.tm.hidden{color:#98a39c}
+.tm.done{font:inherit;font-weight:600;text-align:left;border:0;background:none;color:inherit;padding:0 6px;margin-left:-6px;border-radius:6px;cursor:pointer;justify-self:start}
+.tm.done:hover{background:#e6ebe5}.tm.done.cur{background:#cfe4d8}
+.tdone{background:var(--chance-bg);border-radius:14px;padding:14px 16px;margin:10px 0}
+.tdone h4{margin:0 0 5px;font-family:var(--serif);font-size:19px;font-weight:500}
+.tdone p{margin:0}
+
 /* casas sempre do mesmo tamanho: o conteúdo (peça, ponto, destaque) não pode alargar a coluna */
 #board,.tboard{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))}
 #board .sq,.tboard .sq{min-width:0;min-height:0;overflow:hidden}
 
 /* aviso de linha concluída sobre o tabuleiro */
-.tdone-ov{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(20,25,20,.42);animation:tov-in .25s ease-out}
+.tdone-ov{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(15,30,22,.5);animation:tov-in .25s ease-out}
 .tdone-ov[hidden]{display:none}
-.tdone-card{background:var(--card);color:var(--ink);border-radius:12px;padding:18px 20px;text-align:center;max-width:86%;box-shadow:0 12px 32px -12px rgba(0,0,0,.5);animation:tov-pop .3s ease-out}
-.tdone-card h4{margin:0 0 6px;font-family:var(--serif);font-size:21px;font-weight:600}
-.tdone-card p{margin:0 0 3px;font-size:13.5px;color:var(--muted)}
+.tdone-card{background:var(--card);color:var(--ink);border-radius:var(--r-l);padding:22px 24px;text-align:center;max-width:86%;box-shadow:var(--shadow-up);animation:tov-pop .3s var(--ease)}
+.tdone-card h4{margin:0 0 6px;font-family:var(--serif);font-size:25px;line-height:1.15;font-weight:500}
+.tdone-card p{margin:0 0 3px;font-size:14px;color:var(--muted)}
 .tdone-card p b{color:var(--ink)}
-.tdone-card .row{justify-content:center;margin:12px 0 10px}
+.tdone-card .row{justify-content:center;margin:16px 0 10px}
 @keyframes tov-in{from{opacity:0}}
-@keyframes tov-pop{from{transform:scale(.94);opacity:0}}
-@media (prefers-reduced-motion:reduce){.tdone-ov,.tdone-card{animation:none}}
+@keyframes tov-pop{from{transform:scale(.96) translateY(6px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tdone-ov,.tdone-card,.botdlg,.botdlg-in{animation:none}}
 
 /* botões desabilitados do treino: cursor de "não permitido", não de "carregando" */
-#trainer .btn:disabled,#tactics .btn:disabled{cursor:not-allowed}
+:is(#trainer,#tactics,#middle) .btn:disabled{cursor:not-allowed}
+
 /* jogar contra o bot */
-.botbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#e3f1e7;border:1px solid #b9d9c3;border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:13.5px}
+.botbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--accent-soft);border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:8px;font-size:14px}
 .botbar[hidden],.botdlg[hidden]{display:none}
-.botdlg{margin-top:10px}
-.botdlg-in{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 28px -14px rgba(30,40,30,.35)}
-.botdlg-in h4{margin:0 0 8px;font-family:var(--serif);font-size:17px}
-.botsec{margin:10px 0}
-.botlbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:4px}
-.botopt{display:flex;align-items:center;gap:7px;font-size:14px;padding:3px 0;cursor:pointer}
-.botopt input{accent-color:var(--accent)}
-.botlvls{display:flex;flex-wrap:wrap;gap:4px 14px}
+.botdlg{position:fixed;inset:0;z-index:250;display:flex;padding:16px;overflow-y:auto;overscroll-behavior:contain;background:rgba(15,30,22,.5);animation:tov-in .2s ease-out}
+.botdlg-in{width:min(520px,100%);margin:auto;background:var(--card);border-radius:var(--r-l);padding:24px 26px;box-shadow:var(--shadow-up);animation:tov-pop .28s var(--ease)}
+.botdlg-in h4{margin:0 0 10px;font-family:var(--serif);font-size:25px;line-height:1.2;font-weight:500}
+.botsec{margin:14px 0}
+.botlbl{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}
+.botopt{display:flex;align-items:center;gap:9px;font-size:14.5px;padding:5px 0;cursor:pointer}
+.botopt input{accent-color:var(--accent);width:17px;height:17px;margin:0;flex:none}
+.botlvls{display:flex;flex-wrap:wrap;gap:4px 18px}
 .botdlg textarea{min-height:60px;margin-top:4px}
 
 /* treino de táticas */
-#tactics .tlname{margin:12px 0 8px}
-.pdec{margin:8px 0 12px;padding-left:20px;font-size:14px}.pdec li{margin:3px 0}
-.pphase{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-.pst{display:grid;grid-template-columns:76px 1fr 72px;align-items:center;gap:10px;font-size:13.5px;padding:3px 0}
+.pdec{margin:10px 0 16px;padding-left:18px;font-size:14.5px}.pdec li{margin:4px 0}.pdec li::marker{color:var(--accent)}
+.pphase{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.pst{display:grid;grid-template-columns:80px 1fr 72px;align-items:center;gap:12px;font-size:14px;padding:5px 0}
 .pst .tbar{max-width:none}
-.popt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
-.popt.best{border-color:var(--chance);background:#f0f7f2}
+.popt{background:var(--soft);border-radius:14px;padding:13px 16px;margin-bottom:8px}
+.popt.best{background:var(--chance-bg)}
 .popt-h{display:flex;justify-content:space-between;align-items:center}
-.popt p{margin:4px 0 6px;font-size:13.8px}
-.pl{line-height:1.9}
-.pl-mv{border:0;background:none;font:inherit;font-size:13.5px;color:var(--ink);padding:1px 4px;border-radius:4px;cursor:pointer}
-.pl-mv:hover{background:#e9e3d5}.pl-mv.cur{background:#d6e8cb;font-weight:600}
+.popt .ls{background:rgba(255,255,255,.85);margin:0}.popt .ls.neg{background:#26332c}
+.popt p{margin:4px 0 7px;font-size:14px}
+.pl{line-height:1.9;margin-left:-6px}
+.pl-mv{border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink);padding:1px 6px;border-radius:6px;cursor:pointer}
+.pl-mv:hover{background:rgba(18,40,29,.08)}.pl-mv.cur{background:#cfe4d8;font-weight:600}
+
+/* treino de meio-jogo */
+.mplans{flex-direction:column;align-items:stretch;gap:8px;margin-top:12px}
+.mplan{font:inherit;font-size:15px;line-height:1.4;font-weight:500;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;cursor:pointer;transition:background .18s,border-color .18s}
+.mplan:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+.mplan:disabled{color:var(--muted);background:var(--soft);text-decoration:line-through;cursor:not-allowed}
+.tcourse.mg{padding:10px 12px}
+.tcourse.mg .thumb{width:76px;height:76px}
+.tcourse.mg .tc-name{font-size:17.5px}
+.tcourse.mg .tc-blurb{margin:3px 0 5px;font-size:13.5px}
+.mg-moves{list-style:none;margin:0 0 12px;padding:0}
+.mg-moves li{padding:9px 0;border-bottom:1px solid var(--line)}
+.mg-moves li:last-child{border-bottom:0}
+.mg-moves p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.mg-moves .mg-err{background:var(--warn-bg);border-radius:10px;padding:7px 11px;margin:4px 0 6px;color:var(--ink)}
 
 /* ---------- telas pequenas ---------- */
 .sb-exit{display:none}
+@media (max-width:1100px) and (min-width:921px){#trainer,#tactics,#middle{gap:24px;grid-template-columns:minmax(0,var(--bw)) minmax(320px,400px)}}
 @media (max-width:920px){
   /* nas listas o tabuleiro só mostraria a posição inicial */
-  :is(#trainer,#tactics).tlist .left{display:none}
-  #trainer,#tactics{gap:10px;min-height:100vh;min-height:100dvh;align-content:start}
-  :is(#trainer,#tactics) .statusbar{justify-content:space-between;min-height:34px;margin-bottom:6px;scroll-margin-top:6px}
-  .sb-exit:not([hidden]){display:inline-block}
-  #tstatus,#pstatus{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  :is(#trainer,#tactics,#middle).tlist .left{display:none}
+  #trainer,#tactics,#middle{grid-template-columns:minmax(0,1fr);padding:14px;gap:10px;min-height:100vh;min-height:100dvh;align-content:start}
+  :is(#trainer,#tactics,#middle) .statusbar{justify-content:space-between;min-height:34px;margin-bottom:6px;scroll-margin-top:6px}
+  .sb-exit:not([hidden]){display:inline-flex}
+  #tstatus,#pstatus,#mstatus{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sb-exit{flex-shrink:0}
+  .under{margin-top:8px}
+  .board-wrap{border-radius:10px}
   /* durante a linha: a explicação e os botões vêm antes do título e da lista de lances */
-  .tsess{display:flex;flex-direction:column;padding:10px 12px}
+  .tsess{display:flex;flex-direction:column;padding:10px 12px 18px}
   .tsess :is(.tmsg,.tdone){order:-3}
   .tsess :is(.tmsg,.tdone) + .row{order:-2}
   .tsess .tdone{margin-top:0}
-  .tsess .thead{margin-top:14px}
+  .tsess .tmsg{padding:9px 12px;font-size:14px;line-height:1.42}
+  .tsess .tmsg hr{margin:7px 0}
+  .tsess .thead{margin-top:18px}
   .tsess .thead .linkbtn{display:none} /* o "Sair" fica acima do tabuleiro */
   .btn.sm{min-height:36px}
+  .mplans{gap:6px}
+  .tsess .tmsg + .mplans{margin-top:8px}
+  .mplan{font-size:14px;line-height:1.35;padding:9px 12px;border-radius:12px}
 }
 @media (max-width:600px){
   .wide{display:none}
-  .tabn{display:inline-block}
-  .tabn::first-letter{text-transform:uppercase}
-  header{padding:8px 14px;gap:8px}
-  header h1{font-size:clamp(13px,4vw,17px);order:1;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  header .hleft{width:100%}
+  header{padding:10px 14px 12px}
+  header .hleft{flex-wrap:wrap;gap:10px 12px}
+  header h1{font-size:clamp(15px,4.6vw,20px);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .look-wrap{order:2}
   .look-btn{padding:6px 11px;font-size:13.5px}
   .modes{order:3;display:flex;width:100%}
-  .mode-btn{flex:1;padding:9px 4px}
-  .controls{width:100%;justify-content:space-between;flex-wrap:nowrap}
-  main,#trainer,#tactics{padding-top:8px}
+  .mode-btn{flex:1 1 auto;padding:8px 4px;font-size:14px}
+  main .statusbar{flex-wrap:wrap}
+  main .controls{order:-1;width:100%;justify-content:space-between}
+  .side-btn{padding:6px 16px}
+  main,#trainer,#tactics,#middle{padding-top:10px}
   main{gap:14px}
+  .under .btn{padding:9px 12px}
+  .under #botbtn{flex:1 0 100%;margin:0;padding:11px}
+  .tcourse{gap:14px}
+  .thumb{width:84px;height:84px}
+  .tlines li{flex-wrap:wrap;gap:8px 14px}
+  .tlines li>div:first-child{flex:1 1 180px}
+  .tab{padding:8px 4px;font-size:13px}
+}
+/* na escolha do plano, as três opções ficam logo abaixo do tabuleiro; Voltar, Avançar e Girar descem */
+@media (max-width:920px) and (orientation:portrait){
+  #middle.mplanning .left{display:contents}
+  #middle.mplanning .statusbar{margin-bottom:-4px}
+  #middle.mplanning .under{order:3;margin-top:0}
 }
 /* celular de tela baixa (iPhone SE): Voltar, Avançar e Girar descem para depois da explicação */
 @media (max-width:600px) and (max-height:600px) and (orientation:portrait){
-  :is(#trainer,#tactics):not(.tlist) .left{display:contents}
-  :is(#trainer,#tactics) .under{order:3;margin-top:0}
-  #trainer,#tactics{gap:6px}
-  :is(#trainer,#tactics) .statusbar{margin-bottom:0;min-height:30px;scroll-margin-top:2px}
+  :is(#trainer,#tactics,#middle):not(.tlist) .left{display:contents}
+  :is(#trainer,#tactics,#middle) .under{order:3;margin-top:0}
+  #trainer,#tactics,#middle{gap:6px}
+  :is(#trainer,#tactics,#middle) .statusbar{margin-bottom:0;min-height:30px;scroll-margin-top:2px}
   .sb-exit{min-height:30px;padding:3px 11px}
-  .tsess{padding:6px}
-  .tsess .tmsg{padding:7px 10px;font-size:13.5px;line-height:1.35}
+  .tsess{padding:6px 6px 14px}
+  .tsess .tmsg{padding:7px 10px;font-size:13.5px;line-height:1.35;border-radius:var(--r-m)}
   .tsess .tmsg hr{margin:5px 0}
 }
 /* celular deitado: tabuleiro inteiro à esquerda, texto à direita */
 @media (max-width:920px) and (max-height:500px) and (orientation:landscape){
-  main,#trainer,#tactics{grid-template-columns:calc(100vh - 56px) minmax(0,1fr);grid-template-columns:calc(100dvh - 56px) minmax(0,1fr);gap:14px}
-  :is(#trainer,#tactics).tlist{grid-template-columns:minmax(0,1fr)}
+  main,#trainer,#tactics,#middle{grid-template-columns:calc(100vh - 56px) minmax(0,1fr);grid-template-columns:calc(100dvh - 56px) minmax(0,1fr);gap:14px}
+  :is(#trainer,#tactics,#middle).tlist{grid-template-columns:minmax(0,1fr)}
   .wide,header h1{display:none}
-  .tabn{display:inline-block}
-  .tabn::first-letter{text-transform:uppercase}
-  header{padding:6px 14px;flex-wrap:nowrap}
+  header{padding:6px 14px}
+  main .statusbar{flex-wrap:wrap}
   .pc:not(.svgpc){font-size:calc((100vh - 56px) * .105)}
+  .thumb .pc:not(.svgpc){font-size:11px}
 }

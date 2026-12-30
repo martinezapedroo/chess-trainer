@@ -1,0 +1,458 @@
+# Exercícios de meio-jogo. Cada bloco parte do fim de uma linha de courses.js.
+# @ curso linha | tema | título
+# + plano certo | por que funciona
+# - plano errado | por que não | primeiro lance dele (opcional, só para conferir com o motor)
+# lance do adversário, seu lance: explicação      ("?" depois do lance do adversário = imprecisão; o texto após ## diz qual foi)
+# = resumo
+
+@ kg moderna | pecas | Dois ataques contra c7
++ Pressionar c7 com o bispo de f4 e um cavalo em b5 | O bispo já aponta para c7. Com o cavalo em b5, são dois ataques contra um defensor.
+- Defender d4 com Ne2 e esperar | O peão d4 ainda não precisa de ajuda. Recuar o cavalo tira a pressão e deixa as pretas terminarem o desenvolvimento. | Ne2
+- Avançar g4 e h4 contra o rei preto | Seu rei está em g1 sem o peão f na frente. Abrir essa ala expõe primeiro o seu lado. | g4
+Nc6 Nb5: O cavalo se junta ao bispo de f4 contra c7, que só a dama preta defende.
+Bg4 c4: Tira a casa d5 das peças pretas e apoia o cavalo de b5.
+Bxf3 Rxf3: Com a torre, o roque continua inteiro. Com Qxf3, o peão d4 cairia; com gxf3, o rei ficaria aberto.
+a6 Nxc7: O cavalo atacado captura e ataca a torre de a8. A dama não pode retomar por causa do bispo de f4.
+Rc8? Nd5: O cavalo sai com calma para a melhor casa do tabuleiro, e você fica com um peão a mais. ## …Rc8 deixou o cavalo escapar com o peão. Com …Qxd4+, as pretas trocariam as damas e recuperariam o peão.
+= Duas peças contra o mesmo ponto obrigaram as pretas a reagir, e a reação errada custou um peão. Quando uma peça sua já ataca algo, procure como trazer a segunda.
+
+@ kg fischer | pecas | As casas escuras do rei preto
++ Bloquear em f4, abrir com e5 e levar um cavalo até d6 | Você tem um peão a menos. A compensação está nas casas escuras em volta do rei, que ainda não rocou.
+- Voltar com o cavalo para g1 e tentar ganhar f3 | O cavalo voltaria à casa inicial, e o peão de f3 está bem apoiado por g4. | Ng1
+- Trocar as damas o quanto antes | Com um peão a menos, o final favorece as pretas. Sua força está nas peças ativas.
+f3 Nf4: O cavalo sai do ataque do peão e fica na frente do bispo de h6.
+Bxf4? Bxf4: Agora só você tem bispo de casas escuras. As casas d6, f6 e h6 ficam sem dono do lado preto. ## …Bxf4 entregou o bispo que cuidava das casas escuras. Com …Nd7 ou …Qe7, as pretas continuariam um pouco melhor.
+Ne7 e5: Ataca a dama e abre o centro com o rei preto ainda em e8.
+dxe5 dxe5: O peão ganha outro tempo contra a dama e passa a apoiar um cavalo em d6.
+Qe6 Ne4: O destino é d6. Nenhum peão preto consegue mais controlar essa casa.
+Nd5 Nd6+: O cavalo chega com xeque, protegido por e5, e o rei preto perde o roque.
+= Um peão a menos, mas com o rei preto preso no centro e um cavalo em d6. Quando o adversário troca o bispo de uma cor, leve suas peças para as casas dessa cor.
+
+@ kg cunningham | centro | Recuperar f4 e firmar o centro
++ Dar xeque para recuperar f4 e depois firmar d4 com c3 | O xeque tira o bispo de d6, que defende f4. Depois disso seu centro só precisa de apoio.
+- Atacar f7 já com Ng5 | A dama preta de d8 captura o cavalo em g5. O bispo de c1 não defende, porque f4 está no caminho. | Ng5
+- Avançar d5 para expulsar o cavalo de c6 | O cavalo vai para e5, no centro, e o peão em d5 fecha a diagonal do seu bispo de c4. | d5
+Bxd6 Qe2+: O melhor jeito de bloquear é voltar com o bispo para e7, e aí f4 fica sem defesa.
+Be7 Bxf4: O peão volta, e o bispo já entra em jogo numa boa diagonal.
+O-O h3: Expulsa o cavalo de g4 antes que ele chegue a e3.
+Nf6 c3: Firma d4. Com o centro seguro, suas peças ficam livres para se mexer.
+Na5 Bd3: O bispo evita a troca e passa a olhar para h7.
+= Você recuperou o material, ficou com o peão central e com dois bispos bem colocados. O próximo passo é Nbd2 e torre em e1.
+
+@ kg classico | fracos | A dama em b3 com dois alvos
++ Expulsar o cavalo de d4 e pressionar b7 e e6 com a dama em b3 | As peças pretas deixaram a ala da dama sozinha. A dama em b3 ataca dois pontos de uma vez.
+- Rocar pequeno agora e aceitar a cravada | Depois de …Nxf3+ gxf3 Bh3, o bispo ataca sua torre e o rei fica sem cobertura. | O-O
+- Expulsar o bispo com h3 e g4 | …Nxf3+ vem com xeque, e seu rei ainda está no meio do tabuleiro. | h3
+Nd4 c3: O cavalo tem de se decidir: trocar em f3 ou recuar.
+Nxf3+ gxf3: A única retomada possível, porque Qxf3 perde a dama. O peão em f3 ainda ataca o bispo.
+Be6 Bxe6: Depois de …fxe6, as pretas ficam com um peão isolado em e6.
+fxe6 Qb3: Um lance, dois alvos: b7 e e6.
+O-O O-O-O: Seu rei sai do centro, e as torres ficam prontas para as colunas d e g.
+= Os peões dobrados em f3 não são problema: eles seguram o centro e abriram a coluna g. Já os peões de b7 e e6 vão dar trabalho para as pretas.
+
+@ kg classico-c3 | centro | O centro de peões ganha tempo
++ Desenvolver atrás dos peões centrais e avançar quando isso atacar uma peça | Seus peões em d4, e4 e f4 dão espaço. Eles valem mais quando avançam com ameaça.
+- Avançar e5 já no próximo lance | …dxe5 e …Nd5 dão às pretas uma casa central firme antes de você ter rocado. | e5
+- Atacar com g4 e h4 | O peão de g4 estaria atacado duas vezes, e seu rei ainda está em e1. | g4
+O-O Bd3: Defende e4 e deixa o roque pronto.
+Bg4 Qb3: O bispo saiu de c8, então b7 perdeu a defesa.
+b6? O-O: Você termina o desenvolvimento sem pressa. A fraqueza em c6 não vai sumir. ## …b6 enfraqueceu a casa c6 e as casas claras da ala da dama. Com …c5, as pretas teriam contrajogo contra o seu centro.
+Nc6 d5: Agora o avanço vem com ataque. O cavalo tem de sair da melhor casa dele.
+Na5 Qc3: A dama escapa e pressiona c7. O cavalo ficou parado na beira do tabuleiro.
+= O próximo passo é Nd4, a caminho de c6, a casa que …b6 deixou fraca. Peões centrais rendem mais quando cada avanço ataca alguma coisa.
+
+@ kg falkbeer | pecas | Final sem damas: rei e torres ativos
++ Usar o rei como peça e colocar torre e cavalo no centro | Sem damas, o rei em d2 está seguro, liga as torres e ajuda nos peões centrais.
+- Rocar para guardar o rei | O bispo em c2 controla d1 e impede o roque grande. E sem damas o rei trabalha melhor no centro.
+- Defender todos os peões antes de desenvolver | As pretas também têm peças em casa. Quem ativar primeiro as torres manda na posição. | a4
+Bxc2 Kd2: Ataca o bispo e libera a casa e1 para a torre.
+Bf5 Re1+: A torre toma a coluna aberta com xeque.
+Kf6 Ne5: Casa central, protegida por f4. A ideia seguinte é g4, contra o bispo.
+h5 h3: As pretas impediram g4, então você prepara o avanço de novo.
+g6 Bc4: A última peça menor entra e protege d5, o peão que mais aperta as pretas.
+h4 Ng4+: O xeque abre a coluna e. Se o rei recuar, a torre entra em e7.
+= Todas as suas peças jogam, enquanto a torre de a8 e o cavalo de b8 ainda não saíram. Em finais assim, atividade vale mais que um peão.
+
+@ kg nf6 | bispos | Em busca do par de bispos
++ Firmar d4 e levar o cavalo a c4 para incomodar o bispo preto | Sem damas e com o centro aberto, dois bispos contra bispo e cavalo é uma vantagem que dura.
+- Segurar e5 com Bf4 | O cavalo de c6 ataca d4. Depois de …Nxd4, você perde um peão. | Bf4
+- Levar o rei para g1 antes de qualquer coisa | d4 está atacado agora. Sem damas, o rei em f2 não corre perigo. | Kg1
+Nc6 c3: Defende d4, que estava atacado e sem proteção.
+d6 exd6: Melhor trocar do que ficar defendendo e5. A posição se abre para os seus bispos.
+Bxd6 Nd2: O cavalo vai para c4, de onde ataca o bispo de d6.
+O-O Be2: Desenvolve e fecha a coluna e, para a torre preta não entrar.
+Re8 Nc4: Ou o bispo sai de d6, ou você o troca e fica com o par de bispos.
+= Vantagem pequena, mas sem risco: peão central, rei perto do jogo e a troca em d6 à disposição. Quando o centro abre, bispos costumam valer mais que cavalos.
+
+@ kg d6 | coluna | Abrir a coluna f sem pressa
++ Trocar em e5 para abrir a coluna f e desenvolver com calma | Sua torre já está em f1. Aberta a coluna, ela pressiona sem precisar de mais nenhum lance.
+- Fechar a ala do rei com f5 | O avanço fecha justamente a coluna da sua torre e deixa as pretas livres para reagir com …d5. | f5
+- Atacar f7 já com Ng5 | …O-O defende f7, e o cavalo gastou dois lances sem apoio das outras peças. | Ng5
+Nf6 fxe5: Abre a coluna f para a torre que já está em f1.
+dxe5 d3: Protege e4 e abre caminho para o bispo de c1.
+O-O Kh1: Tira o rei da diagonal g1-a7 e evita truques com …Bc5+ ou …Qd4+.
+Bg4 Nbd2: Apoia o cavalo de f3. Se trocarem, você retoma com uma peça e mantém os peões inteiros.
+a6 a4: Impede …b5, que expulsaria o bispo da diagonal de f7.
+= Posição saudável: coluna f semiaberta, bispo ativo e nenhuma fraqueza. O plano segue com Qe1 e a dama a caminho de g3 ou h4.
+
+@ kg erro-bg4 | rei | Roques opostos: a corrida de peões
++ Trocar em c6, rocar grande e avançar os peões da ala do rei | Com os reis em lados opostos, seus peões g e h podem avançar sem expor o seu rei.
+- Fechar o centro com d5 | As pretas capturam o bispo de b5, e o centro fechado tira o jogo das suas torres. | d5
+- Rocar pequeno já | O bispo de b5 está atacado e cairia. E com o rei em g1 você não poderia avançar o peão g à vontade. | O-O
+a6 Bxc6+: Dobra os peões da coluna c e tira o cavalo que pressionava d4.
+bxc6 Nc3: Desenvolve, protege e4 e libera o roque grande.
+Nf6 h3: Pergunta ao bispo o que ele quer. Se trocar, sua dama vai bem para f3. Se recuar, g4 virá com tempo.
+Bh5 Qe2: Apoia e4 e deixa a primeira fileira livre para o roque grande.
+Be7 O-O-O: A torre vai direto para d1, atrás do peão d4.
+O-O g4: Os reis estão em lados opostos. O avanço ataca o bispo e já começa a corrida.
+= Em roques opostos, conta quem chega primeiro. Prefira os avanços que atacam uma peça: eles obrigam o adversário a responder em vez de atacar.
+
+@ kg erro-bc5-nf6 | centro | Desafiar o cavalo de e4
++ Atacar o cavalo de e4 com as peças enquanto e5 e d4 seguram o centro | O cavalo é a única peça preta ativa. Se ele sair, sobra só o seu espaço.
+- Avançar d5 e abrir o centro | O avanço abre a diagonal do bispo de b6 até f2, bem perto do seu rei. | d5
+- Ganhar espaço com b4 e a4 | O jogo está no centro. Enquanto isso, o cavalo de e4 continua mandando. | b4
+Bb6 Bd3: Ataca o cavalo e prepara o roque.
+d5 O-O: Rei seguro e torre na coluna f, que já está aberta.
+Bg4 Qc2: Sai da cravada e soma mais um ataque contra e4.
+Bxf3? gxf3: O peão retoma atacando o cavalo, que tem de sair do centro. ## …Bxf3 trocou o bispo e ainda ajudou você a expulsar o cavalo. Com …Qe7, as pretas manteriam a tensão.
+Ng5 f4: O peão segue avançando com ataque e reforça e5.
+= O peão dobrado em f trabalhou a seu favor: expulsou o cavalo e reforçou o centro. Retomar com o peão g é bom quando ele ganha tempo e o rei continua protegido.
+
+@ qg ortodoxa | rei | A bateria contra h7
++ Montar dama e bispo na diagonal de h7 e só depois avançar e4 | A ameaça de mate obriga as pretas a enfraquecer o roque. Aí o centro avança em boas condições.
+- Trocar em d5 com o bispo | Se as pretas retomarem com o peão e, o bispo de c8, a pior peça delas, ganha a diagonal de graça. | Bxd5
+- Avançar b4 na ala da dama | O peão de b4 seria atacado pela dama de e7 e pelo cavalo de d5, sem defesa suficiente. | b4
+N7f6 Bd3: O bispo sai do alcance do cavalo e aponta para h7.
+Nxc3 Rxc3: A torre retoma e continua na coluna c, sem estragar os peões.
+Nd5 Rc1: Recua sem sair da coluna.
+Bd7 Bb1: Abre espaço para a dama em d3, na frente do bispo.
+Rac8 Qd3: A bateria está pronta. A ameaça é Qxh7 mate.
+g6 e4: As pretas enfraqueceram f6 e h6 para se defender. Só agora o centro avança, atacando o cavalo.
+= A ordem importou: primeiro a ameaça, que forçou …g6, depois o avanço central. Agora você tem o centro e casas escuras fracas perto do rei preto.
+
+@ qg trocas | flanco | O ataque de minoria
++ Avançar b4 e b5 para criar um peão fraco em c6 | Você avança dois peões contra três. A troca em c6 deixa as pretas com um peão que nenhum outro peão defende.
+- Avançar e4 para abrir o centro | Com o cavalo de f3 cravado, as pretas trocam tudo em e4 e ganham uma peça. O centro ainda não está pronto para abrir. | e4
+- Atacar com h4 e g4 | Suas torres e sua dama estão voltadas para a ala da dama. Avançar aqui só abriria o seu rei. | h4
+Bg4 Ne5: Evita que estraguem seus peões em f3 e ocupa a casa central.
+Bh5 b4: Começa o ataque de minoria.
+Bg6 Bxf6: Troca um cavalo que cobria e4 e d5.
+Bxf6 Nxg6: Elimina o bispo que enfrentava o seu na diagonal b1-h7.
+hxg6 b5: O peão chega e quer trocar em c6.
+Ne6 bxc6: Depois de …bxc6, o peão de c6 vira alvo fixo para a torre, a dama e o cavalo.
+= Esse é o plano clássico da estrutura Carlsbad: trocar o peão b por uma fraqueza permanente em c6. Depois, basta juntar peças contra ela.
+
+@ qg tarrasch | isolado | Jogar contra o peão isolado
++ Trocar peças menores e bloquear o peão isolado em d4 | Bloqueado, o peão de d5 não ajuda as pretas e só precisa de defesa. Cada troca aumenta esse peso.
+- Avançar e4 para trocar o peão isolado | Isso resolve o problema das pretas: elas trocam o peão fraco e ficam com jogo livre. | e4
+- Ganhar d5 já com Qb3 | …Be6 defende com um lance de desenvolvimento. Primeiro bloqueie, depois ataque. | Qb3
+Be7 Be3: Controla c5 e d4, as casas em frente ao peão isolado.
+Be6 Nc5: Oferece trocas e incomoda o bispo de e6 e o peão de b7.
+Bxc5 Bxc5: Você fica com o bispo de casas escuras, que as pretas não têm mais, e ataca a torre.
+Re8 Rc1: A torre ocupa a coluna aberta.
+Rc8 Nd4: O cavalo chega à casa de bloqueio. O peão de d5 não anda mais.
+= Contra o peão isolado, a sequência é sempre a mesma: bloquear, trocar peças e só então atacar. Quanto mais perto do final, mais ele pesa.
+
+@ qg eslava | centro | Espaço com ganho de tempo
++ Tomar o centro com e4 e empurrar o bispo de casas claras | O bispo preto está à frente dos peões. Cada ataque a ele ganha espaço para você.
+- Sacrificar o bispo em e6 | As pretas retomam, e você fica com peões pela peça, mas sem ataque de verdade. | Bxe6
+- Avançar a5 na ala da dama | O bispo de b4 captura em a5, e você perde um peão. | a5
+Nbd7 e4: Ocupa o centro atacando o bispo.
+Bg4 Rd1: Protege d4 com a torre atrás do peão.
+Qc7 h3: Pergunta ao bispo o que ele quer.
+Bh5 g4: Seu centro está firme, então o avanço não expõe o rei.
+Bg6 Nh4: O cavalo vai trocar o bispo de g6 e libera o peão f para avançar.
+= Você tem mais espaço dos dois lados e pode ficar com o par de bispos. Avançar peões na frente do rei só é seguro assim, com o centro sob controle.
+
+@ qg semieslava | centro | Abrir o centro antes do adversário
++ Avançar e4 e abrir o centro enquanto as peças pretas estão presas | O bispo de c8 está fechado e o cavalo de d7 atrapalha a dama. Abrir agora favorece quem está desenvolvido.
+- Fechar com c5 e jogar na ala da dama | Isso solta a pressão sobre d5, e as pretas respondem …e5, justamente o avanço que elas querem. | c5
+- Atacar com Ng5 sem mexer no centro | O cavalo não ameaça nada sério ali, e o centro continua fechado para as suas outras peças. | Ng5
+Re8 e4: Abre linhas para a torre, a dama e os dois bispos.
+dxe4 Nxe4: O cavalo retoma no centro e ataca o bispo de d6.
+Nxe4 Bxe4: O bispo passa a olhar para h7, que perdeu o cavalo defensor.
+e5? Bxh7+: O peão de h7 cai com xeque. ## …e5 era a ideia certa na hora errada: h7 estava sem defesa. Antes, as pretas precisavam cuidar desse ponto com …Nf6 ou …h6.
+Kh8 Ng5: Protege o bispo de h7 e ataca f7. O rei preto ficou aberto.
+= As pretas quiseram se libertar com …e5, mas esqueceram h7. Quando o defensor de um ponto é trocado, veja na hora se esse ponto caiu.
+
+@ qg aceito | bispos | Final com desenvolvimento melhor
++ Cavalo em e5, torres nas colunas abertas e, na hora certa, o par de bispos | As damas já saíram. Sua vantagem é estar com as peças em jogo antes das pretas.
+- Atacar o rei com g4 e h4 | Sem damas, dificilmente há ataque. Os peões avançados virariam fraquezas. | g4
+- Trocar peças até empatar | Você está mais desenvolvido. Trocar sem motivo joga fora a sua vantagem.
+O-O Ne5: Casa ativa. Se vier …Nc6, a troca deixa as pretas com um peão isolado em c6.
+Bd7 Nc3: Desenvolve e controla d5 e e4.
+Bc6 Bd2: Libera c1 para a torre da ala da dama.
+Rd8 Rac1: As duas torres nas colunas abertas, e a de c1 encara o bispo de c5.
+Be7 Nxc6: Hora de trocar: você fica com o par de bispos numa posição aberta.
+= Vantagem pequena e duradoura: dois bispos, colunas abertas e nenhum peão fraco. Em finais assim, melhore uma peça por vez e não tenha pressa.
+
+@ qg aceito-a4 | isolado | A ruptura d5
++ Desenvolver rápido contra f6 e d5 e romper com d5 | Com peão isolado, o avanço d5 é a arma principal. Ele abre as linhas das suas peças de uma vez.
+- Trocar peças para simplificar | No final, o peão de d4 seria só uma fraqueza. Você quer as peças no tabuleiro.
+- Defender d4 com b3 e Bb2 | O bispo ficaria preso atrás do próprio peão, e as pretas bloqueariam d5 sem pressa. | b3
+O-O Nc3: Mais uma peça controlando d5, a casa da ruptura.
+Qc7 Bg5: Pressiona o cavalo de f6, principal defensor de d5.
+Bd7? d5: A ruptura chega no melhor momento: a dama em c7 e o bispo de e7 estão mal protegidos. ## …Bd7 não cuidou do centro. Com …h6 ou …Rd8, a ruptura não funcionaria tão bem.
+exd5 Bxf6: Primeiro elimine o defensor. Capturar em d5 já deixaria as pretas trocarem peças e respirarem.
+Bxf6 Nxd5: O cavalo ataca a dama de c7 e o bispo de f6 ao mesmo tempo.
+= O peão isolado parecia uma fraqueza e virou o ataque. Antes de cada lance nessas posições, pergunte: d5 já funciona?
+
+@ qg aceito-central-nf6 | rei | Espaço no centro, peças contra o roque
++ Usar os peões de d4 e e5 como escudo e apontar as peças para h7 | O peão de e5 tira a casa f6 do cavalo preto, que seria o melhor defensor do roque.
+- Avançar d5 para abrir tudo | Depois da retomada em e2, d5 está bem controlado pela dama e pelo cavalo de b6. Seria um peão entregue.
+- Trocar as damas e jogar com mais espaço | Quem tem espaço quer peças no tabuleiro. As trocas aliviam as pretas.
+Bxe2 Bxe2: Com Qxe2, a dama largaria d4 e o peão cairia.
+e6 Nc3: O cavalo pode ir a e4 e controla d5.
+Bb4 O-O: Acaba com a cravada em c3 e põe o rei em segurança.
+O-O Bd3: As pretas rocaram, então o bispo volta para a diagonal de h7.
+Nd5 Qc2: Protege c3 e ameaça Bxh7+.
+Nxe3 fxe3: O peão reforça d4 e abre a coluna f para a sua torre. A ameaça em h7 continua.
+= Peões avançados no centro funcionam como escudo: atrás deles, suas peças mudaram de ala mais rápido do que as pretas conseguiram defender.
+
+@ qg aceito-e3e5 | isolado | Cavalo em e5 e bispo sem saída
++ Expulsar o bispo de g4 com os peões e colocar o cavalo em e5 | O peão isolado de d4 apoia e5. Se o bispo recuar para g6, os seus peões podem persegui-lo.
+- Recuar o bispo para e2 e só defender d4 | O bispo de c4 é a peça que pressiona f7. Jogar na defesa deixa o peão isolado virar fraqueza. | Be2
+- Trocar as damas o quanto antes | Com menos peças, o peão de d4 fica mais fraco. Sua compensação é o jogo ativo.
+Bg4 h3: O bispo tem de escolher entre trocar e recuar.
+Bh5 g4: Acaba com a cravada. Seu centro está firme o bastante para esse avanço.
+Bg6 Ne5: A casa ideal para o cavalo com o peão em d4. Ele ataca g6 e f7.
+Nc6? f4: A ameaça é f5, e o bispo de g6 não tem para onde ir. ## …Nc6 não viu a ameaça f4-f5. Com …c5, as pretas desafiariam o seu centro e teriam mais jogo.
+Nxd4 f5: Não se distraia com o peão. O bispo está preso.
+Bxf5 gxf5: Uma peça inteira por dois peões.
+= O bispo que saiu cedo acabou sem casa. Quando uma peça adversária tem poucas saídas, conte quantos lances de peão faltam para fechá-las.
+
+@ qg trocas-nxd5 | centro | Preparar e criar o peão passado
++ Colocar as torres atrás do centro e avançar d5 | Você tem dois peões centrais contra um. Bem apoiado, o avanço d5 cria um peão passado.
+- Avançar e5 para atacar o rei | Isso entrega a casa d5 às peças pretas para sempre e trava o seu próprio peão d. | e5
+- Trocar as damas com Qb4 | …Nc6 ataca a dama e desenvolve ao mesmo tempo. E com um centro forte, você quer as peças no tabuleiro. | Qb4
+O-O Bd3: Desenvolve e protege e4.
+Nc6 Bc2: Sai da frente da dama, que volta a defender d4.
+b6 O-O: O rei sai do centro antes que ele se abra.
+Bb7 Rad1: A torre vai para trás do peão que vai avançar.
+Rc8 d5: Tudo pronto: o avanço abre a posição a seu favor.
+exd5 exd5: O peão passado ataca o cavalo e já está a três casas da promoção.
+= Preparar valeu a pena: rei seguro, torre atrás do peão e só então o avanço. Um peão passado e apoiado prende peças adversárias na defesa.
+
+@ petroff classica | trocas | Trocar damas e apagar o ataque
++ Manter o bispo ativo e trocar as damas quando o branco atacar | O branco só tem chances com a dama perto do seu rei. Sem ela, sobram os peões de c3 e d4 para defender.
+- Trocar o bispo em f3 | A dama branca retoma numa casa ótima, e o par de bispos fica com ela. | Bxf3
+- Expulsar as peças com …h5 e …g5 | Suas peças da ala da dama ainda não saíram. Abrir o próprio rei agora é perigoso.
+h3 Bh5: Mantém a cravada. O bispo ainda pode recuar para g6.
+Qd3 Nd7: Desenvolve e deixa o cavalo pronto para ir a f6.
+Ng5 Bg6: Defende h7 e ataca a dama no mesmo lance.
+Qf3 Qf6: Propõe a troca. Sem damas, o ataque branco acaba.
+Qxf6 Nxf6: Todas as suas peças ficam bem, e os peões estão inteiros.
+= O ataque sumiu, e agora quem tem alvos é você: c3 e d4 não têm outros peões para defendê-los. Torres em e8 e d8 completam o plano.
+
+@ petroff nimzowitsch | rei | Roques opostos: chegar primeiro
++ Juntar dama, bispo e o peão c contra o rei branco | Os reis estão em lados opostos. Quem abrir linhas primeiro ganha a iniciativa.
+- Parar o avanço branco com …h5 | Isso cria um alvo na frente do seu rei e gasta o tempo que o seu ataque precisa. | h5
+- Perseguir o bispo com …Ng4 | O cavalo sai da defesa do seu rei e pode ser expulso. Nenhuma linha se abre contra o rei branco. | Ng4
+h4 Qa5: Ameaça capturar em a2 e obriga o branco a cuidar do rei.
+Kb1 Be6: A segunda peça mira a2.
+b3? c4: Ataca b3 e o bispo de d3 ao mesmo tempo. As linhas vão se abrir. ## b3 enfraqueceu as casas escuras em volta do rei, principalmente c3 e a3. Com a3, o branco ficaria mais seguro.
+Bxc4 Ne4: Não perca tempo retomando. O cavalo ataca a dama e c3 no mesmo lance.
+Qd3 Nxc3+: Xeque. Se o rei for para a1, …Qxa2 é mate; por isso a dama tem de se entregar.
+Qxc3 Qxc3: Dama por bispo e cavalo. O ataque terminou em vantagem decisiva.
+= Um peão entregue em c4 abriu o caminho até c3. Em roques opostos, linhas abertas contra o rei valem mais que um peão.
+
+@ petroff d3 | coluna | Trocas certas e a coluna e
++ Trocar os bispos de casas escuras e disputar a coluna e | A posição é simétrica. Quem controlar a única coluna aberta fica com a iniciativa.
+- Atacar com os peões da ala do rei | Você não tem peças a mais desse lado e só deixaria casas fracas perto do rei. | h5
+- Trocar os cavalos cravados e abrir o próprio roque | Com gxf6 depois da troca, o bispo branco de d3 e a dama teriam um alvo em h7.
+Qc2 h6: A dama mirava h7. O avanço tira o peão da diagonal e incomoda o bispo.
+Bh4 Qc7: Sai da cravada, protege d6 e olha para h2.
+Bg3 Bxg3: Troca o bispo que atrapalhava sua dama.
+hxg3 Rae8: A torre ocupa a coluna aberta, e a outra continua ligada a ela.
+Rfe1 Rxe1+: A troca evita que o branco dobre torres primeiro.
+Rxe1 Re8: Você volta a disputar a coluna, sem deixar nada fraco para trás.
+= Igualdade completa e sem riscos. Em posições simétricas, não ceda a coluna aberta: dispute-a até que as torres saiam ou que ela seja sua.
+
+@ petroff kaufmann | flanco | Provocar os peões da ala da dama
++ Recuar para e6 e atacar b4 com …a5, para o cavalo voltar a c5 | Se o branco avançar b5, a casa c5 volta a ser sua, e nenhum peão expulsa mais o cavalo.
+- Recuar o cavalo para a6 | Na beira do tabuleiro ele fica sem casas boas, e a ala do rei perde um defensor. | Na6
+- Apoiar o cavalo com …b6 e deixá-lo em c5 | O branco simplesmente captura: você perderia o cavalo por um peão. | b6
+b4 Ne6: O cavalo recua para perto do rei e controla f4, g5 e d4.
+Qd3 g6: Necessário: a ameaça era Qxh7 mate.
+Bh6 Re8: Tira a torre do ataque e ocupa a coluna aberta.
+Rfe1 a5: Ataca a base dos peões avançados.
+b5 Nc5: O cavalo volta a c5 atacando a dama. Agora não há peão que o expulse.
+= Você fez o branco avançar e ganhou uma casa permanente em c5. Peões que avançam deixam casas para trás; provoque o avanço e ocupe essas casas.
+
+@ petroff paulsen | flanco | Tempo contra as peças menores
++ Ganhar tempo com …Ne5, …b5 e …b4 contra as peças brancas | Cada avanço ataca uma peça. O branco reage em vez de se desenvolver, e o peão d5 fica sem apoio.
+- Levar o cavalo para b4 e pressionar d5 | O cavalo ali fica longe do rei e é expulso por a3. | Nb4
+- Voltar com o cavalo para b8 | Você perderia tempo e deixaria o branco com espaço de graça. | Nb8
+d5 Ne5: O cavalo atacado vai para o centro e ataca o bispo.
+Bb3 b5: Ganha espaço e prepara …b4 contra o cavalo que sair em c3.
+Nc3 b4: Outro ataque com tempo.
+Nb5? Ba6: O bispo ataca o cavalo e, atrás dele, a torre de f1. ## Nb5 colocou o cavalo na mesma diagonal da torre de f1. Com Ne2, o branco perderia menos.
+Nd4 Bxf1: O cavalo saiu, e a torre de f1 caiu: torre por bispo.
+= Três ataques seguidos com tempo deixaram o branco sem casas boas. Procure peças adversárias alinhadas na mesma diagonal: atacar a da frente costuma ganhar a de trás.
+
+@ petroff steinitz | pecas | Um peão por atividade
++ Deixar d5 cair e atacar c3 e h2 com dama e bispos | A dama branca gasta tempo capturando. Seus dois bispos e a dama ganham casas ativas.
+- Defender h7 com …h6 | O branco captura em h6 com o bispo e abre o seu roque. | h6
+- Trocar as damas e jogar o final | Você ficaria com um peão a menos e sem a atividade que o compensa.
+Qh5 g6: Defende o mate em h7 e pergunta à dama aonde ela vai.
+Qxd5 Qc7: Ataca c3 e h2 de uma vez.
+g3 Bh3: Ataca a torre de f1 e tira casas do rei.
+Re1? Qxc3: O peão volta, e a dama ataca a torre de a1, a de e1 e o bispo de d3. ## Re1 deixou c3 sem defesa. Com Bd2 ou c4, o branco seguraria o material.
+Bh6 Qxd3: Ganhe a peça. Se o branco capturar em f8, seus dois bispos valem mais que a torre.
+= O peão de d5 comprou tempo e atividade. Quando a dama adversária sai para buscar peões, veja quais peças ela deixou sem defesa.
+
+@ petroff ne5-8 | rei | Ataque com o cavalo em e4
++ Firmar o cavalo em e4 com …f5 e trazer a dama para h4 | O cavalo central, o bispo de d6 e a dama apontam todos para h2 e g3.
+- Trocar em c3 e jogar na coluna b | Você entregaria sua melhor peça e ainda reforçaria o centro branco. | Nxc3
+- Defender d5 com …Be6 e esperar | O branco trocaria em e4 e respiraria. A iniciativa é sua agora. | Be6
+Nc3 f5: O cavalo de e4 fica firme e a torre ganha apoio na coluna f.
+f3? Qh4: Não recue. A ameaça é …Qxh2 mate, e capturar o cavalo não resolve. ## f3 atacou o cavalo, mas abriu g3 e a diagonal até h2. Trocar ou desafiar o cavalo com as peças era mais seguro.
+h3 Ng3: O cavalo entra na casa que f3 enfraqueceu e ataca a torre.
+Re1 Bd7: Desenvolve e deixa as torres ligadas. O ataque precisa de mais peças.
+Ne2 Rae8: A última peça entra pela coluna e.
+= Todas as suas peças participam do ataque. Repare que os lances mais fortes não foram xeques, e sim trazer reforços quando o branco não tinha contrajogo.
+
+@ petroff murey-bxe4 | rei | Tempestade de peões
++ Avançar os peões g e h contra o rei branco | Você rocou grande. Os peões da ala do rei avançam ganhando tempo contra os bispos.
+- Capturar em d4 com o cavalo | O peão está bem defendido: você perderia o cavalo por um peão. | Nxd4
+- Jogar …Ne7 e …c5 no centro | Esses avanços abririam linhas contra o seu próprio rei em c8. | Ne7
+Nc3 g5: Ganha espaço e tira f4 e h4 das peças brancas.
+Bg4 h5: O segundo peão chega atacando o bispo.
+Bxe6+ fxe6: Reforça d5 e abre a coluna f. Com …Qxe6, o peão de g5 cairia.
+Qd2 Rg8: Defende g5 e põe a torre atrás do peão.
+a4 g4: Tira f3 das peças brancas e abre espaço para as suas.
+= Com roques opostos, você já está na metade do caminho e o branco mal começou. A continuação natural é …Bb4 ou …Bd6 e depois …h4.
+
+@ petroff bc4-d3 | flanco | Fechar o bispo de b3
++ Aceitar os peões dobrados, avançar …c4 e usar a coluna b | A troca em c6 reforça d5 e abre a coluna b. O avanço …c4 deixa o bispo de b3 sem diagonal.
+- Trocar em d4 já | O branco retoma com o peão, arruma o centro e ganha a casa c3 para o cavalo. | cxd4
+- Trocar o bispo pelo cavalo de e5 | O peão branco em e5 ataca o seu cavalo, e você perde o par de bispos. | Bxe5
+c3 Nc6: Desenvolve e desafia o cavalo de e5.
+Nxc6 bxc6: O peão em c6 protege d5, e a coluna b fica aberta para a sua torre.
+Bg5 h6: Pergunta ao bispo se ele troca ou recua.
+Bh4 Re8: Ocupa a coluna aberta antes do branco.
+Nd2 c4: O bispo de b3 perde a diagonal e tem de recuar.
+Bc2 Rb8: A torre ataca b2, que ficou sem a defesa natural do bispo.
+= Os peões dobrados não atrapalharam: eles seguraram o centro e abriram uma coluna. Você tem espaço, um alvo em b2 e as torres ativas.
+
+@ petroff bd3-5 | fracos | Bloquear os peões dobrados
++ Bloquear os peões d com uma peça em d5 e usar o par de bispos | Os peões dobrados em d3 e d4 não se defendem sozinhos. Parados, eles prendem as peças brancas.
+- Atacar d4 com …c5 | O branco troca em c5 e se livra de um dos peões dobrados. | c5
+- Avançar …f5 e …g5 já | Sem o bloqueio, o branco joga d5 e ganha espaço no centro. | f5
+d3 Nd7: O cavalo vai para d5, passando por b6.
+Nc3 Nb6: Mais um passo, e d5 já está controlada.
+Be3 Be6: O bispo também passa a controlar d5.
+b3 Nd5: O bloqueio está feito. O peão de d4 não anda mais.
+Nxd5 Bxd5: O bispo assume o bloqueio e domina a diagonal grande.
+Rc1 f5: Com o centro travado, o avanço é seguro. A ideia é …f4, atacando o bispo de e3.
+= Primeiro bloquear, depois avançar. Com o centro parado, seus dois bispos e o avanço na ala do rei dão jogo a você sem nenhum risco.
+
+@ quatro-cavalos rubinstein-nxd4 | trocas | Completar o desenvolvimento sem riscos
++ Tirar a dama da coluna e, trocar um par de bispos e jogar …d5 | A posição é equilibrada. Falta só soltar o bispo de c8, e …d5 faz isso.
+- Sacrificar o bispo em f2 | O rei captura, e você não tem peças perto para continuar o ataque. | Bxf2+
+- Ganhar espaço com …b5 | A torre em e1 mira a sua dama. Bf3 atacaria também a torre de a8. | b5
+Re1 Qf6: Sai da mira da torre e continua ativa.
+Bf3 c6: Fecha a diagonal do bispo e apoia …d5.
+Be3 Bxe3: Troca o bispo que as brancas queriam usar.
+Rxe3 d5: Ocupa o centro e abre caminho para o bispo de c8.
+Qe2 Bf5: A última peça menor sai atacando c2.
+= Igualdade confortável, com todas as peças em jogo. Em posições equilibradas, resolver a sua pior peça costuma ser o melhor plano.
+
+@ quatro-cavalos rubinstein-oo | bispos | Guardar o par de bispos
++ Trocar em e5, ficar com os dois bispos e só depois rocar | Você já tem o par de bispos. O plano é abrir a posição sem dar tempo ao branco.
+- Recuar o cavalo para d7 | O branco captura em d6 e fica com um peão a mais. | Nd7
+- Saltar com o cavalo para g4 | O peão captura em d6 e ataca a dama e o bispo de e7. | Ng4
+dxe5 dxe5: Retoma e abre a diagonal do bispo de e7.
+Bg5 h6: Obriga o bispo a decidir. Se trocar, você fica com os dois bispos.
+Bxf6 Bxf6: Retomar com o bispo mantém os peões do roque inteiros.
+Qd3 Be6: Desenvolve e tira do branco as casas c4 e d5.
+Rad1 O-O: O rei fica seguro e a torre de f8 pode ir para d8.
+= Seus dois bispos vão durar a partida toda. O próximo passo é …b5 e …Rfd8, ganhando espaço e disputando a coluna d.
+
+@ quatro-cavalos espanhola-bb4 | coluna | A coluna f contra o rei branco
++ Recuar o bispo até g6, levar o cavalo a e6 e abrir a coluna f se trocarem | Os avanços h3 e g4 enfraquecem o rei branco. Uma troca em g6 abre a coluna f para a sua torre.
+- Sacrificar o bispo em h3 | Você tem poucas peças perto do rei branco. Não há ataque que pague o bispo. | Bxh3
+- Trocar em d4 e abrir o centro | O peão branco retoma, forma um centro forte, e o bispo de g4 continua atacado. | exd4
+h3 Bh5: Mantém a cravada e obriga o branco a gastar mais um lance.
+g4 Bg6: O bispo pressiona e4, e o rei branco ficou mais aberto.
+Nh4 Ne6: Ataca o bispo de g5 e olha para f4, a casa que g4 enfraqueceu.
+Nxg6? fxg6: Retomar com o peão f abre a coluna para a sua torre. ## Nxg6 abriu a coluna f para você. Recuar o bispo de g5 mantinha a posição branca melhor.
+Bc4 Kh8: Sai da cravada: o bispo mirava o cavalo de e6 e o rei atrás dele.
+= Torre na coluna f, cavalo a caminho de f4 e rei branco sem cobertura. Antes de retomar, pergunte qual coluna você quer aberta.
+
+@ quatro-cavalos escocesa | pecas | Bispo e torre nas linhas abertas
++ Bispo na diagonal de h2 e torre na coluna b aberta | Suas peças têm linhas prontas. O branco precisa cuidar de b2 e c3 ao mesmo tempo.
+- Avançar …c5 para apoiar o bispo | O branco captura em b4, e você perde peça por peão. | c5
+- Avançar …h6 e …g5 contra o bispo | O bispo de b4 está atacado agora, e esses avanços abririam o seu próprio rei.
+a3 Bd6: Boa diagonal: o bispo aponta para h2 e também alcança e5.
+Qf3 Rb8: A torre ocupa a coluna aberta e ataca b2.
+b4? Be5: O bispo ataca o cavalo de c3 e, atrás dele, a torre de a1. ## b4 deixou o cavalo de c3 sem apoio. Defender b2 com uma torre era melhor.
+Bd2 Bg4: Mais um ataque com tempo, agora contra a dama.
+Qe3 Re8: A torre entra na mesma coluna da dama. Quando o bispo sair de e5, o ataque será duplo.
+= Cada lance seu atacou alguma coisa, e o branco só respondeu. O peão de a7 pode cair, mas a iniciativa compensa com folga.
+
+@ quatro-cavalos glek | coluna | A primeira fileira fraca
++ Trocar peças no centro e entrar com a torre pela coluna d | Depois das trocas, a coluna d fica com você, e o rei branco tem poucas saídas.
+- Evitar as trocas com …Bf8 | O peão de e5 simplesmente ficaria com o branco. | Bf8
+- Capturar em c2 com o bispo | A dama branca protege c2: você perderia o bispo por um peão. | Bxc2
+dxe5 Bxe5: Retoma e mira c3.
+Qxd8 Raxd8: Retoma com esta torre para ocupar a coluna d e manter a outra na coluna e.
+Nxe5 Rxe5: Mantém a pressão na coluna e, contra a torre de e1.
+Rxe5? Rd1+: Antes de retomar, o xeque. A primeira fileira ficou sem defesa. ## Rxe5 tirou a torre que guardava a primeira fileira. Com Bf4, a posição seguiria igual.
+Bf1 Nxe5: Agora sim. O bispo de f1 está cravado, e …Bh3 vem aí com ameaça de mate.
+= Material igual, mas o branco mal consegue se mexer. Antes de retomar uma peça, veja se existe um xeque intermediário.
+
+@ quatro-cavalos d3 | fracos | Alvos em c2 e c3
++ Trocar em e5 e apontar as peças para c3 e c2 | Sem o peão d, os peões brancos da coluna c ficam dobrados e isolados. São alvos fáceis.
+- Capturar em d4 | O peão de c3 retoma e deixa de ser fraco. Você consertaria a estrutura branca. | exd4
+- Avançar …f5 | O avanço abre a diagonal até o seu rei e deixa e5 mais fraco. | f5
+d4 Qf6: Defende e5 e já olha para c3 pela diagonal.
+dxe5 Nxe5: Troca os cavalos e abre a linha até c3.
+Nxe5 Bxe5: O bispo ataca c3, com a dama atrás.
+Bd3 Bd7: Desenvolve e liga as torres.
+Rb1 Bc6: Protege b7 e domina a diagonal grande, na direção de g2.
+= Peças ativas de um lado, peões fracos do outro. Não há pressa: c2, c3 e a2 vão continuar fracos até o final.
+
+@ quatro-cavalos be2 | pecas | O cavalo cravado de f3
++ Abrir o centro e cravar o cavalo de f3, que defende d4 | Se o cavalo de f3 não puder se mexer, d4 perde o defensor principal.
+- Defender c6 com …Bd7 | É seguro, mas passivo. O branco ganha tempo para arrumar o centro. | Bd7
+- Expulsar o bispo com …a6 | O branco troca em c6 e depois captura em e5: um peão a menos. | a6
+Bb5 exd4: Abre o centro antes que o branco troque em c6.
+cxd4 Bg4: Crava o cavalo de f3, o defensor de d4.
+h3? Rxe1+: A ordem é tudo. A dama tem de retomar e deixa f3 e d4. ## h3 permitiu a troca de torres com ganho de material. O branco precisava trocar em e8 primeiro.
+Qxe1 Bxf3: Elimina o cavalo que segurava d4.
+gxf3 Nxd4: O cavalo captura e ataca b5, c2 e f3 ao mesmo tempo.
+= Você tirou os defensores um por um: primeiro a dama, depois o cavalo. Antes de capturar, veja se uma troca antes melhora tudo.
+
+@ quatro-cavalos bc4-oo | rei | Peão a mais e roque grande
++ Desenvolver com …Bd7, rocar grande e usar o centro de peões | Você já tem um peão a mais. Falta só tirar o rei da coluna e.
+- Expulsar o cavalo de h4 com …g5 | A coluna e se abre com exf6, e sua dama em e7 está bem na frente do rei. | g5
+- Levar o rei para d8 | Você perderia o roque e deixaria as torres separadas. | Kd8
+fxe5 dxe5: O peão retoma e firma o centro.
+Be3 Bd7: Prepara o roque grande.
+b4 O-O-O: Rei fora do centro e torre na coluna d em um só lance.
+b5? Na5: Ataca o bispo de c4 e já ameaça o peão de b5 com o bispo de d7. ## b5 atacou o cavalo, mas deixou o bispo de c4 e o próprio peão atacados ao mesmo tempo.
+Bf1 Bxb5: Outro peão. O branco não tem compensação.
+= Dois peões a mais, rei seguro e centro forte. Com vantagem material, termine o desenvolvimento antes de procurar ganhar mais.
+
+@ quatro-cavalos rubinstein-ne2 | rei | Atacar antes que o branco se solte
++ Desenvolver com ameaças e apontar tudo para o rei branco | O bispo de d3 e o cavalo de e2 travam as próprias peças brancas. Você chega antes.
+- Segurar d4 com …c5 | O rei ainda está em e8, e a torre branca chega a e1 com ameaças. Primeiro o roque. | c5
+- Trocar as damas e jogar o final | Suas peças são mais ativas. Com damas, isso vale ataque.
+O-O Bd6: Desenvolve e aponta para h2.
+Re1 O-O: Tira o rei da coluna e antes que o cavalo de e2 se mova.
+c3? Bg4: Crava o cavalo de e2 contra a dama. ## c3 abriu a posição com as peças brancas ainda em casa. Ng3 daria mais resistência.
+cxd4? Rae8: A última peça entra, e o cavalo de e2 fica sob pressão dupla. ## cxd4 gastou um lance com o cavalo de e2 cravado. Qb3, oferecendo a troca de damas, resistiria mais.
+h3 Qh5: Ignore a ameaça ao bispo. Se hxg4, …Nxg4 e o branco não segura h2.
+= Todas as suas peças atacam, enquanto o bispo de c1 e a torre de a1 não saíram do lugar. Vantagem de desenvolvimento se cobra rápido, abrindo linhas.
+
+@ quatro-cavalos bb4-d3 | flanco | Espaço na ala da dama
++ Ganhar espaço com …a6, …b5 e …c5 contra os bispos brancos | Cada avanço empurra uma peça branca. No fim, …c4 fecha a diagonal do bispo.
+- Avançar …d5 já | Depois da troca em d5, o peão de e5 fica sem defesa e cai para o bispo de c3. | d5
+- Saltar com o cavalo para f4 | Sozinho ele não ameaça nada. Bd2 o ataca e ganha tempo. | Nf4
+h3 a6: Pergunta ao bispo de b5 o que ele quer.
+Bc4 b5: Mais um tempo contra o bispo.
+Ba2 c5: O terceiro peão toma d4 e prepara …c4.
+Bd2 h6: Tira g5 das peças brancas antes de continuar.
+c3 c4: Fecha a diagonal do bispo de a2 e ataca d3.
+= Você ganhou espaço sem enfraquecer nada. Quando o centro está firme, avançar na ala com ganho de tempo é um plano seguro.

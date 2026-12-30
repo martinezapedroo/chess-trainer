@@ -1,13 +1,16 @@
 import { Chess } from './chess.js';
+import { thumb } from './theme.js?v=7';
 // ===================== Treino de táticas (exercícios por tema) =====================
 // Para adicionar um tema: gere um JSON no mesmo formato e acrescente um item aqui.
 const THEMES = [
   {
     id: 'tensao-peoes', name: 'Tensão de peões', file: 'tactics-tensao-peoes.json',
     blurb: 'O adversário oferece uma troca de peões. Capturar, avançar ou ignorar?',
+    thumb: 'rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR',
   },
 ];
 {
+  const BACK = '<svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg>';
   const FILES = 'abcdefgh';
   const GLYPH = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F' };
   const FIG = { K: '\u2654', Q: '\u2655', R: '\u2656', B: '\u2657', N: '\u2658' };
@@ -241,7 +244,7 @@ const THEMES = [
   function renderThemes() {
     status.textContent = 'Escolha um tema para treinar';
     panel.innerHTML = `<div class="panel"><h3>Treinar táticas</h3><p class="muted small">Cada tema trabalha uma decisão específica com posições para resolver no tabuleiro.</p>
-      ${THEMES.map((t, i) => `<button class="tcourse" data-t="${i}"><span class="tc-name">${t.name}</span><span class="tc-blurb">${t.blurb}</span></button>`).join('')}</div>`;
+      ${THEMES.map((t, i) => `<button class="tcourse" data-t="${i}">${thumb(t.thumb)}<span class="tc-txt"><span class="tc-name">${t.name}</span><span class="tc-blurb">${t.blurb}</span></span></button>`).join('')}</div>`;
     on('[data-t]', b => openTheme(THEMES[+b.dataset.t]));
   }
   function openTheme(t) {
@@ -265,7 +268,7 @@ const THEMES = [
     status.textContent = S.theme.name;
     if (!S.list) { panel.innerHTML = '<div class="panel"><p class="muted">Carregando exercícios…</p></div>'; return; }
     const P = prog(), list = pool(), solved = list.filter(p => P.done[p.id] && P.done[p.id].ok).length;
-    panel.innerHTML = `<div class="panel"><button class="linkbtn" id="pback">← Táticas</button>
+    panel.innerHTML = `<div class="panel"><button class="linkbtn" id="pback">${BACK}Táticas</button>
       <h3 style="margin-top:6px">${S.theme.name}</h3>
       <p class="small">O adversário acaba de jogar um peão que você pode capturar com o seu. Encontre o melhor lance. A resposta sempre é uma destas decisões:</p>
       <ul class="pdec"><li><b>Capturar</b> o peão com o seu peão.</li><li><b>Avançar</b> o peão que podia capturar.</li><li><b>Ignorar</b> a troca e jogar outra coisa.</li></ul>
@@ -294,7 +297,7 @@ const THEMES = [
     return `${PIECE[g.get(from).type]} de ${from}`;
   }
   function renderPuzzle() {
-    const pz = S.pz, head = `<div class="thead"><button class="linkbtn" id="pexit">← ${S.theme.name}</button><span class="tbadge n">${PHASES[pz.phase]}</span><span class="tbadge n">${LEVELS[pz.lvl]}</span></div>`;
+    const pz = S.pz, head = `<div class="thead"><button class="linkbtn" id="pexit">${BACK}${S.theme.name}</button><span class="tbadge n">${PHASES[pz.phase]}</span><span class="tbadge n">${LEVELS[pz.lvl]}</span></div>`;
     if (S.state !== 'solved') {
       status.textContent = S.state === 'intro' ? 'O adversário vai jogar…' : S.peek ? 'Vendo a posição antes do lance do adversário' : `Sua vez · você joga de ${colorName(S.color)}`;
       const hint = S.hint ? `<div class="tmsg learn" style="margin-top:8px">Dica: jogue com <b>${hintPiece(pz)}</b>, a peça destacada no tabuleiro.${S.hint > 1 ? ` A melhor decisão aqui é <b>${DEC[pz.cat].inf}</b>.` : ''}</div>` : '';
