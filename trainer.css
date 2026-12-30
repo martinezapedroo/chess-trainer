@@ -60,6 +60,19 @@ body:is(.mode-trainer,.mode-tactics,.mode-middle) main{display:none}
 #board,.tboard{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))}
 #board .sq,.tboard .sq{min-width:0;min-height:0;overflow:hidden}
 
+/* avaliação do lance na própria casa: selo no canto superior direito e casas do lance na mesma cor */
+#board .c-best{--g:#2c8a55}#board .c-exc{--g:#4a9d62}#board .c-good{--g:#77a05c}#board .c-book{--g:#a67c52}
+#board .c-inacc{--g:#dca011}#board .c-mist{--g:#e57a2c}#board .c-blund{--g:#d0382b}
+.gb{position:absolute;top:3%;right:3%;z-index:5;width:37%;height:37%;border-radius:50%;background:var(--g);box-shadow:0 0 0 1.5px #fff,0 2px 5px rgba(0,0,0,.35)}
+.gb svg{display:block;width:100%;height:100%}
+.gb text{fill:#fff;font:800 15.5px var(--sans,system-ui),sans-serif;letter-spacing:-.6px}
+.gb.new{animation:gb-in .24s .12s var(--ease,ease-out) backwards}
+@keyframes gb-in{from{transform:scale(.2);opacity:0}}
+body:not(.no-grade) .sq.last.graded:not(.sel)::after{background:var(--g);opacity:.45}
+body.no-grade .gb{display:none}
+@media (max-width:600px){.gb{width:41%;height:41%;top:2px;right:2px}}
+@media (prefers-reduced-motion:reduce){.gb.new{animation:none}}
+
 /* aviso de linha concluída sobre o tabuleiro */
 .tdone-ov{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(15,30,22,.5);animation:tov-in .25s ease-out}
 .tdone-ov[hidden]{display:none}
