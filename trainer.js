@@ -172,6 +172,18 @@ import { TR_COURSES } from './courses.js?v=3';
     const prefix = T.moves.slice(0, ply).join(' ');
     return (C.base && C.base[prefix]) || '';
   }
+  // telas pequenas: tabuleiro no topo da tela, para a explicação caber logo abaixo dele
+  const small = matchMedia('(max-width:920px)');
+  const showBoard = () => { if (small.matches) tq('tstatus').parentElement.scrollIntoView(); };
+  const showTop = () => { if (small.matches) scrollTo(0, 0); };
+  function leaveLine() {
+    clearTimeout(T.timer);
+    T.view = 'course'; T.queue = null; T.g = new Chess(); T.last = null;
+    renderTrainer();
+    // volta para a linha treinada na lista
+    const b = tq('tpanel').querySelector(`[data-learn="${T.lineIdx}"]`), r = b && b.getBoundingClientRect();
+    if (r && (r.top < 0 || r.bottom > innerHeight)) b.closest('li').scrollIntoView({ block: 'center' });
+  }
   function startLine(idx, phase) {
     clearTimeout(T.timer);
     T.lineIdx = idx; T.line = T.course.lines[idx];
@@ -185,6 +197,7 @@ import { TR_COURSES } from './courses.js?v=3';
       ? { kind: 'info', html: 'Fase 1, <b>Aprender</b>: siga a seta verde. Cada lance vem com a explicação.' }
       : { kind: 'info', html: 'Fase 2, <b>Praticar</b>: agora sem ajuda. Se errar, o lance volta e você tenta de novo.' };
     advance();
+    showBoard();
   }
   function advance() {
     T.wrongHere = 0; T.hintLevel = 0; T.sel = null;
@@ -289,6 +302,9 @@ import { TR_COURSES } from './courses.js?v=3';
     T.viewPly = null;
     renderBoard();
     ovEl.hidden = !(T.view === 'done' && T.ovOpen);
+    const inLine = T.view === 'session' || T.view === 'done';
+    tq('trainer').classList.toggle('tlist', !inLine);
+    tq('tleave').hidden = !inLine;
     const panel = tq('tpanel');
     const status = tq('tstatus');
     if (T.view === 'courses' || !T.course) {
@@ -301,7 +317,7 @@ import { TR_COURSES } from './courses.js?v=3';
             <span class="tc-prog"><span class="tbar"><i style="width:${(done / c.lines.length) * 100}%"></i></span>${done}/${c.lines.length} linhas dominadas</span></button>`;
         }).join('')}
         <p class="muted small">Mais aberturas podem ser adicionadas depois.</p></div>`;
-      panel.querySelectorAll('.tcourse').forEach(b => b.onclick = () => { T.course = TR_COURSES[+b.dataset.c]; T.view = 'course'; T.g = new Chess(); T.last = null; T.flipped = T.course.color === 'b'; renderTrainer(); });
+      panel.querySelectorAll('.tcourse').forEach(b => b.onclick = () => { T.course = TR_COURSES[+b.dataset.c]; T.view = 'course'; T.g = new Chess(); T.last = null; T.flipped = T.course.color === 'b'; renderTrainer(); showTop(); });
       return;
     }
     const c = T.course;
@@ -318,7 +334,7 @@ import { TR_COURSES } from './courses.js?v=3';
         <h3 style="margin-top:6px">${tesc(c.name)}</h3><p class="small">${tesc(c.intro)}</p>
         <div class="row"><button class="btn primary" id="tqueue" ${learnedN ? '' : 'disabled'}>Praticar todas as aprendidas (${learnedN})</button><button class="linkbtn" id="treset">Zerar progresso</button></div>
         ${(c.groups || [['main', 'Linhas principais', ''], ['error', 'Erros possíveis do oponente', '']]).map(([g, t, d]) => group(g, tfigText(tesc(t)), tesc(d))).join('')}</div>`;
-      tq('tcourses').onclick = () => { T.view = 'courses'; T.course = null; renderTrainer(); };
+      tq('tcourses').onclick = () => { T.view = 'courses'; T.course = null; renderTrainer(); showTop(); };
       tq('tqueue').onclick = startQueue;
       tq('treset').onclick = e => { // dois cliques em vez de confirm(), que é bloqueado em páginas incorporadas
         const b = e.currentTarget;
@@ -342,7 +358,7 @@ import { TR_COURSES } from './courses.js?v=3';
     const queueTag = T.queue ? `<span class="muted small"> · Revisão ${T.queue.pos + 1}/${T.queue.list.length}</span>` : '';
     if (T.view === 'session') {
       status.innerHTML = `${userTurn() && !T.busy ? 'Sua vez' : 'Oponente jogando…'} · ${tesc(c.name)}`;
-      tq('tpanel').innerHTML = `<div class="panel">
+      tq('tpanel').innerHTML = `<div class="panel tsess">
         <div class="thead"><button class="linkbtn" id="texit">← ${tesc(c.name)}</button>${phaseTag}${queueTag}</div>
         <h3 class="tlname">${tfigText(tesc(l.name))}</h3>
         <div class="tprog"><span class="tbar"><i style="width:${(doneUser / userIdx.length) * 100}%"></i></span><span class="small muted">${doneUser}/${userIdx.length} lances</span></div>
@@ -350,7 +366,7 @@ import { TR_COURSES } from './courses.js?v=3';
         ${T.phase === 'practice' ? `<div class="row"><button class="btn sm" id="thint" ${userTurn() && !T.busy && T.hintLevel < 2 ? '' : 'disabled'}>Dica</button><span class="small muted">Erros: <b>${T.mistakes}</b></span></div>` : ''}
         <div class="tmoves">${movesHtml}</div>
         <div class="row"><button class="btn sm" id="trestart">Reiniciar linha</button>${T.phase === 'learn' ? `<button class="btn sm" id="tskip">Ir direto para a prática</button>` : `<button class="btn sm" id="trelearn">Ver com ajuda</button>`}</div></div>`;
-      tq('texit').onclick = () => { clearTimeout(T.timer); T.view = 'course'; T.queue = null; T.g = new Chess(); T.last = null; renderTrainer(); };
+      tq('texit').onclick = leaveLine;
       tq('trestart').onclick = () => startLine(T.lineIdx, T.phase);
       const sk = tq('tskip'); if (sk) sk.onclick = () => startLine(T.lineIdx, 'practice');
       const rl = tq('trelearn'); if (rl) rl.onclick = () => { T.queue = null; startLine(T.lineIdx, 'learn'); };
@@ -380,14 +396,14 @@ import { TR_COURSES } from './courses.js?v=3';
     }
     if (T.phase === 'practice') btns += `<button class="btn" id="tbot">Jogar contra o bot daqui</button>`;
     status.textContent = `${c.name} · linha concluída`;
-    tq('tpanel').innerHTML = `<div class="panel">
+    tq('tpanel').innerHTML = `<div class="panel tsess">
       <div class="thead"><button class="linkbtn" id="texit">← ${tesc(c.name)}</button>${phaseTag}${queueTag}</div>
       <h3 class="tlname">${tfigText(tesc(l.name))}</h3>
       <div class="tdone"><h4>${title}</h4><p class="small">${body}</p></div>
       <div class="row">${btns}</div>
       <div class="tmoves">${movesHtml}</div>
       <p class="muted small">Dica: depois de dominar, abra a aba "Jogar e analisar" e jogue esta abertura contra o oponente automático para treinar o meio-jogo.</p></div>`;
-    tq('texit').onclick = () => { T.view = 'course'; T.queue = null; T.g = new Chess(); T.last = null; renderTrainer(); };
+    tq('texit').onclick = leaveLine;
     const bind = (id, fn) => { const el = tq(id); if (el) el.onclick = fn; };
     bind('tpractice', () => startLine(T.lineIdx, 'practice'));
     bind('trelearn2', () => startLine(T.lineIdx, 'learn'));
@@ -415,6 +431,7 @@ import { TR_COURSES } from './courses.js?v=3';
     clearTimeout(ttimer); ttimer = setTimeout(() => t.classList.remove('on'), 3500);
   }
   tq('tpanel').addEventListener('click', e => { const b = e.target.closest('.tm.done'); if (b && !T.wrongSq) viewAt(+b.dataset.ply); });
+  tq('tleave').onclick = leaveLine;
   tq('tback').onclick = () => step(-1);
   tq('tfwd').onclick = () => step(1);
   document.addEventListener('keydown', e => {
