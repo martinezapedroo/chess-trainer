@@ -320,7 +320,11 @@ import { TR_COURSES } from './courses.js?v=3';
         ${(c.groups || [['main', 'Linhas principais', ''], ['error', 'Erros possíveis do oponente', '']]).map(([g, t, d]) => group(g, tfigText(tesc(t)), tesc(d))).join('')}</div>`;
       tq('tcourses').onclick = () => { T.view = 'courses'; T.course = null; renderTrainer(); };
       tq('tqueue').onclick = startQueue;
-      tq('treset').onclick = () => { delete PROG[c.id]; saveProg(); renderTrainer(); toastT('Progresso desta abertura zerado.'); };
+      tq('treset').onclick = e => { // dois cliques em vez de confirm(), que é bloqueado em páginas incorporadas
+        const b = e.currentTarget;
+        if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Clique de novo para apagar seu progresso'; return; }
+        delete PROG[c.id]; saveProg(); renderTrainer(); toastT('Progresso desta abertura zerado.');
+      };
       panel.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { T.queue = null; startLine(+b.dataset.learn, 'learn'); });
       panel.querySelectorAll('[data-prac]').forEach(b => b.onclick = () => { T.queue = null; startLine(+b.dataset.prac, 'practice'); });
       return;

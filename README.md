@@ -11,7 +11,7 @@ Site para estudar xadrez no navegador, sem servidor e sem instalação.
 - **Treinar táticas**: exercícios por tema, resolvidos no tabuleiro. O primeiro tema é **tensão de peões**: o adversário oferece uma troca e você decide entre capturar, avançar ou ignorar. Depois de cada exercício, o site compara as três opções com as linhas do Stockfish e mostra em qual decisão você mais erra.
 - **Aparência**: cores do tabuleiro, estilos de peças, som e animação.
 
-O progresso e as preferências ficam salvos no `localStorage` do navegador.
+O progresso, as preferências e a partida em andamento ficam salvos no `localStorage` do navegador.
 
 ## Como rodar localmente
 
