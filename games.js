@@ -2,6 +2,7 @@ import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=4';
 import './theme.js?v=8';
 import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } from './diagnose.js?v=2';
+import * as Ov from './overview.js?v=1';
 // ===================== Minhas partidas: relatório, padrões e plano de estudo =====================
 // Tudo fica guardado só neste navegador. A análise usa o mesmo Stockfish da aba Jogar.
 {
@@ -126,7 +127,7 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
       if (run.stop) return;
       if (r) { g.r = r; save(); }
       run.i++; run.p = 0;
-      if (S.view === 'home') render(); else progress();
+      if (S.view === 'home' || S.view === 'overview') render(); else progress();
     }
     S.run = null;
     if (D.games.some(waiting) && todo.every(g => g.r)) { runAll(); return; } // chegaram partidas durante a análise
@@ -168,7 +169,7 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
   }
   // só as mais recentes entram na fila do motor; as outras ficam guardadas para quando o usuário quiser
   function hold(list) { const l = new Set(list); sorted().filter(g => l.has(g)).slice(BATCH).forEach(g => { g.lite = true; }); return Math.max(0, list.length - BATCH); }
-  function analyzeMore() { sorted().filter(g => g.lite).slice(0, BATCH).forEach(g => { delete g.lite; }); S.notes = []; save(); render(); showTop(); runAll(); }
+  function analyzeMore() { S.view = 'home'; sorted().filter(g => g.lite).slice(0, BATCH).forEach(g => { delete g.lite; }); S.notes = []; save(); render(); showTop(); runAll(); }
 
   // ---------- importar do Chess.com (API pública, só leitura) ----------
   const API = 'https://api.chess.com/pub/player/', MAX = 200, MONTHS = 24;
@@ -476,13 +477,15 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
       ${top.length ? top.map((x, i) => topicHtml(x, i, recent)).join('') : `<div class="tmsg ok" style="margin-top:14px">${list.length ? 'Você treinou tudo o que apareceu até aqui. Envie partidas novas para o plano continuar.' : 'Nenhum erro importante apareceu nessas partidas.'}</div>`}
       ${all.length ? `<div class="gtopic"><h4><span>Todos os seus erros em sequência</span></h4>${bar(ok, all.length, `${ok} de ${plural(all.length, 'treinado')}`)}<div class="row"><button class="btn" id="gall">${ok === all.length ? 'Repetir' : 'Treinar todos'}</button></div></div>` : ''}
       ${rest.length ? `<details style="margin-top:6px"><summary style="padding:10px 0;font-weight:600;font-size:14.5px">Outros pontos (${rest.length})</summary>${rest.map((x, i) => topicHtml(x, i + top.length, recent)).join('')}</details>` : ''}</div>`;
-    const gl = sorted();
-    panel.innerHTML = `${S.run || S.notes.length || left || S.get ? `<div class="panel">${S.run ? '<h3>Analisando</h3>' : '<h3>Minhas partidas</h3>'}${S.get ? `<p class="small" role="status" id="ggettop" style="margin:6px 0 0">Buscando no Chess.com…</p>` : ''}${notesHtml()}${runHtml}</div>` : ''}${plan}
+    const gl = sorted(), usable = D.games.filter(g => g.color).length;
+    const ovHtml = usable < 2 ? '' : `<div class="panel"><div class="gfind" style="border:0;padding:0"><p><b>Relatório geral</b><br><span class="muted small">Aberturas, erros, táticas e tempo nas suas ${usable} partidas.</span></p><button class="btn soft" id="gover">Abrir</button></div></div>`;
+    panel.innerHTML = `${S.run || S.notes.length || left || S.get ? `<div class="panel">${S.run ? '<h3>Analisando</h3>' : '<h3>Minhas partidas</h3>'}${S.get ? `<p class="small" role="status" id="ggettop" style="margin:6px 0 0">Buscando no Chess.com…</p>` : ''}${notesHtml()}${runHtml}</div>` : ''}${ovHtml}${plan}
       <div class="panel"><h3>Suas partidas</h3>${gl.slice(0, S.more ? undefined : 8).map(gameRow).join('')}${!S.more && gl.length > 8 ? `<div class="row"><button class="btn sm" id="gmore">Mostrar todas (${gl.length})</button></div>` : ''}
       ${lite && !S.run ? `<div class="row"><button class="btn soft" id="gmore20">Analisar mais ${Math.min(BATCH, lite)}</button><span class="muted small">${plural(lite, 'partida guardada', 'partidas guardadas')} sem análise</span></div>` : ''}
       <h4 class="sec">Enviar mais partidas</h4>${inputHtml()}
       <div class="row" style="margin-top:16px;gap:4px 18px">${D.me.length ? `<span class="muted small">Você: ${esc(D.me.join(', '))}</span><button class="linkbtn" id="gme">Não sou eu</button>` : ''}<button class="linkbtn" id="greset">Apagar todas as partidas</button></div></div>`;
     bindInput(); bindTopics(list, 'home'); progress();
+    on('#gover', openOverview);
     on('#gstop', stopRun); on('#gresume', () => { S.notes = []; runAll(); });
     on('#gall', () => { const l = all.filter(x => !trained(x.g, x.e)); train((l.length ? l : all).sort((a, b) => b.e.loss - a.e.loss), 'home', 'Seus erros'); });
     on('#gmorein', () => { if (D.cc) { importCc(D.cc.user, D.cc.pace); return; } $('gtxt').scrollIntoView({ block: 'center' }); $('gtxt').focus({ preventScroll: true }); });
@@ -499,6 +502,52 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
       stopRun(); stopGet(); D.cc = null; D.gone = []; S.user = ''; S.help = null; D.games = []; D.done = {}; D.man = {}; D.me = []; S.notes = []; save(); render(); showTop();
     });
   }
+  // ---------- relatório geral ----------
+  async function openOverview() {
+    clearTimeout(S.timer);
+    Object.assign(S, { view: 'overview', state: 'idle', game: null, temp: null, sel: null, wrongSq: null, pos: [], sans: [], at: 0, flipped: false, up: null });
+    status.textContent = 'Relatório geral'; render(); showTop();
+  }
+  function renderOverview() {
+    const games = sorted().filter(g => g.color);
+    if (!games.length) { leave(); return; }
+    if (games.some(g => !g.o)) { // primeira vez: dá nome às aberturas, em partes, para não travar a página
+      panel.innerHTML = '<div class="panel"><h3>Relatório geral</h3><p class="muted small" role="status" id="oload">Lendo as aberturas…</p></div>';
+      if (S.naming) return;
+      S.naming = true;
+      Ov.prepare(games, (i, n) => { const e = $('oload'); if (e) e.textContent = `Lendo as aberturas… ${i} de ${n}`; }, () => false)
+        .finally(() => { S.naming = false; }).then(() => { save(); if (S.view === 'overview') render(); }).catch(() => { panel.innerHTML = '<div class="panel"><p>Não consegui montar o relatório. Recarregue a página e tente de novo.</p></div>'; });
+      return;
+    }
+    status.textContent = S.opName || 'Toque em uma abertura para vê-la aqui';
+    const open = [...panel.querySelectorAll('details.gop[open]')].map(d => d.dataset.c + d.dataset.op);
+    const v = Ov.view({ games, pace: D.ovPace, diagnose, rival, esc, plural, trained, lite: S.run ? 0 : D.games.filter(g => g.lite).length });
+    panel.innerHTML = v.html;
+    on('#ohome', leave); on('#omore', analyzeMore);
+    on('[data-opace]', b => { D.ovPace = b.dataset.opace; S.opName = ''; save(); render(); });
+    const go = l => { const t = l.filter(y => !trained(y.g, y.e)); train((t.length ? t : l).sort((a, b) => b.e.loss - a.e.loss), 'overview'); };
+    on('[data-otopic]', b => go(v.topics.find(t => t.id === b.dataset.otopic).errs));
+    on('[data-okind]', b => go(v.kind(b.dataset.okind)));
+    on('[data-ogame]', b => openReport(byId(b.dataset.ogame), null, 'overview'));
+    on('[data-ogo]', b => $(b.dataset.ogo).scrollIntoView({ behavior: 'smooth' }));
+    on('[data-ocourse]', b => { const c = TR_COURSES.find(y => y.id === b.dataset.ocourse); window.__trainer.openCourse(c); });
+    // a abertura escolhida aparece no tabuleiro ao lado (no celular ele não fica visível nesta tela)
+    panel.querySelectorAll('details.gop').forEach(d => {
+      if (open.includes(d.dataset.c + d.dataset.op)) d.open = true;
+      d.addEventListener('toggle', () => {
+        if (!d.open) return;
+        const g = games.find(y => y.color === d.dataset.c && y.o.fam === d.dataset.op && y.o.ply); if (!g) return;
+        S.pos = positions(g.sans.slice(0, g.o.ply)); S.at = S.pos.length - 1; S.flipped = g.color === 'b'; S.opName = d.dataset.op; status.textContent = S.opName; renderBoard();
+      });
+    });
+    const c = $('orate');
+    if (c) {
+      const tip = c.querySelector('.tip'), n = v.rt.length - 1;
+      const at = e => { const q = c.getBoundingClientRect(), i = Math.max(0, Math.min(n, Math.round((e.clientX - q.left) / q.width * n))), { r, g } = v.rt[i]; tip.hidden = false; tip.textContent = `${r}${dateTxt(g) ? ' · ' + dateTxt(g) : ''}`; tip.style.left = Math.max(14, Math.min(86, i / n * 100)) + '%'; };
+      c.onpointermove = at; c.onpointerdown = at; c.onpointerleave = () => { tip.hidden = true; };
+    }
+  }
+
   function renderWho() {
     const l = D.games.filter(g => !g.color), g = l[0];
     status.textContent = 'Falta saber de que lado você jogou';
@@ -510,9 +559,9 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
   }
 
   // ---------- relatório de uma partida ----------
-  function openReport(g, at) {
+  function openReport(g, at, up) {
     clearTimeout(S.timer);
-    Object.assign(S, { view: 'report', game: g, color: g.color, flipped: g.color === 'b', sans: g.sans, pos: positions(g.sans), state: 'idle', temp: null, sel: null, wrongSq: null });
+    Object.assign(S, { view: 'report', up: up || null, game: g, color: g.color, flipped: g.color === 'b', sans: g.sans, pos: positions(g.sans), state: 'idle', temp: null, sel: null, wrongSq: null });
     const first = [...g.r.errs].filter(e => e.cat !== 'dificil').sort((a, b) => b.loss - a.loss)[0];
     S.at = at != null ? at : first ? first.ply - 1 : g.sans.length;
     render(); if (at != null) showBoard(); else showTop();
@@ -549,7 +598,7 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
     if (r.chances[1]) { const [u, t] = r.chances; if (u) good.push(t === 1 ? 'Você aproveitou o erro grande do adversário.' : `Você aproveitou ${u} de ${t} erros grandes do adversário.`); }
     if (r.op && r.op.common >= 8 && !(r.op.left && r.op.left.mine)) good.push('Você conhecia a abertura: não saiu da linha do curso antes do adversário.');
     const meta = [resTxt(g), `de ${g.color === 'w' ? 'brancas' : 'pretas'}`, dateTxt(g)].filter(Boolean).join(' · ');
-    panel.innerHTML = `<div class="panel"><button class="linkbtn" id="ghome">${BACK}Minhas partidas</button>
+    panel.innerHTML = `<div class="panel"><button class="linkbtn" id="ghome">${BACK}${S.up === 'overview' ? 'Relatório geral' : 'Minhas partidas'}</button>
       <h3 style="margin-top:6px">Contra ${esc(rival(g))}</h3><p class="muted small" style="margin:0">${meta}</p>
       ${chartHtml(g)}
       ${good.length ? `<h4 class="sec">O que deu certo</h4><ul class="gfacts">${good.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
@@ -567,7 +616,7 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
     on('#gdel', b => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Clique de novo para apagar'; return; } D.games = D.games.filter(x => x !== g); D.gone.push(g.id); save(); leave(); });
   }
   function renderTrain() {
-    const { g, e } = item(), n = S.queue.length, done = S.state === 'done', review = !done && S.state === 'play' && S.at !== S.base, from = S.from === 'report' ? 'Relatório' : 'Minhas partidas';
+    const { g, e } = item(), n = S.queue.length, done = S.state === 'done', review = !done && S.state === 'play' && S.at !== S.base, from = S.from === 'report' ? 'Relatório' : S.from === 'overview' ? 'Relatório geral' : 'Minhas partidas';
     const head = `<div class="thead"><button class="linkbtn" id="gexit">${BACK}${from}</button><span class="tbadge n">${S.qi + 1} de ${n}</span></div>`;
     const where = `<p class="muted small" style="margin-bottom:0">Da sua partida contra ${esc(rival(g))}${dateTxt(g) ? `, em ${dateTxt(g)}` : ''}.</p>`;
     if (!done) {
@@ -595,7 +644,8 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
   function leave() {
     clearTimeout(S.timer);
     const back = S.view === 'train' && S.from === 'report' ? item().g : null;
-    if (back) { openReport(back); return; }
+    if (back) { openReport(back, null, S.up); return; }
+    if (S.view === 'train' && S.from === 'overview' || S.view === 'report' && S.up === 'overview') { openOverview(); return; }
     Object.assign(S, { view: 'home', state: 'idle', game: null, temp: null, sel: null, wrongSq: null, pos: [], sans: [], at: 0, flipped: false, notes: [] });
     render(); showTop();
   }
@@ -606,9 +656,9 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
   function step(d) { if (!canStep(d)) return; S.sel = null; if (S.view === 'report') goAt(S.at + d); else { S.at += d; render(); } }
   function render() {
     if (S.view !== 'home') renderBoard();
-    const list = S.view === 'home' || S.view === 'who';
+    const list = ['home', 'who', 'overview'].includes(S.view);
     $('games').classList.toggle('tlist', list); $('gleave').hidden = list;
-    ({ home: renderHome, who: renderWho, report: renderReport, train: renderTrain })[S.view]();
+    ({ home: renderHome, who: renderWho, overview: renderOverview, report: renderReport, train: renderTrain })[S.view]();
   }
   $('gleave').onclick = leave;
   $('gvolta').onclick = () => step(-1); $('gavanca').onclick = () => step(1);
@@ -618,5 +668,5 @@ import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } fr
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); }
   });
   document.addEventListener('modechange', e => { if (e.detail === 'games') { if (D.games.some(g => !g.color) && S.view === 'home') S.view = 'who'; render(); } });
-  window.__games = { S, D, fromBoard, addText, importCc, openReport, diagnose };
+  window.__games = { S, D, fromBoard, openOverview, addText, importCc, openReport, diagnose };
 }
