@@ -28,6 +28,8 @@ export function splitPgn(text) {
 export function parseGame(chunk) {
   const tags = {}, body = [];
   for (const line of chunk.split('\n')) { const m = TAG.exec(line); if (m) tags[m[1]] = m[2].replace(/\\(.)/g, '$1'); else body.push(line); }
+  // relógio depois de cada lance, em segundos, quando o PGN traz
+  const clk = [...body.join('\n').matchAll(/\[%clk\s+(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)\]/g)].map(m => Math.round((+(m[1] || 0) * 3600 + +m[2] * 60 + +m[3]) * 10) / 10);
   let t = body.join('\n').replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
   for (let prev = ''; prev !== t;) { prev = t; t = t.replace(/\([^()]*\)/g, ' '); }
   let token = null;
@@ -45,10 +47,11 @@ export function parseGame(chunk) {
   if (sans.length < 10) return { error: 'tem menos de 5 lances de cada lado' };
   let result = token && token !== '*' ? token : tags.Result || '*';
   if (g.isCheckmate()) result = g.turn() === 'w' ? '0-1' : '1-0';
-  const term = (tags.Termination || '').toLowerCase();
+  let term = (tags.Termination || '').toLowerCase();
+  [tags.White, tags.Black].forEach(n => { if (n) term = term.replace(n.toLowerCase(), ''); }); // um nome como "timex" não pode decidir o motivo
   const end = g.isCheckmate() ? 'mate' : result === '1/2-1/2' ? 'empate' : /tempo|time/.test(term) ? 'tempo' : /desist|resign|abandon/.test(term) ? 'desistencia' : '';
   const name = s => (s && s !== '?' ? s : '');
-  return { white: name(tags.White), black: name(tags.Black), we: +tags.WhiteElo || 0, be: +tags.BlackElo || 0, date: /^\d{4}/.test(tags.Date || tags.UTCDate || '') ? (tags.Date || tags.UTCDate) : '', time: tags.EndTime || tags.UTCTime || '', tc: tags.TimeControl || '', result, end, sans };
+  return { white: name(tags.White), black: name(tags.Black), we: +tags.WhiteElo || 0, be: +tags.BlackElo || 0, date: /^\d{4}/.test(tags.Date || tags.UTCDate || '') ? (tags.Date || tags.UTCDate) : '', time: tags.EndTime || tags.UTCTime || '', tc: tags.TimeControl || '', result, end, sans, clk: clk.length === sans.length ? clk : null };
 }
 // identidade da partida: a mesma partida enviada duas vezes não entra de novo
 export function gameId(g) {

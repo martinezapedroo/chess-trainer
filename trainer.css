@@ -144,6 +144,13 @@ body.no-grade .gb{display:none}
 .mg-moves .mg-err{background:var(--warn-bg);border-radius:10px;padding:7px 11px;margin:4px 0 6px;color:var(--ink)}
 
 /* minhas partidas */
+.gcc{display:flex;gap:8px;margin-top:5px;flex-wrap:wrap}
+.ginput{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:var(--r-m);padding:9px 12px;min-width:0}
+input.ginput{flex:1 1 150px}
+select.ginput{flex:0 1 auto;font-size:15px}
+.gcase a{color:var(--accent);font-weight:600}
+.gor{display:flex;align-items:center;gap:12px;margin:18px 0 0;color:var(--muted);font-size:13px}
+.gor::before,.gor::after{content:"";flex:1;border-top:1px solid var(--line)}
 .gfield{display:block;margin:12px 0 0;font-size:14px;font-weight:600}
 .gfield textarea{margin-top:5px;min-height:96px;font-weight:400}
 .gwho{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
