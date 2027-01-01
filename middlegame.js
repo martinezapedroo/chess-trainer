@@ -1,6 +1,6 @@
 import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=4';
-import { thumb } from './theme.js?v=7';
+import { thumb } from './theme.js?v=8';
 // ===================== Treino de meio-jogo (planos depois da abertura) =====================
 // Os exercícios ficam em middlegame.json, gerado por tools/montar-meio-jogo.py a partir de tools/meio-jogo.txt.
 // Todos os lances já vêm avaliados: aqui não é preciso o motor.

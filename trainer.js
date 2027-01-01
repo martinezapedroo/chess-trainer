@@ -1,4 +1,4 @@
-import { thumb } from './theme.js?v=7';
+import { thumb } from './theme.js?v=8';
 import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=4';
 // ===================== Treino de aberturas (aprender → praticar) =====================
@@ -36,15 +36,19 @@ import { TR_COURSES } from './courses.js?v=4';
   };
 
   // ---------- modo da página ----------
+  // três abas: Jogar, Treinar (Aberturas, Táticas e Meio-jogo) e Minhas partidas
+  const TRAIN = ['trainer', 'tactics', 'middle'], TKEY = 'xadrez-treinar';
+  const lastTrain = () => { try { const m = localStorage.getItem(TKEY); return TRAIN.includes(m) ? m : 'trainer'; } catch (e) { return 'trainer'; } };
   function setMode(m) {
-    document.body.classList.toggle('mode-trainer', m === 'trainer');
-    document.body.classList.toggle('mode-tactics', m === 'tactics');
-    document.body.classList.toggle('mode-middle', m === 'middle');
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    const train = TRAIN.includes(m);
+    [...TRAIN, 'games'].forEach(k => document.body.classList.toggle('mode-' + k, m === k));
+    document.querySelectorAll('.mode-btn').forEach(b => { const on = b.dataset.mode ? b.dataset.mode === m : train; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    document.getElementById('submodes').hidden = !train;
+    if (train) try { localStorage.setItem(TKEY, m); } catch (e) {}
     if (m === 'trainer') { renderTrainer(); }
     document.dispatchEvent(new CustomEvent('modechange', { detail: m }));
   }
-  document.querySelectorAll('.mode-btn').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  document.querySelectorAll('.mode-btn').forEach(b => b.onclick = () => setMode(b.dataset.mode || lastTrain()));
 
   // ---------- tabuleiro ----------
   const boardEl = tq('tboard'), arrowsEl = tq('tarrows');
