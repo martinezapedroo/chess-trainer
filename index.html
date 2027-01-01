@@ -238,13 +238,14 @@ footer a{color:inherit}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="trainer.css?v=10">
+<link rel="stylesheet" href="trainer.css?v=11">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></symbol></svg>
 <header>
   <div class="hleft"><h1>Treinador de Aberturas &amp; Planos</h1>
-    <div class="modes" role="tablist"><button class="mode-btn on" data-mode="play">Jogar<span class="wide"> e analisar</span></button><button class="mode-btn" data-mode="trainer">Aberturas</button><button class="mode-btn" data-mode="tactics">Táticas</button><button class="mode-btn" data-mode="middle">Meio-jogo</button></div></div>
+    <div class="modes" role="tablist"><button class="mode-btn on" data-mode="play">Jogar<span class="wide"> e analisar</span></button><button class="mode-btn" data-tab-train>Treinar</button><button class="mode-btn" data-mode="games">Minhas partidas</button></div>
+    <div class="modes submodes" id="submodes" role="group" aria-label="O que treinar" hidden><button class="mode-btn" data-mode="trainer">Aberturas</button><button class="mode-btn" data-mode="tactics">Táticas</button><button class="mode-btn" data-mode="middle">Meio-jogo</button></div></div>
 </header>
 <main>
   <section class="left">
@@ -333,10 +334,22 @@ footer a{color:inherit}
   </div>
   <section class="right" id="mpanel"></section>
 </section>
+<section id="games">
+  <div class="left">
+    <div class="statusbar"><span id="gstatus"></span><button class="btn sm sb-exit" id="gleave" hidden>Sair</button></div>
+    <div class="board-wrap">
+      <div id="gboard" class="tboard"></div>
+      <svg id="garrows" class="tarrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="under"><button class="btn" id="gvolta" title="Seta para a esquerda"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg>Voltar</button><button class="btn" id="gavanca" title="Seta para a direita">Avançar<svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button><button class="btn" id="gflip" title="Girar o tabuleiro"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button></div>
+  </div>
+  <section class="right" id="gpanel"></section>
+</section>
 <!-- aumente o ?v= (aqui, no trainer.css e no import de theme.js) ao mudar esses arquivos, para o navegador não misturar versões -->
-<script type="module" src="trainer.js?v=13"></script>
-<script type="module" src="tactics.js?v=10"></script>
-<script type="module" src="middlegame.js?v=2"></script>
+<script type="module" src="trainer.js?v=14"></script>
+<script type="module" src="tactics.js?v=11"></script>
+<script type="module" src="middlegame.js?v=3"></script>
+<script type="module" src="games.js?v=1"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>
 <script type="module">
@@ -5279,7 +5292,7 @@ function doMove(mv) {
   startAnalysis();
   classifyPly(S.ply, true);
   maybeAuto();
-  if (S.botMode && g.isGameOver()) botGameOver();
+  if (S.botMode && g.isGameOver()) { renderBotBar(); botGameOver(); }
 }
 
 let autoTimer = null;
@@ -5409,7 +5422,7 @@ async function classifyPly(ply, live = false) {
   return S.annot[ply];
 }
 function feedbackToast(a, ply) {
-  if (secretGame()) return;
+  if (secretGame() || (S.botMode && S.botMode.over)) return; // no fim da partida, o aviso do resultado fica
   const C = CLASS[a.k];
   if (a.color === S.me) {
     if (['inacc', 'mist', 'blund'].includes(a.k)) toast(`${C.sym} ${C.pt}: ${SAN_TXT(a.san)}. Melhor era ${SAN_TXT(a.best || '?')}.`, a.k, {
@@ -5805,6 +5818,7 @@ function renderGameTab(hist) {
   let html = `<h4 class="sec" style="margin-top:0">Revisão da partida (Stockfish)</h4>
     <div class="row"><button class="btn primary" id="review"${secretGame() ? ' disabled style="cursor:default"' : ''}>Analisar a partida inteira</button><span id="revprog" class="muted small"></span></div>`;
   html += reviewSummaryHtml();
+  if (!secretGame() && canReport()) html += `<h4 class="sec">O que treinar depois desta partida</h4><p class="small" style="margin:0">O relatório mostra seus erros mais caros e monta exercícios com as suas próprias posições.</p><div class="row"><button class="btn soft" id="toreport">Criar relatório</button></div>`;
   html += `<h4 class="sec">PGN</h4><div class="pgn-box"><textarea id="pgn" readonly>${esc(full)}</textarea>
     <div class="row"><button class="btn" id="copypgn">Copiar PGN</button><span class="muted small">Cole no Chess.com → Analisar → Carregar PGN.</span></div></div>
     <h4 class="sec">Carregar uma posição (FEN) ou partida (PGN)</h4>
@@ -5834,6 +5848,7 @@ function reviewSummaryHtml() {
 }
 function bindGameTab() {
   $('review').onclick = reviewGame;
+  if ($('toreport')) $('toreport').onclick = () => window.__games && window.__games.fromBoard();
   document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => goTo(+b.dataset.goto));
   $('copypgn').onclick = () => { navigator.clipboard.writeText(fullPgn()).then(() => toast('PGN copiado!'), () => { $('pgn').select(); }); };
   $('loadbtn').onclick = () => {
@@ -5956,7 +5971,7 @@ $('arrows-on').onchange = e => {
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => { S.tab = t.dataset.tab; renderPanels(); });
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'TEXTAREA') return;
-  if (document.body.matches('.mode-tactics,.mode-trainer,.mode-middle')) return; // os treinos têm os próprios atalhos
+  if (document.body.matches('.mode-tactics,.mode-trainer,.mode-middle,.mode-games')) return; // os treinos têm os próprios atalhos
   if (e.key === 'ArrowLeft') $('back').click();
   if (e.key === 'ArrowRight') $('fwd').click();
   if (e.key === 'f') $('flip').click();
@@ -6069,12 +6084,15 @@ function stopBot(silent) {
   renderBotBar();
   if (!silent) { refresh(); toast('Partida contra o bot encerrada. Agora você pode analisar a posição com as dicas.'); }
 }
+// o relatório precisa da partida desde a posição inicial
+const canReport = () => !S.startFen && S.line.length >= 10;
 function renderBotBar() {
   const bar = $('botbar');
   if (!S.botMode) { bar.hidden = true; bar.innerHTML = ''; return; }
   bar.hidden = false;
-  bar.innerHTML = `<span>Contra o bot · <b>${LEVELS[S.botMode.level].pt}</b> · você de ${colorPt(S.me)}${S.botMode.name ? ' · ' + esc(S.botMode.name) : ''}</span><button class="btn sm" id="botstop">Encerrar e analisar</button>`;
+  bar.innerHTML = `<span>Contra o bot · <b>${LEVELS[S.botMode.level].pt}</b> · você de ${colorPt(S.me)}${S.botMode.name ? ' · ' + esc(S.botMode.name) : ''}</span>${S.botMode.over && canReport() ? '<button class="btn sm primary" id="botreport" style="margin-left:auto">Ver o que treinar</button>' : ''}<button class="btn sm" id="botstop">${S.botMode.over ? 'Fechar' : 'Encerrar e analisar'}</button>`;
   $('botstop').onclick = () => stopBot(false);
+  if ($('botreport')) $('botreport').onclick = () => window.__games.fromBoard();
 }
 function botGameOver() {
   const g = S.game;
@@ -6084,13 +6102,14 @@ function botGameOver() {
   else if (g.isThreefoldRepetition()) msg = 'Empate por repetição.';
   else if (g.isInsufficientMaterial()) msg = 'Empate: material insuficiente.';
   else msg = 'Empate.';
-  toast(msg + ' Use "Analisar a partida inteira" na aba Partida para revisar.', g.isCheckmate() && g.turn() !== S.me ? 'best' : undefined);
+  const report = canReport() && window.__games;
+  toast(msg + (report ? '' : ' Use "Analisar a partida inteira" na aba Partida para revisar.'), g.isCheckmate() && g.turn() !== S.me ? 'best' : undefined, report && { label: 'Ver o que treinar', fn: () => window.__games.fromBoard() });
 }
 $('botbtn').onclick = () => openBotDialog();
 $('level').addEventListener('change', () => { if (S.botMode) { S.botMode.level = S.level; renderBotBar(); saveGame(); } });
 $('auto').addEventListener('change', () => { if (S.botMode && !S.autoOpp) stopBot(false); });
 
-window.__app = { engA, engB, S, getScored, scoreMoves, positionalPlan, threatsOf, openBotDialog };
+window.__app = { engA, engB, S, getScored, scoreMoves, positionalPlan, threatsOf, openBotDialog, LEVELS };
 
 </script>
 </body>

@@ -4,15 +4,18 @@ Site para estudar xadrez no navegador, sem servidor e sem instalação.
 
 ## Funcionalidades
 
+O site tem três abas: **Jogar**, **Treinar** (aberturas, táticas e meio-jogo) e **Minhas partidas**.
+
 - **Jogar e analisar**: tabuleiro em que você move os dois lados. O site identifica a abertura e a defesa, sugere os lances mais comuns da teoria e mostra planos para o meio-jogo, ameaças e oportunidades táticas. Cada lance jogado ganha um selo na própria casa (teoria, melhor lance, excelente, bom, imprecisão, erro ou capivarada).
 - **Stockfish no navegador**: avaliação da posição, melhores linhas, classificação de cada lance (melhor, imprecisão, erro, capivarada) e revisão da partida inteira.
 - **Jogar contra o bot**: a partir de qualquer posição (atual, inicial, FEN/PGN ou fim de uma linha treinada), com 5 níveis.
 - **Treinar aberturas e defesas**: Gambito do Rei e Gambito da Dama (aberturas, de Brancas); Petroff, Quatro Cavalos e Índia do Rei (defesas, de Pretas), linha por linha. Primeiro você aprende seguindo as setas, depois pratica sem ajuda. Inclui linhas principais e erros possíveis do adversário.
 - **Treinar táticas**: exercícios por tema, resolvidos no tabuleiro. O primeiro tema é **tensão de peões**: o adversário oferece uma troca e você decide entre capturar, avançar ou ignorar. Se você erra, o site mostra a resposta do adversário no tabuleiro. Depois de cada exercício, explica o motivo do lance, compara as três opções com as linhas do Stockfish e mostra em qual decisão você mais erra. O filtro "Suas aberturas" traz só posições que saem das linhas dos cursos.
 - **Treinar meio-jogo**: 40 exercícios que começam onde as linhas das aberturas terminam. Você escolhe o plano, joga de 4 a 6 lances para executá-lo e pode continuar dali contra o bot. Outros lances bons são aceitos, e em parte dos exercícios o adversário erra sem aviso. Dá para treinar por abertura ou por tema; o que teve erro volta depois.
+- **Minhas partidas**: cole um ou mais PGNs (ou escolha um arquivo) e o Stockfish do navegador analisa cada partida inteira. O relatório mostra até 3 prioridades, da que mais custou para a que menos custou, e separa o que aconteceu uma vez do que se repete. Cada erro vira um exercício na sua própria posição, e qualquer lance bom é aceito. Partidas contra o bot também entram. Erros que pediam cálculo longo, ou que vieram com a partida já decidida, ficam de fora das prioridades.
 - **Aparência**: cores do tabuleiro, estilos de peças, som e animação.
 
-O progresso, as preferências e a partida em andamento ficam salvos no `localStorage` do navegador.
+O progresso, as preferências, a partida em andamento e as partidas enviadas ficam salvos no `localStorage` do navegador. Nada é enviado para fora.
 
 ## Como rodar localmente
 
@@ -40,6 +43,8 @@ O arquivo `.nojekyll` evita que o GitHub Pages processe os arquivos.
 | `tactics.js` | Modo "Treinar táticas" (para adicionar um tema, acrescente um item em `THEMES`) |
 | `middlegame.js` | Modo "Treinar meio-jogo" |
 | `middlegame.json` | Exercícios de meio-jogo, com todos os lances já avaliados (gerado, não edite à mão) |
+| `games.js` | Aba "Minhas partidas": envio, relatório, plano de estudo e treino dos próprios erros |
+| `diagnose.js` | Lê PGNs e classifica os erros (peça solta, garfo, cravada, mate…) a partir das linhas do Stockfish |
 | `fonts/` | Fontes Newsreader (títulos) e Figtree (textos), licença SIL OFL 1.1 |
 | `tactics-tensao-peoes.json` | Exercícios de tensão de peões, já analisados (não precisam do motor no navegador) |
 | `tools/` | Scripts que geram os exercícios com o Stockfish; o site não depende deles |

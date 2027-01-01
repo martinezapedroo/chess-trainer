@@ -327,6 +327,7 @@ watchBoard(document.getElementById('board'));
 watchBoard(document.getElementById('tboard'));
 watchBoard(document.getElementById('pboard'));
 watchBoard(document.getElementById('mboard'));
+watchBoard(document.getElementById('gboard'));
 
 // ---------- página parada: os painéis não podem encolher a página a cada lance ----------
 {
