@@ -13,6 +13,7 @@ O site tem três abas: **Jogar**, **Treinar** (aberturas, táticas e meio-jogo) 
 - **Treinar táticas**: exercícios por tema, resolvidos no tabuleiro. O primeiro tema é **tensão de peões**: o adversário oferece uma troca e você decide entre capturar, avançar ou ignorar. Se você erra, o site mostra a resposta do adversário no tabuleiro. Depois de cada exercício, explica o motivo do lance, compara as três opções com as linhas do Stockfish e mostra em qual decisão você mais erra. O filtro "Suas aberturas" traz só posições que saem das linhas dos cursos.
 - **Treinar meio-jogo**: 40 exercícios que começam onde as linhas das aberturas terminam. Você escolhe o plano, joga de 4 a 6 lances para executá-lo e pode continuar dali contra o bot. Outros lances bons são aceitos, e em parte dos exercícios o adversário erra sem aviso. Dá para treinar por abertura ou por tema; o que teve erro volta depois.
 - **Minhas partidas**: busque suas partidas pelo usuário do Chess.com (API pública, sem senha), cole um ou mais PGNs ou escolha um arquivo, e o Stockfish do navegador analisa cada partida inteira. O relatório mostra até 3 prioridades, da que mais custou para a que menos custou, e separa o que aconteceu uma vez do que se repete. Cada erro vira um exercício na sua própria posição, e qualquer lance bom é aceito. Partidas contra o bot também entram. Erros que pediam cálculo longo, ou que vieram com a partida já decidida, ficam de fora das prioridades.
+- **Relatório geral** (em Minhas partidas): junta todas as partidas de um ritmo e mostra aberturas e defesas mais frequentes com o aproveitamento, quais treinar, erros e táticas mais comuns, gestão de tempo, rating, posições ganhas convertidas e como as partidas terminam. Só os erros e as táticas dependem das partidas analisadas com o motor.
 - **Aparência**: cores do tabuleiro, estilos de peças, som e animação.
 
 O progresso, as preferências, a partida em andamento e as partidas enviadas ficam salvos no `localStorage` do navegador. A busca do Chess.com envia ao Chess.com só o nome de usuário digitado; fora isso, nada sai do navegador.
@@ -45,6 +46,7 @@ O arquivo `.nojekyll` evita que o GitHub Pages processe os arquivos.
 | `middlegame.json` | Exercícios de meio-jogo, com todos os lances já avaliados (gerado, não edite à mão) |
 | `games.js` | Aba "Minhas partidas": envio, relatório, plano de estudo e treino dos próprios erros |
 | `diagnose.js` | Lê PGNs e classifica os erros (peça solta, garfo, cravada, mate…) a partir das linhas do Stockfish |
+| `overview.js` / `stats.js` | Relatório geral: a tela e as contas |
 | `fonts/` | Fontes Newsreader (títulos) e Figtree (textos), licença SIL OFL 1.1 |
 | `tactics-tensao-peoes.json` | Exercícios de tensão de peões, já analisados (não precisam do motor no navegador) |
 | `tools/` | Scripts que geram os exercícios com o Stockfish; o site não depende deles |

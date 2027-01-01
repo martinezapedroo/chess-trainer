@@ -238,7 +238,7 @@ footer a{color:inherit}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="trainer.css?v=12">
+<link rel="stylesheet" href="trainer.css?v=13">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></symbol></svg>
@@ -346,10 +346,10 @@ footer a{color:inherit}
   <section class="right" id="gpanel"></section>
 </section>
 <!-- aumente o ?v= (aqui, no trainer.css e no import de theme.js) ao mudar esses arquivos, para o navegador não misturar versões -->
-<script type="module" src="trainer.js?v=14"></script>
+<script type="module" src="trainer.js?v=15"></script>
 <script type="module" src="tactics.js?v=11"></script>
 <script type="module" src="middlegame.js?v=3"></script>
-<script type="module" src="games.js?v=2"></script>
+<script type="module" src="games.js?v=3"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>
 <script type="module">
@@ -5891,6 +5891,14 @@ function renderMoves() {
 }
 
 let toastTimer;
+// nome da abertura de uma partida guardada (sem mexer na que está no tabuleiro)
+function nameOf(sans) {
+  const g = new Chess(); let name = null, ply = 0;
+  sans.slice(0, 24).forEach((m, i) => { g.move(m); const n = NAMES[posKey(g.fen())]; if (n) { name = n; ply = i + 1; } });
+  if (!name) return { fam: 'Outras', varr: '', ply: 0 };
+  const full = Array.isArray(name) ? name[name.length - 1] : name; return { ...namePt(full), ply };
+}
+
 function toast(msg, kind, action) {
   const t = $('toast');
   t.textContent = msg; t.className = 'on' + (kind ? ' t-' + kind : '');
@@ -6109,7 +6117,7 @@ $('botbtn').onclick = () => openBotDialog();
 $('level').addEventListener('change', () => { if (S.botMode) { S.botMode.level = S.level; renderBotBar(); saveGame(); } });
 $('auto').addEventListener('change', () => { if (S.botMode && !S.autoOpp) stopBot(false); });
 
-window.__app = { engA, engB, S, getScored, scoreMoves, positionalPlan, threatsOf, openBotDialog, LEVELS };
+window.__app = { engA, engB, S, getScored, scoreMoves, positionalPlan, threatsOf, openBotDialog, LEVELS, nameOf };
 
 </script>
 </body>

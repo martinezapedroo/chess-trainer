@@ -462,5 +462,6 @@ import { TR_COURSES } from './courses.js?v=4';
   });
   tq('tflip').onclick = () => { T.flipped = !T.flipped; renderBoard(); };
   T.g = new Chess();
-  window.__trainer = { T, startLine, setMode, TR_COURSES };
+  function openCourse(c) { clearTimeout(T.timer); Object.assign(T, { course: c, view: 'course', queue: null, g: new Chess(), last: null, sel: null, flipped: c.color === 'b' }); setMode('trainer'); showTop(); }
+  window.__trainer = { T, startLine, setMode, openCourse, TR_COURSES };
 }
