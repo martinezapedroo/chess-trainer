@@ -166,7 +166,7 @@ document.head.appendChild(css);
 const wrap = document.createElement('div');
 wrap.className = 'look-wrap';
 wrap.innerHTML = `<button class="btn look-btn" id="lookbtn" aria-expanded="false" aria-controls="lookpop"><span class="sw"></span>Aparência</button><div class="look-back" id="lookback" hidden></div><div class="look-pop" id="lookpop" role="dialog" aria-label="Aparência" hidden></div>`;
-const hleft = document.querySelector('header .hleft') || document.querySelector('header');
+const hleft = document.querySelector('header .hright') || document.querySelector('header .hleft') || document.querySelector('header');
 hleft.appendChild(wrap);
 const btn = wrap.querySelector('#lookbtn'), pop = wrap.querySelector('#lookpop');
 

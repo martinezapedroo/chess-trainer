@@ -1,6 +1,6 @@
 // Tela do relatório geral (aba Minhas partidas). As contas ficam em stats.js.
 import * as St from './stats.js?v=2';
-import { openingCheck } from './diagnose.js?v=2';
+import { openingCheck } from './diagnose.js?v=3';
 import { TR_COURSES } from './courses.js?v=4';
 
 const SUBS = {
@@ -22,7 +22,8 @@ const secs = s => (s < 10 ? nf(s, 1) : Math.round(s)) + ' s';
 
 // dá nome à abertura e compara com os cursos; guarda o resultado na própria partida
 export async function prepare(games, say, stop) {
-  const todo = games.filter(g => !g.o); 
+  const todo = games.filter(g => !g.o);
+  for (let i = 0; todo.length && !(window.__app && window.__app.nameOf) && i < 300; i++) await new Promise(r => setTimeout(r, 100)); // a página ainda está carregando
   for (let i = 0; i < todo.length; i++) {
     if (i % 8 === 0) { say(i, todo.length); await new Promise(r => setTimeout(r)); if (stop()) return false; }
     const g = todo[i], n = window.__app.nameOf(g.sans), o = openingCheck(g.sans.slice(0, 30), g.color, TR_COURSES);
@@ -95,7 +96,7 @@ export function view(x) {
 
   // 4. erros e táticas
   const maxT = Math.max(...topics.map(k => k.errs.length || k.facts.length), 1);
-  const errHtml = topics.length ? [...topics].sort((a, b) => (b.errs.length || b.facts.length) - (a.errs.length || a.facts.length)).map(k => { const n = k.errs.length || k.facts.length; return meter(k.t.t, n, maxT, `${n}× em ${plural(k.ids.length, 'partida')}`); }).join('') : '<p class="small">Nenhum erro importante nas partidas analisadas.</p>';
+  const errHtml = topics.length ? [...topics].sort((a, b) => (b.errs.length || b.facts.length) - (a.errs.length || a.facts.length)).map(k => { const n = k.errs.length || k.facts.length; return `<div class="gerrt"><div><b>${k.t.t}</b><span>${k.errs.length ? `${plural(n, 'vez', 'vezes')} em ${plural(k.ids.length, 'partida')}` : plural(n, 'partida')}</span></div><p>${k.t.o}</p><span class="tbar"><i style="width:${n / maxT * 100}%"></i></span></div>`; }).join('') : '<p class="small">Nenhum erro importante nas partidas analisadas.</p>';
   const kinds = {}; done.forEach(g => g.r.errs.forEach(e => { const k = kindOf(e); if (k) { const o = kinds[k] = kinds[k] || { n: 0, ok: 0, his: 0 }; o.n++; if (x.trained(g, e)) o.ok++; if (['contra', 'solta'].includes(e.cat) || k === 'fileira') o.his++; } }));
   const tact = Object.entries(kinds).sort((a, b) => b[1].n - a[1].n);
   const tactHtml = tact.length ? `<ul class="tlines">${tact.map(([k, o]) => `<li><div><b>${SUBS[k][0]}</b> <span class="muted small">${plural(o.n, 'vez', 'vezes')}</span><br><span class="muted small">${SUBS[k][1]}${o.his && o.his < o.n ? ` ${o.his} do adversário e ${o.n - o.his} sua${o.n - o.his === 1 ? '' : 's'} que passou${o.n - o.his === 1 ? '' : 'ram'}.` : ''}</span></div><div class="tl-btns">${btn(`data-okind="${k}"`, `${o.ok}/${o.n} · Treinar`)}</div></li>`).join('')}</ul>` : '<p class="small">Nenhuma tática com nome certo apareceu nas partidas analisadas.</p>';

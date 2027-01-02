@@ -286,3 +286,49 @@ function explain(fenB, mv, fenA, lB, lA, me, endCp) {
   return done('dificil', '');
 }
 const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// Por que este lance é bom? Só diz o que dá para conferir no tabuleiro. line: lances em SAN, a começar por ele.
+// Devolve frases cujo sujeito é o próprio lance ("ataca...", "protege..."); lista vazia quando não há nada concreto.
+export function why(fen, line) {
+  const g = new Chess(fen), me = g.turn(), foe = opp(me), A = mapOf(g), out = [], h = new Chess(fen), us = [];
+  for (const s of line) { try { us.push(uciOf(h.move(s))); } catch (e) { break; } }
+  const mv = g.move(line[0]), B = mapOf(g), { from, to, piece, captured } = mv, home = me === 'w' ? '1' : '8';
+  if (g.isCheckmate()) return ['dá xeque-mate'];
+  if (h.isCheckmate() && h.turn() === foe) out.push(`começa uma sequência que termina em mate (${line.slice(0, us.length).join(' ')})`);
+  const f = follow(fen, us, us.length, me), gain = f.mat - balance(A, me);
+  if (mv.promotion) out.push(`promove o peão a ${ART[mv.promotion].slice(2)}`);
+  const net = captured ? VAL[captured] - see(B, to, foe) : 0, sq = mv.flags && mv.flags.includes('e') ? to[0] + from[1] : to;
+  if (captured) {
+    const what = `${ART[captured]} de ${sq}`, fem = ART[captured][0] === 'a' ? 'a' : 'o', last = us.length > 1 && f.caps[1] && f.caps[1].i === 1 && f.caps[1].sq === to;
+    if (!attackers(B, to, foe).length) out.push(`captura ${what} de graça: ${fem === 'a' ? 'ela' : 'ele'} estava sem defesa`);
+    else if (net >= (captured === 'p' ? 1 : 2)) out.push(`captura ${what} e sai ganhando material mesmo que ele recapture`);
+    else out.push(last ? `troca ${captured === piece ? { p: 'peões', n: 'os cavalos', b: 'os bispos', r: 'as torres', q: 'as damas' }[piece] : `${ART[piece]} pel${ART[captured]}`} em ${to}` : `captura ${what}`);
+  }
+  const m = us.length > 1 ? motif(fen, us[0], f.caps) : null;
+  if (m) out.push(m.txt);
+  // peça minha que estava caindo e deixou de cair
+  const hang = Object.keys(A).filter(s => A[s].c === me && !'pk'.includes(A[s].t) && see(A, s, foe) >= 2);
+  const safe = hang.filter(s => (s === from ? see(B, to, foe) < 2 : B[s] && B[s].c === me && see(B, s, foe) < 2)).sort((a, b) => VAL[A[b].t] - VAL[A[a].t])[0];
+  if (safe) { const fem = ART[A[safe].t][0] === 'a'; out.push(safe === from ? `tira ${ART[A[safe].t]} de ${safe}, onde estava atacad${fem ? 'a' : 'o'}` : `protege ${ART[A[safe].t]} de ${safe}, que estava atacad${fem ? 'a' : 'o'}`); }
+  // ameaça nova: uma peça dele que passa a poder ser capturada com lucro na minha próxima vez
+  if (!m) {
+    const p = g.fen().split(' '); p[1] = me; p[3] = '-'; let legal = null;
+    if (!g.inCheck()) try { legal = new Chess(p.join(' ')).moves({ verbose: true }); } catch (e) {}
+    const hit = legal && Object.keys(B).filter(s => B[s].c === foe && !'pk'.includes(B[s].t) && see(B, s, me) >= 2 && !(A[s] && see(A, s, me) >= 2) && legal.some(x => x.to === s)).sort((a, b) => VAL[B[b].t] - VAL[B[a].t])[0];
+    if (hit) out.push(`passa a ameaçar ${ART[B[hit].t]} de ${hit}`);
+    if (g.inCheck() && !captured) out.push('dá xeque e obriga o adversário a responder a ele');
+  }
+  if (/^O-O/.test(mv.san)) out.push('leva o rei para um lugar mais seguro e traz a torre para o jogo');
+  if (out.length < 2 && !captured) {
+    if ('nb'.includes(piece) && from[1] === home && to[1] !== home) out.push(`põe ${ART[piece]} em jogo`);
+    const pawns = c => Object.keys(B).filter(s => B[s].t === 'p' && B[s].c === c);
+    if (piece === 'r' && !pawns('w').concat(pawns('b')).some(s => s[0] === to[0]) && from[0] !== to[0]) out.push(`coloca a torre na coluna ${to[0]}, que está aberta`);
+    if (piece === 'p') {
+      const ahead = s => (me === 'w' ? +s[1] > +to[1] : +s[1] < +to[1]) && Math.abs(s.charCodeAt(0) - to.charCodeAt(0)) <= 1;
+      if (!pawns(foe).some(ahead)) out.push('avança um peão passado, que nenhum peão dele pode parar');
+      else if (/^[de][45]$/.test(to)) out.push('ganha espaço no centro');
+    }
+  }
+  if (gain >= 2 && !m && !(captured && net >= 2) && !h.isCheckmate()) out.push(`começa uma sequência que ganha ${worthTxt(gain, f.caps, me)}`);
+  return out.slice(0, 3);
+}

@@ -1,8 +1,8 @@
 import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=4';
-import './theme.js?v=8';
-import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } from './diagnose.js?v=2';
-import * as Ov from './overview.js?v=2';
+import './theme.js?v=9';
+import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP, why, posKey } from './diagnose.js?v=3';
+import * as Ov from './overview.js?v=3';
 // ===================== Minhas partidas: relatório, padrões e plano de estudo =====================
 // Tudo fica guardado só neste navegador. A análise usa o mesmo Stockfish da aba Jogar.
 {
@@ -19,14 +19,14 @@ import * as Ov from './overview.js?v=2';
 
   // O que cada tipo de erro pede de treino. cats: erros (viram exercícios); fact: fatos da partida (viram prática).
   const TOPICS = {
-    resposta: { cats: ['solta', 'contra'], t: 'Ver a resposta do adversário', d: 'Antes de soltar a peça, procure os xeques, as capturas e os ataques que ele passa a ter.' },
-    golpe: { cats: ['golpe', 'gratis'], t: 'Achar o ganho de material', d: 'Na sua vez, comece pelos xeques, pelas capturas e pelas peças dele sem defesa.' },
-    mate: { cats: ['mate'], t: 'Mates: dar e evitar', d: 'Com damas e torres no tabuleiro, confira os xeques dos dois lados e deixe uma casa de fuga para o seu rei.' },
-    vantagem: { fact: 'vantagem', t: 'Ganhar a posição ganha', d: 'Com vantagem, troque peças, evite complicar e responda primeiro às ameaças.' },
-    tempo: { fact: 'tempo', t: 'Controle do relógio', d: 'Gaste tempo nos lances com capturas e xeques e jogue rápido os simples. Partidas com acréscimo, como 10+5, ajudam a criar esse ritmo.' },
-    abertura: { cats: ['abertura'], t: 'Primeiros lances', d: 'Erros que apareceram antes do lance 11.' },
-    final: { cats: ['final'], t: 'Finais', d: 'Erros com poucas peças no tabuleiro.' },
-    rei: { fact: 'rei', t: 'Proteger o rei cedo', d: 'Roque antes do lance 10, de preferência. Com as damas no tabuleiro, o rei no centro vira alvo.' },
+    resposta: { cats: ['solta', 'contra'], t: 'Não ver a ameaça do adversário', o: 'Uma peça ficou sem defesa, ou o lance permitiu um golpe dele.', d: 'Antes de soltar a peça, procure os xeques, as capturas e os ataques que ele passa a ter.' },
+    golpe: { cats: ['golpe', 'gratis'], t: 'Deixar passar um ganho de material', o: 'Dava para ganhar uma peça ou um peão, e você jogou outra coisa.', d: 'Na sua vez, comece pelos xeques, pelas capturas e pelas peças dele sem defesa.' },
+    mate: { cats: ['mate'], t: 'Mate perdido ou permitido', o: 'Você tinha mate e não viu, ou deixou o adversário dar mate.', d: 'Com damas e torres no tabuleiro, confira os xeques dos dois lados e deixe uma casa de fuga para o seu rei.' },
+    vantagem: { fact: 'vantagem', t: 'Não vencer com a posição ganha', o: 'Você tinha 3 peões ou mais de vantagem, e a partida não virou vitória.', d: 'Com vantagem, troque peças, evite complicar e responda primeiro às ameaças.' },
+    tempo: { fact: 'tempo', t: 'Perder no relógio', o: 'Seu tempo acabou antes do fim da partida.', d: 'Gaste tempo nos lances com capturas e xeques e jogue rápido os simples. Partidas com acréscimo, como 10+5, ajudam a criar esse ritmo.' },
+    abertura: { cats: ['abertura'], t: 'Erro na abertura', o: 'Um lance ruim até o lance 10.', d: 'Erros que apareceram antes do lance 11.' },
+    final: { cats: ['final'], t: 'Erro no final', o: 'Um lance ruim com poucas peças no tabuleiro.', d: 'Erros com poucas peças no tabuleiro.' },
+    rei: { fact: 'rei', t: 'Demorar para rocar', o: 'No lance 14, seu rei ainda estava sem roque.', d: 'Roque antes do lance 10, de preferência. Com as damas no tabuleiro, o rei no centro vira alvo.' },
   };
   const SUB = { cravada: 'cravada', garfo: 'ataque duplo', descoberto: 'ataque descoberto', espeto: 'espeto', fileira: 'mate na última fileira' };
 
@@ -35,7 +35,18 @@ import * as Ov from './overview.js?v=2';
   let D = {};
   try { D = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { D = {}; }
   D.me = D.me || []; D.games = D.games || []; D.done = D.done || {}; D.man = D.man || {}; D.gone = D.gone || [];
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { toast('O navegador não deixou guardar as partidas: o espaço acabou.'); return false; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); document.dispatchEvent(new Event('datasaved')); return true; } catch (e) { toast('O navegador não deixou guardar as partidas: o espaço acabou.'); return false; } };
+  // a conta (ou outra aba) trouxe dados novos: troca no lugar, para não soltar a partida aberta nem a análise em curso
+  document.addEventListener('dataloaded', () => {
+    const raw = localStorage.getItem(KEY); if (raw === JSON.stringify(D)) return;
+    let n; try { n = JSON.parse(raw || '{}') || {}; } catch (e) { return; }
+    const old = new Map(D.games.map(g => [g.id, g]));
+    const games = (n.games || []).map(g => { const o = old.get(g.id); if (!o) return g; Object.keys({ ...o, ...g }).forEach(k => { if (JSON.stringify(o[k]) !== JSON.stringify(g[k])) { if (k in g) o[k] = g[k]; else delete o[k]; } }); return o; });
+    Object.keys(D).forEach(k => delete D[k]);
+    Object.assign(D, { me: [], done: {}, man: {}, gone: [] }, n, { games });
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    if (document.body.classList.contains('mode-games') && !typing && !S.get && ['home', 'overview'].includes(S.view)) render();
+  });
   let tTimer;
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.className = 'on'; clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove('on'), 4500); }
 
@@ -165,7 +176,7 @@ import * as Ov from './overview.js?v=2';
       return null;
     }
     const n = { id, n: D.n = (D.n || 0) + 1, white: g.white, black: g.black, we: g.we, be: g.be, date: g.date, time: g.time, tc: g.tc, result: g.result, end: g.end, sans: g.sans, color: color || null, r: null, ...(g.clk ? { clk: g.clk } : {}), ...more };
-    D.games.push(n); return n;
+    D.games.push(n); D.gone = D.gone.filter(i => i !== n.id); return n;
   }
   // só as mais recentes entram na fila do motor; as outras ficam guardadas para quando o usuário quiser
   function hold(list) { const l = new Set(list); sorted().filter(g => l.has(g)).slice(BATCH).forEach(g => { g.lite = true; }); return Math.max(0, list.length - BATCH); }
@@ -348,7 +359,8 @@ import * as Ov from './overview.js?v=2';
   function startItem() {
     clearTimeout(S.timer);
     const { g, e } = item();
-    Object.assign(S, { view: 'train', state: 'intro', color: g.color, flipped: g.color === 'b', sans: g.sans.slice(0, e.ply - 1), base: e.ply - 1, tries: 0, hint: 0, helped: false, shown: false, sel: null, wrongSq: null, temp: null, msg: null });
+    Object.assign(S, { view: 'train', state: 'intro', color: g.color, flipped: g.color === 'b', sans: g.sans.slice(0, e.ply - 1), base: e.ply - 1, base0: e.ply - 1, tok: (S.tok || 0) + 1, k: 1, steps: [], first: null, stepShown: false, show: 'seq', seq: null,
+      tgt: { bu: e.bu, best: e.best, b: e.b, line: e.line, mate: e.sub === 'perdido' }, tries: 0, hint: 0, helped: false, shown: false, sel: null, wrongSq: null, temp: null, msg: null });
     S.pos = positions(S.sans); S.at = Math.max(0, S.base - 1);
     render(); showBoard();
     S.timer = setTimeout(() => { S.at = S.base; S.state = 'play'; render(); }, 650);
@@ -360,44 +372,77 @@ import * as Ov from './overview.js?v=2';
     S.sel = null; S.hint = 0;
     check(mv); return true;
   }
+  // o exercício é uma sequência: você joga, ele responde o melhor, e você continua (até 3 lances, ou até o mate)
+  const STEPS = 3;
+  const toUci = (fen, u) => new Chess(fen).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+  const toSans = (fen, pv, n) => { const g = new Chess(fen), out = []; for (const u of pv.slice(0, n)) { try { out.push(g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san); } catch (e) { break; } } return out; };
+  const toPos = (fen, m) => { const g = new Chess(fen); g.move(m); return g.fen(); };
+  const score = l => { const s = S.color === 'w' ? 1 : -1; return l.mate != null ? (l.mate * s > 0 ? 9990 : -9990) : l.cp * s; };
+  async function ask(fen) { if (!pool.length) pool = await engines(); const l = pool.length ? await evalPos(fen, { depth: 14 }, true) : null; return l && l.length ? l[0] : null; }
   async function check(mv) {
-    const it = item(), { e } = it, g = new Chess(S.pos[S.base].fen); g.move(mv.san);
+    const tok = S.tok, { e } = item(), tg = S.tgt, fen = S.pos[S.base].fen, g = new Chess(fen); g.move(mv.san);
     S.temp = { fen: g.fen(), last: { from: mv.from, to: mv.to } };
-    if (uci(mv) === e.bu) { solved(mv, null); return; }
-    if (mv.san === e.san) { // explica o estrago sem entregar a resposta
+    if (uci(mv) === tg.bu) { solved(mv, null, tg.line); return; }
+    if (S.k === 1 && mv.san === e.san) { // explica o estrago sem entregar a resposta
       const safe = ['solta', 'contra'].includes(e.cat) || e.cat === 'mate' && e.sub !== 'perdido';
       wrong(mv, `<b>${fig(mv.san)}</b> foi o lance da partida: ${safe ? `ele ${fig(e.txt)}` : `a posição foi de ${evalTxt(e.b)} para ${evalTxt(e.a)}.`}`); return;
     }
-    if (g.isCheckmate()) { solved(mv, 10000); return; }
+    if (g.isCheckmate()) { solved(mv, 10000, [mv.san]); return; }
     S.state = 'wait'; S.msg = { kind: 'info', html: `Conferindo <b>${fig(mv.san)}</b>…` }; render();
-    if (!pool.length) pool = await engines();
-    const l = pool.length ? await evalPos(g.fen(), { depth: 14 }, true) : null;
-    if (item() !== it || S.state !== 'wait') return;
-    if (!l || !l.length) {
+    const l = await ask(g.fen());
+    if (S.tok !== tok || S.state !== 'wait') return;
+    if (!l) {
       if (g.isGameOver()) { wrong(mv, `<b>${fig(mv.san)}</b> empata a partida.`); return; }
       wrong(mv, `Não consegui avaliar <b>${fig(mv.san)}</b>. Procure o melhor lance da posição.`, true); return;
     }
-    const s = S.color === 'w' ? 1 : -1, cp = l[0].mate != null ? (l[0].mate * s > 0 ? 9990 : -9990) : l[0].cp * s;
-    const good = e.sub === 'perdido' ? cp > 9000 : winP(e.b) - winP(cp) <= 6;
-    if (good) { solved(mv, cp); return; }
-    const reply = new Chess(g.fen()).move({ from: l[0].pv[0].slice(0, 2), to: l[0].pv[0].slice(2, 4), promotion: l[0].pv[0][4] }).san;
-    wrong(mv, e.sub === 'perdido' && cp > 300 ? `<b>${fig(mv.san)}</b> continua ganhando, mas aqui havia mate.` : `<b>${fig(mv.san)}</b> ainda não resolve: depois de <b>${fig(reply)}</b>, a posição fica em ${evalTxt(cp)}. O melhor lance leva a ${evalTxt(e.b)}.`);
+    const cp = score(l), rest = toSans(g.fen(), l.pv, 4);
+    if (tg.mate ? cp > 9000 : winP(tg.b) - winP(cp) <= (S.k === 1 ? 6 : 8)) { solved(mv, cp, [mv.san, ...rest]); return; }
+    const bad = why(g.fen(), rest)[0];
+    wrong(mv, tg.mate && cp > 300 ? `<b>${fig(mv.san)}</b> continua ganhando, mas aqui havia mate.` : `<b>${fig(mv.san)}</b> ainda não resolve: ele responde <b>${fig(rest[0])}</b>${bad ? `, que ${fig(bad)}` : ''}. A posição fica em ${evalTxt(cp)}; o melhor lance leva a ${evalTxt(tg.b)}.`);
   }
   function wrong(mv, html, free) {
-    if (!free) S.tries++;
+    if (!free && S.k === 1) S.tries++;
     S.state = 'wait'; S.wrongSq = mv.to; S.msg = { kind: free ? 'info' : 'bad', html: `${free ? '' : '✗ '}${html} <b>Tente de novo.</b>` };
     render();
     S.timer = setTimeout(() => { S.temp = null; S.wrongSq = null; S.state = 'play'; render(); }, 1500);
   }
-  function solved(mv, cp) {
-    const { g, e } = item(), line = uci(mv) === e.bu ? e.line : [mv.san], clean = !S.tries && !S.helped;
-    S.temp = null; S.state = 'done'; S.sans = S.sans.slice(0, S.base).concat(line); S.pos = positions(S.sans); S.at = S.base + 1;
-    S.msg = { alt: uci(mv) !== e.bu, san: mv.san, cp, clean };
-    // conta como treinado quando sai sem dica e sem mostrar a solução; errar antes de acertar não impede
-    const k = errKey(g, e), old = D.done[k]; D.done[k] = { ok: !S.helped || !!(old && old.ok), first: clean }; save();
+  const whyTxt = w => (w.length ? w.slice(0, -1).join(', ') + (w.length > 1 ? ' e ' : '') + w[w.length - 1] + '.' : '');
+  // line: o lance jogado e a continuação do motor
+  async function solved(mv, cp, line) {
+    const tok = S.tok, { g, e } = item(), tg = S.tgt, fen = S.pos[S.base].fen, alt = uci(mv) !== tg.bu;
+    S.steps.push({ ply: S.base + 1, san: mv.san, why: why(fen, line), alt, best: tg.best, cp: cp ?? tg.b, shown: S.stepShown }); S.stepShown = false;
+    if (S.k === 1) { // conta como treinado quando o primeiro lance sai sem dica; errar antes de acertar não impede
+      S.first = { clean: !S.tries && !S.helped, helped: S.helped, shown: S.shown };
+      const k = errKey(g, e), old = D.done[k]; D.done[k] = { ok: !S.helped || !!(old && old.ok), first: S.first.clean }; save();
+    }
+    S.temp = null; S.hint = 0; S.sans = S.sans.slice(0, S.base).concat(mv.san); S.pos = positions(S.sans); S.at = S.base + 1;
+    const me = S.steps[S.steps.length - 1], over = () => new Chess(S.pos[S.pos.length - 1].fen).isGameOver(), said = `✓ <b>${fig(mv.san)}</b>${me.why.length ? ` ${fig(whyTxt(me.why))}` : ' deixa a posição melhor, sem golpe imediato.'}`;
+    if (over() || S.k >= (tg.mate ? 5 : STEPS)) { finish(); return; }
+    S.state = 'wait'; S.msg = { kind: 'ok', html: `${said} Ele está respondendo…` }; render(); showBoard();
+    // resposta dele e o melhor lance seguinte
+    let rep = line[1]; if (!rep) { const l = await ask(S.pos[S.at].fen); if (S.tok !== tok) return; rep = l && toSans(S.pos[S.at].fen, l.pv, 1)[0]; }
+    if (!rep) { finish(); return; }
+    const after = new Chess(S.pos[S.at].fen); after.move(rep);
+    if (after.isGameOver()) { S.sans.push(rep); S.pos = positions(S.sans); finish(); return; }
+    const [l] = await Promise.all([ask(after.fen()), wait(700)]);
+    if (S.tok !== tok) return;
+    if (!l || score(l) < -600) { finish(); return; } // sem motor, ou posição já perdida: não há o que treinar
+    const ln = toSans(after.fen(), l.pv, 5), c = score(l);
+    // não pede lances que só desfazem o anterior, nem um terceiro lance sem razão concreta
+    const undo = S.steps.some(x => posKey(toPos(after.fen(), ln[0])) === posKey(S.pos[x.ply].fen));
+    if (!tg.mate && (undo || S.k > 1 && !why(after.fen(), ln).length)) { finish(); return; }
+    S.tgt = { bu: l.pv[0], best: ln[0], b: c, line: ln, mate: c > 9000 };
+    S.sans.push(rep); S.pos = positions(S.sans); S.base = S.at = S.sans.length; S.k++; S.state = 'play';
+    S.msg = { kind: 'ok', html: `${said} Ele respondeu <b>${fig(rep)}</b>. <b>${tg.mate ? 'Continue até o mate.' : 'E agora?'}</b>` };
     render(); showBoard();
   }
-  function reveal() { S.helped = S.shown = true; S.hint = 0; const u = item().e.bu; solved(new Chess(S.pos[S.base].fen).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] })); }
+  function finish() { S.tok++; S.state = 'done'; S.show = 'seq'; S.seq = S.sans; S.at = Math.min(S.base0 + 1, S.pos.length - 1); S.temp = null; render(); showBoard(); }
+  function reveal() { if (S.k === 1) S.helped = S.shown = true; S.stepShown = true; S.hint = 0; solved(toUci(S.pos[S.base].fen, S.tgt.bu), null, S.tgt.line); }
+  // no fim: alterna entre a sequência treinada e o que acontecia depois do lance da partida
+  function showLine(k) {
+    const { g, e } = item(); S.show = k;
+    S.sans = k === 'seq' ? S.seq : g.sans.slice(0, S.base0).concat(e.san, e.rep); S.pos = positions(S.sans); S.at = S.base0 + 1; render(); showBoard();
+  }
 
   // ---------- painéis ----------
   const panel = $('gpanel'), status = $('gstatus'), small = matchMedia('(max-width:920px)');
@@ -499,7 +544,7 @@ import * as Ov from './overview.js?v=2';
     });
     on('#greset', b => { // dois cliques em vez de confirm(), que é bloqueado em páginas incorporadas
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Clique de novo para apagar partidas, relatórios e progresso'; return; }
-      stopRun(); stopGet(); D.cc = null; D.gone = []; S.user = ''; S.help = null; D.games = []; D.done = {}; D.man = {}; D.me = []; S.notes = []; save(); render(); showTop();
+      stopRun(); stopGet(); D.cc = null; D.gone = []; D.wiped = Date.now(); S.user = ''; S.help = null; D.games = []; D.done = {}; D.man = {}; D.me = []; S.notes = []; save(); render(); showTop();
     });
   }
   // ---------- relatório geral ----------
@@ -556,7 +601,7 @@ import * as Ov from './overview.js?v=2';
     panel.innerHTML = `<div class="panel"><h3>Qual destes é você?</h3><p class="small">${dateTxt(g) ? `Partida de ${dateTxt(g)}, com` : 'Partida com'} ${plural(Math.ceil(g.sans.length / 2), 'lance')}. ${l.length > 1 ? `A resposta vale para as outras ${l.length - 1 === 1 ? 'partidas' : l.length - 1 + ' partidas'} em que o nome aparecer.` : 'O site vai lembrar do nome nas próximas.'}</p>
       <div class="gwho">${btn('w', g.white)}${btn('b', g.black)}</div><button class="linkbtn" id="gskip">Não joguei esta partida: tirar da lista</button>${notesHtml()}</div>`;
     on('[data-c]', b => { const n = b.dataset.c === 'w' ? g.white : g.black; g.color = b.dataset.c; if (n && g.white !== g.black && !D.me.includes(n)) D.me.push(n); resolve(false); });
-    on('#gskip', () => { D.games = D.games.filter(x => x !== g); resolve(false); });
+    on('#gskip', () => { D.games = D.games.filter(x => x !== g); D.gone.push(g.id); resolve(false); });
   }
 
   // ---------- relatório de uma partida ----------
@@ -622,28 +667,34 @@ import * as Ov from './overview.js?v=2';
     const where = `<p class="muted small" style="margin-bottom:0">Da sua partida contra ${esc(rival(g))}${dateTxt(g) ? `, em ${dateTxt(g)}` : ''}.</p>`;
     if (!done) {
       status.textContent = S.state === 'intro' ? 'O adversário vai jogar…' : review ? 'Vendo uma posição anterior' : S.state === 'wait' ? (S.wrongSq ? 'Tente outro lance' : 'Conferindo…') : `Sua vez · você joga de ${S.color === 'w' ? 'brancas' : 'pretas'}`;
-      const u = e.bu, m = S.hint ? new Chess(S.pos[S.base].fen).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }) : null;
-      panel.innerHTML = `<div class="panel tsess">${head}<h3 class="tlname">Ache um lance melhor que o da partida</h3>
+      const u = S.tgt.bu, m = S.hint ? new Chess(S.pos[S.base].fen).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }) : null;
+      panel.innerHTML = `<div class="panel tsess">${head}<h3 class="tlname">${S.k === 1 ? 'Ache um lance melhor que o da partida' : 'Continue a sequência'}</h3>
+        <p class="muted small" style="margin:0 0 8px">${S.tgt.mate ? 'Sequência até o mate' : `Lance ${S.k} de até ${STEPS}`}</p>
         <div class="tmsg ${S.msg ? S.msg.kind : 'info'}" role="status">${S.msg ? S.msg.html : 'Você já esteve nesta posição e ela custou caro. O que jogar agora?'}</div>
         ${m ? `<div class="tmsg learn" style="margin-top:8px">${S.hint > 1 ? `O lance é <b>${fig(m.san)}</b>.` : `Dica: jogue com <b>${PIECE[m.piece]} de ${m.from}</b>.`}</div>` : ''}
-        <div class="row" style="margin-top:12px"><button class="btn sm" id="ghint" ${S.state === 'play' && !review && S.hint < 2 ? '' : 'disabled'}>${S.hint ? 'Mostrar o lance' : 'Dica'}</button><button class="btn sm" id="gsol" ${S.state === 'play' ? '' : 'disabled'}>Ver a solução</button></div>${where}</div>`;
-      on('#ghint', () => { S.helped = true; S.hint++; S.sel = null; render(); }); on('#gsol', reveal);
+        <div class="row" style="margin-top:12px"><button class="btn sm" id="ghint" ${S.state === 'play' && !review && S.hint < 2 ? '' : 'disabled'}>${S.hint ? 'Mostrar o lance' : 'Dica'}</button><button class="btn sm" id="gsol" ${S.state === 'play' && !review ? '' : 'disabled'}>${S.k === 1 ? 'Ver a solução' : 'Ver este lance'}</button>${S.k > 1 ? `<button class="btn sm" id="gstop" ${S.state === 'play' ? '' : 'disabled'}>Parar aqui</button>` : ''}</div>${where}</div>`;
+      on('#ghint', () => { S.helped = true; S.hint++; S.sel = null; render(); }); on('#gsol', reveal); on('#gstop', finish);
     } else {
-      const m = S.msg, last = S.qi === n - 1;
-      status.innerHTML = S.at === S.base ? 'Posição do exercício' : S.at < S.base ? 'Vendo uma posição anterior' : `Depois de ${fig(plyLabel(S.at) + S.sans[S.at - 1])}`;
-      panel.innerHTML = `<div class="panel tsess">${head}<h3 class="tlname">${S.shown ? 'A solução' : S.helped ? 'Resolvido com dica' : m.clean ? 'Certo de primeira' : 'Você achou'}</h3>
-        <div class="tdone" role="status"><p><b>${fig(m.san)}</b> ${m.alt ? `resolve (posição em ${evalTxt(m.cp)}). O motor prefere <b>${fig(e.best)}</b>.` : 'é o melhor lance.'}</p></div>
+      const last = S.qi === n - 1, F = S.first, seq = S.show === 'seq';
+      status.innerHTML = S.at === S.base0 ? 'Posição do exercício' : S.at < S.base0 ? 'Vendo uma posição anterior' : `Depois de ${fig(plyLabel(S.at) + S.sans[S.at - 1])}`;
+      const rows = S.steps.map(x => `<li><b>${fig(plyLabel(x.ply) + x.san)}</b>${x.shown ? ' <span class="tbadge n">mostrado</span>' : ''} ${x.why.length ? fig(whyTxt(x.why)) : 'Sem golpe imediato: é o lance que deixa a posição melhor, segundo o motor.'}${x.alt ? ` <span class="muted">O motor prefere ${fig(x.best)}.</span>` : ''}</li>`).join('');
+      // o outro lado da comparação: o que o lance da partida permitia
+      const bad = !e.txt && e.rep.length ? why(new Chess(positions(g.sans.slice(0, e.ply))[e.ply].fen).fen(), e.rep) : [];
+      panel.innerHTML = `<div class="panel tsess">${head}<h3 class="tlname">${F.shown ? 'A solução' : F.helped ? 'Resolvido com dica' : F.clean ? 'Certo de primeira' : 'Você achou'}</h3>
         <div class="row">${last ? `<button class="btn primary" id="gexit2">Concluir</button>` : '<button class="btn primary" id="gnext">Próxima posição</button>'}<button class="btn" id="gagain">Repetir</button><button class="btn" id="gbot">Jogar daqui contra o bot</button></div>
-        <p>${moment(e)}</p>
-        ${S.helped ? '<p class="muted small">Com ajuda, a posição continua na lista para você tentar de novo.</p>' : ''}
-        ${m.alt || e.line.length < 2 ? '' : `<p class="small">Use Avançar para ver a continuação: ${fig(e.line.join(' '))}.</p>`}${where}</div>`;
+        <h4 class="sec">Por que funciona</h4><ol class="gwhy">${rows}</ol>
+        <h4 class="sec">E na partida</h4><p>${moment(e)}${bad.length ? ` Ele podia responder <b>${fig(e.rep[0])}</b>, que ${fig(whyTxt(bad))}` : ''}</p>
+        <div class="gcmp"><div><span>Com ${fig(S.steps[0].san)}</span><b>${evalTxt(S.steps[0].cp)}</b></div><div><span>Com ${fig(e.san)}</span><b>${evalTxt(e.a)}</b></div></div>
+        <div class="gwho" role="group" aria-label="Ver no tabuleiro"><button class="btn sm ${seq ? 'soft' : ''}" data-show="seq" aria-pressed="${seq}">Ver a sequência</button>${e.rep.length ? `<button class="btn sm ${seq ? '' : 'soft'}" data-show="jogo" aria-pressed="${!seq}">Ver o lance da partida</button>` : ''}</div>
+        <p class="muted small">Use Avançar e Voltar para ver os lances no tabuleiro.${F.helped ? ' Como o primeiro lance teve ajuda, a posição continua na lista.' : ''}</p>${where}</div>`;
+      on('[data-show]', b => showLine(b.dataset.show));
       on('#gnext', () => { S.qi++; startItem(); }); on('#gagain', startItem); on('#gexit2', leave);
-      on('#gbot', () => toBot(S.sans.slice(0, S.base + 1), S.color, `sua partida contra ${rival(g)}`));
+      on('#gbot', () => toBot(S.seq.slice(0, S.base0 + 1), S.color, `sua partida contra ${rival(g)}`));
     }
     on('#gexit', leave);
   }
   function leave() {
-    clearTimeout(S.timer);
+    clearTimeout(S.timer); S.tok = (S.tok || 0) + 1;
     const back = S.view === 'train' && S.from === 'report' ? item().g : null;
     if (back) { openReport(back, null, S.up); return; }
     if (S.view === 'train' && S.from === 'overview' || S.view === 'report' && S.up === 'overview') { openOverview(); return; }
@@ -658,7 +709,7 @@ import * as Ov from './overview.js?v=2';
   function render() {
     if (S.view !== 'home') renderBoard();
     const list = ['home', 'who', 'overview'].includes(S.view);
-    $('games').classList.toggle('tlist', list); $('gleave').hidden = list;
+    $('games').classList.toggle('tlist', list); $('games').classList.toggle('seqdone', S.view === 'train' && S.state === 'done'); $('gleave').hidden = list;
     ({ home: renderHome, who: renderWho, overview: renderOverview, report: renderReport, train: renderTrain })[S.view]();
   }
   $('gleave').onclick = leave;
