@@ -1,6 +1,7 @@
 /**
  * Dá a cada arquivo de código e de estilo uma versão tirada do próprio conteúdo, para o navegador
- * nunca misturar arquivos novos com antigos. Rode depois de mudar src/ ou styles/:
+ * nunca misturar arquivos novos com antigos. Também pede todos de uma vez, para a página abrir rápido.
+ * Rode depois de mudar src/ ou styles/:
  *
  *   node tools/atualizar-versoes.mjs            grava as versões no index.html
  *   node tools/atualizar-versoes.mjs --conferir falha se o index.html estiver desatualizado
@@ -14,6 +15,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PAGE = join(ROOT, 'index.html');
 const VERSION_LENGTH = 8;
 const IMPORT_MAP = /(<script type="importmap">\n)[\s\S]*?(\n<\/script>)/;
+const PRELOADS = /(?:<link rel="modulepreload"[^\n]*\n)*(?=<script type="module")/;
 const VERSIONED_LINK = /(href|src)="((?:src|styles)\/[^"?]+)\?v=[^"]*"/g;
 
 const versionOf = path =>
@@ -25,9 +27,12 @@ const modulePaths = () => readdirSync(join(ROOT, 'src'), { recursive: true })
   .sort();
 
 function withCurrentVersions(html) {
-  const imports = Object.fromEntries(modulePaths().map(path => [`./${path}`, `./${path}?v=${versionOf(path)}`]));
+  const versioned = modulePaths().map(path => [path, `${path}?v=${versionOf(path)}`]);
+  const imports = Object.fromEntries(versioned.map(([path, url]) => [`./${path}`, `./${url}`]));
+  const preloads = versioned.map(([, url]) => `<link rel="modulepreload" href="${url}">\n`).join('');
   return html
     .replace(IMPORT_MAP, (_, opening, closing) => opening + JSON.stringify({ imports }, null, 1) + closing)
+    .replace(PRELOADS, preloads)
     .replace(VERSIONED_LINK, (_, attribute, path) => `${attribute}="${path}?v=${versionOf(path)}"`);
 }
 
