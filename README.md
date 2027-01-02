@@ -15,7 +15,7 @@ O site tem três abas: **Jogar**, **Treinar** (aberturas, táticas e meio-jogo) 
 - **Minhas partidas**: busque suas partidas pelo usuário do Chess.com (API pública, sem senha), cole um ou mais PGNs ou escolha um arquivo, e o Stockfish do navegador analisa cada partida inteira. O relatório mostra até 3 prioridades, da que mais custou para a que menos custou, e separa o que aconteceu uma vez do que se repete. Cada erro vira um exercício na sua própria posição, e qualquer lance bom é aceito. Partidas contra o bot também entram. Erros que pediam cálculo longo, ou que vieram com a partida já decidida, ficam de fora das prioridades.
 - **Relatório geral** (em Minhas partidas): junta todas as partidas de um ritmo e mostra aberturas e defesas mais frequentes com o aproveitamento, quais treinar, erros e táticas mais comuns, gestão de tempo, rating, posições ganhas convertidas e como as partidas terminam. Por padrão olha os últimos 3 meses, separa as aberturas que você não joga mais e compara as partidas recentes com as anteriores. Só os erros e as táticas dependem das partidas analisadas com o motor.
 - **Treino dos próprios erros**: cada posição é uma sequência de até 3 lances, com o adversário respondendo o melhor. No fim, o site explica cada lance e compara com o da partida.
-- **Conta** (opcional): entra com o Google e mantém cursos, táticas, meio-jogo, partidas e preferências iguais em todos os aparelhos. Ao sair da conta, os dados são tirados do aparelho. Também baixa e restaura uma cópia em arquivo. Ver [Ativar a conta](#ativar-a-conta).
+- **Conta** (opcional): entra com o Google e mantém cursos, táticas, meio-jogo, partidas e preferências iguais em todos os aparelhos. Ao sair da conta, os dados são tirados do aparelho. Ver [Ativar a conta](#ativar-a-conta).
 - **Aparência**: cores do tabuleiro, estilos de peças, som e animação.
 
 O progresso, as preferências, a partida em andamento e as partidas enviadas ficam salvos no `localStorage` do navegador. A busca do Chess.com envia ao Chess.com só o nome de usuário digitado; fora isso, nada sai do navegador.
@@ -53,7 +53,7 @@ O site não tem etapa de build: o navegador carrega os módulos JavaScript de `s
 | `src/play/` | Aba Jogar: partida, motor, sugestões, planos, avaliação dos lances e bot |
 | `src/training/` | Aba Treinar: `openings/`, `tactics/` e `middlegame/` |
 | `src/games/` | Aba Minhas partidas: importação, análise, estatísticas, relatório geral e treino dos próprios erros |
-| `src/account/` | Conta, sincronização, junção de dois aparelhos e cópia em arquivo |
+| `src/account/` | Conta, sincronização e junção do progresso de dois aparelhos |
 | `src/data/` | Conteúdo: cursos, planos e nomes das aberturas |
 | `src/chess/chess.js` | Regras do xadrez ([chess.js](https://github.com/jhlywa/chess.js), BSD-2-Clause) |
 | `tactics-tensao-peoes.json`, `middlegame.json` | Exercícios já analisados (gerados, não edite à mão) |
@@ -132,7 +132,7 @@ Depois de gerar, aumente o `?v=` de `middlegame.json` em `src/training/middlegam
 
 ## Ativar a conta
 
-Sem configuração, o painel Conta oferece só a cópia em arquivo. Para ligar a entrada com Google:
+Sem configuração, o painel Conta só avisa que o progresso fica neste navegador. Para ligar a entrada com Google:
 
 1. Crie um projeto em [console.firebase.google.com](https://console.firebase.google.com) (plano gratuito Spark).
 2. Em **Authentication**, ative o provedor **Google** e inclua o domínio do site nos domínios autorizados.
