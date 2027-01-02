@@ -14,12 +14,12 @@ import chess, chess.engine
 ROOT = Path(__file__).resolve().parent.parent
 SF = "/usr/games/stockfish"
 DEEP, REST, OPP = 1_000_000, 350_000, 500_000   # nós: 6 melhores, demais lances, lances do adversário
-OK_LOSS = 0.04      # mesma tolerância de middlegame.js
+OK_LOSS = 0.04      # mesma tolerância de src/shared/evaluation.js
 ERR = 0.04          # queda mínima de chance para chamar de imprecisão
 win = lambda cp: 1 / (1 + math.exp(-0.00368208 * max(-1000, min(1000, cp))))
 
 def courses():
-    js = 'import("./courses.js").then(m=>console.log(JSON.stringify((m.COURSES||m.default||Object.values(m)[0]).map(c=>({id:c.id,color:c.color,lines:c.lines.map(l=>({id:l.id,moves:l.moves}))})))))'
+    js = 'import("./src/data/courses.js").then(m=>console.log(JSON.stringify(m.OPENING_COURSES.map(c=>({id:c.id,color:c.color,lines:c.lines.map(l=>({id:l.id,moves:l.moves}))})))))'
     return {c["id"]: c for c in json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)}
 
 def parse():
