@@ -6,7 +6,7 @@ posição, os lances de peão que oferecem uma troca (peão contra peão) são a
 todas as respostas. Só fica se uma das três decisões for claramente melhor:
   c = capturar com o peão, a = avançar o peão que podia capturar, i = ignorar.
 
-Com --cursos, as partidas partem das linhas de courses.js e só valem posições em que joga a
+Com --cursos, as partidas partem das linhas de src/data/courses.js e só valem posições em que joga a
 cor treinada no curso: as estruturas são as que aparecem nas aberturas do usuário.
 
 A análise aqui é rápida: passe a saída por conferir-taticas.py antes de montar.
@@ -25,7 +25,7 @@ def win(cp):  # chance de pontuar (0..1) a partir de centipeões, como no Liches
     return 1 / (1 + math.exp(-0.00368208 * max(-1000, min(1000, cp))))
 
 def course_lines():
-    js = 'import("./courses.js").then(m=>console.log(JSON.stringify(m.TR_COURSES.flatMap(c=>c.lines.map(l=>({c:c.id,w:c.color==="w",m:l.moves.split(" ")}))))))'
+    js = 'import("./src/data/courses.js").then(m=>console.log(JSON.stringify(m.OPENING_COURSES.flatMap(c=>c.lines.map(l=>({c:c.id,w:c.color==="w",m:l.moves.split(" ")}))))))'
     return json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
 
 def score(info, color):
@@ -164,7 +164,7 @@ if __name__ == "__main__":
     ap.add_argument("--processos", type=int, default=4)
     ap.add_argument("--semente", type=int, default=1)
     ap.add_argument("--decisoes", default="cai", help="gera só estas decisões; 'a' é a mais rara")
-    ap.add_argument("--cursos", action="store_true", help="parte das linhas de courses.js")
+    ap.add_argument("--cursos", action="store_true", help="parte das linhas de src/data/courses.js")
     a = ap.parse_args()
     lock = Lock()
     ps = [Process(target=worker, args=(i, a.minutos * 60, a.saida, lock, a.semente, a.decisoes, a.cursos)) for i in range(a.processos)]

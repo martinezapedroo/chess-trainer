@@ -1,4 +1,4 @@
-# Exercícios de meio-jogo. Cada bloco parte do fim de uma linha de courses.js.
+# Exercícios de meio-jogo. Cada bloco parte do fim de uma linha de src/data/courses.js.
 # @ curso linha | tema | título
 # + plano certo | por que funciona
 # - plano errado | por que não | primeiro lance dele (opcional, só para conferir com o motor)

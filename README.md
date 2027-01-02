@@ -39,28 +39,58 @@ O arquivo `.nojekyll` evita que o GitHub Pages processe os arquivos.
 
 ## Estrutura
 
-| Arquivo | O que é |
+O site não tem etapa de build: o navegador carrega os módulos JavaScript de `src/` direto do servidor. `src/main.js` liga as partes.
+
+| Pasta ou arquivo | O que é |
 | --- | --- |
-| `index.html` | Página principal: tabuleiro, análise, Stockfish, bot (o código principal e o chess.js estão embutidos aqui) |
-| `trainer.js` / `trainer.css` | Modo "Treinar aberturas" |
-| `tactics.js` | Modo "Treinar táticas" (para adicionar um tema, acrescente um item em `THEMES`) |
-| `middlegame.js` | Modo "Treinar meio-jogo" |
-| `middlegame.json` | Exercícios de meio-jogo, com todos os lances já avaliados (gerado, não edite à mão) |
-| `games.js` | Aba "Minhas partidas": envio, relatório, plano de estudo e treino dos próprios erros |
-| `diagnose.js` | Lê PGNs e classifica os erros (peça solta, garfo, cravada, mate…) a partir das linhas do Stockfish |
-| `overview.js` / `stats.js` | Relatório geral: a tela e as contas |
-| `account.js` / `merge.js` | Conta, sincronização e cópia em arquivo / como dois aparelhos são somados |
-| `firebase-config.js` / `firestore.rules` | Projeto do Firebase / regras de acesso aos dados |
-| `vendor/firebase/` | Bibliotecas do Firebase 13.5.1 (Apache-2.0), baixadas só por quem entra na conta |
-| `fonts/` | Fontes Newsreader (títulos) e Figtree (textos), licença SIL OFL 1.1 |
-| `tactics-tensao-peoes.json` | Exercícios de tensão de peões, já analisados (não precisam do motor no navegador) |
-| `tools/` | Scripts que geram os exercícios com o Stockfish; o site não depende deles |
-| `courses.js` | Linhas e notas das aberturas (para adicionar uma abertura, acrescente um item em `TR_COURSES`) |
-| `theme.js` | Aparência, som e animação |
-| `chess.js` | Regras do xadrez ([chess.js](https://github.com/jhlywa/chess.js), BSD-2-Clause) usada pelo treino |
+| `index.html` | A página: só a estrutura das abas |
+| `styles/` | Estilos: base, treinos e partidas, aparência e conta |
+| `src/main.js` | Ponto de entrada: inicia cada área do site |
+| `src/shared/` | O que várias áreas usam: peças, posições, avaliação, notação, armazenamento, avisos e o registro de serviços |
+| `src/shell/` | Navegação entre as abas e controles comuns (voltar, avançar, girar) |
+| `src/board/` | Tabuleiro: desenho, setas e movimento por clique ou arraste |
+| `src/appearance/` | Cores, peças, som, animação e selos dos lances |
+| `src/play/` | Aba Jogar: partida, motor, sugestões, planos, avaliação dos lances e bot |
+| `src/training/` | Aba Treinar: `openings/`, `tactics/` e `middlegame/` |
+| `src/games/` | Aba Minhas partidas: importação, análise, estatísticas, relatório geral e treino dos próprios erros |
+| `src/account/` | Conta, sincronização, junção de dois aparelhos e cópia em arquivo |
+| `src/data/` | Conteúdo: cursos, planos e nomes das aberturas |
+| `src/chess/chess.js` | Regras do xadrez ([chess.js](https://github.com/jhlywa/chess.js), BSD-2-Clause) |
+| `tactics-tensao-peoes.json`, `middlegame.json` | Exercícios já analisados (gerados, não edite à mão) |
 | `openings.json` | Nomes de aberturas ([lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), CC0) |
 | `engine/` | [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19 lite (GPL-3.0) |
-| `pieces-*.svg` | Desenhos das peças |
+| `vendor/firebase/` | Bibliotecas do Firebase 13.5.1 (Apache-2.0), baixadas só por quem entra na conta |
+| `firestore.rules` | Regras de acesso aos dados da conta |
+| `fonts/`, `pieces-*.svg` | Fontes Newsreader e Figtree (licença SIL OFL 1.1) e desenhos das peças |
+| `tests/` | Testes automáticos |
+| `tools/` | Scripts que geram os exercícios e as versões dos arquivos; o site não depende deles |
+
+Cada área separa as regras (o que pode acontecer e quando) das telas (como aparece). As áreas não se importam entre si: uma oferece um serviço em `src/shared/services.js` e a outra o pede pelo nome. Um teste confere essa separação.
+
+### Onde acrescentar coisas
+
+| Para acrescentar | Mexa em |
+| --- | --- |
+| Uma abertura ou uma linha | `OPENING_COURSES`, em `src/data/courses.js` |
+| Um tema de tática | `THEMES`, em `src/training/tactics/themes.js` |
+| Um assunto do plano de estudo | `TOPICS`, em `src/games/topics.js` |
+| Um motivo para o lance ser um erro | `src/games/analysis/explain-mistake.js` |
+| Uma cor de tabuleiro ou um conjunto de peças | `src/appearance/options.js` |
+| Um nível do bot | `BOT_LEVELS`, em `src/play/state.js` |
+
+### Depois de mudar o código
+
+Os testes precisam só do Node 22 ou mais novo:
+
+```bash
+node --test
+```
+
+O `index.html` guarda uma versão de cada arquivo, para o navegador nunca misturar código novo com antigo. Depois de mudar algo em `src/` ou `styles/`, atualize as versões:
+
+```bash
+node tools/atualizar-versoes.mjs
+```
 
 ## Gerar mais exercícios
 
@@ -80,7 +110,7 @@ python3 tools/montar-taticas.py tools/taticas-conferidos.jsonl conferidos.jsonl 
 
 O primeiro comando gera candidatos; sem `--cursos`, parte de aberturas variadas. O segundo os analisa a fundo. O terceiro lista os aprovados: escreva a lição de cada um que valer a pena em `tools/taticas-licoes.txt` e rode de novo sem `--rascunho` para escrever o `tactics-tensao-peoes.json`. Só entram exercícios com lição.
 
-Para manter os exercícios novos nas próximas vezes, junte os conferidos deles em `tools/taticas-conferidos.jsonl`. Depois de gerar, aumente o `?v=` do JSON em `tactics.js`.
+Para manter os exercícios novos nas próximas vezes, junte os conferidos deles em `tools/taticas-conferidos.jsonl`. Depois de gerar, aumente o `?v=` do JSON em `src/training/tactics/themes.js`.
 
 ## Editar os exercícios de meio-jogo
 
@@ -90,7 +120,7 @@ Os planos, lances e explicações ficam em `tools/meio-jogo.txt`. O script confe
 python3 tools/montar-meio-jogo.py --cache cache.json
 ```
 
-Depois de gerar, aumente o `?v=` de `middlegame.json` em `middlegame.js`.
+Depois de gerar, aumente o `?v=` de `middlegame.json` em `src/training/middlegame/exercises.js`.
 
 ## Licenças
 
@@ -98,7 +128,7 @@ Depois de gerar, aumente o `?v=` de `middlegame.json` em `middlegame.js`.
 - chess.js: BSD-2-Clause.
 - Base de nomes de aberturas: CC0 (Lichess).
 - Peças "Clássicas" (Cburnett, Wikimedia Commons): CC BY-SA 3.0.
-- Peças "Staunty" (Lichess): CC BY-NC-SA 4.0, **uso não comercial**. Se for usar o site comercialmente, remova `pieces-staunty.svg` e a opção correspondente em `theme.js`.
+- Peças "Staunty" (Lichess): CC BY-NC-SA 4.0, **uso não comercial**. Se for usar o site comercialmente, remova `pieces-staunty.svg` e a opção correspondente em `src/appearance/options.js`.
 
 ## Ativar a conta
 
@@ -107,4 +137,4 @@ Sem configuração, o painel Conta oferece só a cópia em arquivo. Para ligar a
 1. Crie um projeto em [console.firebase.google.com](https://console.firebase.google.com) (plano gratuito Spark).
 2. Em **Authentication**, ative o provedor **Google** e inclua o domínio do site nos domínios autorizados.
 3. Em **Firestore Database**, crie o banco em modo de produção e cole o conteúdo de `firestore.rules` na aba **Regras**.
-4. Registre um **app da Web** e cole o `firebaseConfig` em `firebase-config.js`, no lugar de `null`. Esses dados são públicos; nunca coloque aqui uma chave privada.
+4. Registre um **app da Web** e cole o `firebaseConfig` em `src/account/firebase-config.js`, no lugar de `null`. Esses dados são públicos; nunca coloque aqui uma chave privada.
