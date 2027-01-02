@@ -1,5 +1,5 @@
 // Tela do relatório geral (aba Minhas partidas). As contas ficam em stats.js.
-import * as St from './stats.js?v=1';
+import * as St from './stats.js?v=2';
 import { openingCheck } from './diagnose.js?v=2';
 import { TR_COURSES } from './courses.js?v=4';
 
@@ -17,6 +17,7 @@ const kindOf = e => (e.cat === 'solta' || e.cat === 'gratis' ? e.cat : e.cat ===
 const PACE = { rapid: 'Rápidas', blitz: 'Blitz', bullet: 'Bullet', bot: 'Contra o bot', outro: 'Sem ritmo informado' };
 const nf = (x, d = 0) => x.toFixed(d).replace('.', ',');
 const pc = x => `${Math.round(x)}%`;
+const dm = d => d.replace(/^(\d{4})\.(\d\d)\.(\d\d).*/, '$3/$2/$1');
 const secs = s => (s < 10 ? nf(s, 1) : Math.round(s)) + ' s';
 
 // dá nome à abertura e compara com os cursos; guarda o resultado na própria partida
@@ -37,7 +38,11 @@ export function paces(games) {
 // x: { games (mais nova primeiro), pace, diagnose, topic, esc, plural, trained }
 export function view(x) {
   const { esc, plural } = x, all = paces(x.games), pace = all.some(p => p[0] === x.pace) ? x.pace : (all.find(p => p[0] !== 'bot') || all[0])[0];
-  const games = x.games.filter(g => St.paceOf(g) === pace), done = games.filter(g => g.r), t = St.tally(games), W = St.tally(games.filter(g => g.color === 'w')), B = St.tally(games.filter(g => g.color === 'b'));
+  // período: o relatório olha para o que o jogador faz agora; o histórico todo continua a um toque
+  const whole = x.games.filter(g => St.paceOf(g) === pace), count = { 30: St.within(whole, 30).length, 90: St.within(whole, 90).length, 0: whole.length };
+  const spans = [[30, 'Último mês'], [90, 'Últimos 3 meses'], [0, 'Tudo']].filter(([d]) => !d || count[d] >= 5 && count[d] < whole.length);
+  const days = spans.some(([d]) => d === x.days) ? x.days : spans.some(([d]) => d === 90) ? 90 : 0;
+  const games = St.within(whole, days), now = St.within(whole, days || 90), done = games.filter(g => g.r), t = St.tally(games), W = St.tally(games.filter(g => g.color === 'w')), B = St.tally(games.filter(g => g.color === 'b'));
   const course = id => TR_COURSES.find(c => c.id === id), btn = (attr, txt, cls = '') => `<button class="btn sm ${cls}" ${attr}>${txt}</button>`;
   const few = (n, min, what) => (n < min ? `<p class="gfew">Amostra pequena: ${n === 0 ? 'nenhuma' : n} ${n === 1 || n === 0 ? what[0] : what[1]}. Leia como pista, não como conclusão.</p>` : '');
   const sec = (title, body) => `<h4 class="sec">${title}</h4>${body}`;
@@ -45,15 +50,23 @@ export function view(x) {
   const score = r => `${r.v}V ${r.e}E ${r.d}D`;
   const meter = (name, v, max, txt) => `<div class="gmeter"><span>${name}</span><span class="tbar"><i style="width:${max ? v / max * 100 : 0}%"></i></span><span>${txt}</span></div>`;
 
-  const topics = x.diagnose(done).sort((a, b) => b.cost - a.cost), weak = St.weakOpenings(games), ck = St.clock(games), conv = St.conversion(done), ph = St.phases(done), en = St.ends(games);
+  const topics = x.diagnose(done).sort((a, b) => b.cost - a.cost), weak = St.weakOpenings(now), ck = St.clock(games), conv = St.conversion(done), ph = St.phases(done), en = St.ends(games);
 
   // 1. resumo: no máximo quatro recados, cada um com a prova e o que fazer
   const top = topics.find(k => k.errs.length), find = [];
   if (top) find.push([`<b>${top.t.t}</b> foi o que mais custou: ${plural(top.errs.length, 'erro')} em ${top.ids.length} de ${plural(done.length, 'partida analisada', 'partidas analisadas')}.`, btn(`data-otopic="${top.id}"`, 'Treinar', 'primary')]);
-  if (weak[0]) { const o = weak[0], c = o.course && course(o.course); find.push([`<b>${esc(o.fam)}</b>, de ${o.color === 'w' ? 'brancas' : 'pretas'}, rende ${pc(o.t.pct)} em ${o.t.n} partidas; sua média é ${pc(t.pct)}.`, c ? btn(`data-ocourse="${c.id}"`, 'Abrir o curso', 'soft') : '']); }
+  if (weak[0]) { const o = weak[0], c = o.course && course(o.course); find.push([`<b>${esc(o.fam)}</b>, de ${o.color === 'w' ? 'brancas' : 'pretas'}, rende ${pc(o.t.pct)} em ${o.t.n} partidas recentes; sua média é ${pc(t.pct)}.`, c ? btn(`data-ocourse="${c.id}"`, 'Abrir o curso', 'soft') : '']); }
   if (ck.onTime >= 2 && ck.onTime / ck.lost >= 0.2) find.push([`<b>O relógio</b> decidiu ${ck.onTime} das suas ${ck.lost} derrotas.`, btn('data-ogo="gtime"', 'Ver o tempo', 'soft')]);
   if (conv.n >= 3 && conv.won / conv.n < 0.75) find.push([`<b>Posições ganhas:</b> você venceu ${conv.won} das ${conv.n} em que teve vantagem clara.`, btn('data-ogo="gconv"', 'Ver mais', 'soft')]);
   const resumo = find.length ? find.map(([a, b]) => `<div class="gfind"><p>${a}</p>${b}</div>`).join('') : `<p class="small">${done.length ? 'Nada se destacou como problema nestas partidas.' : 'Analise algumas partidas para o resumo apontar o que treinar.'}</p>`;
+
+  // evolução: sempre no histórico todo do ritmo, qualquer que seja o período
+  const evo = St.evolution(whole, x.topics), TAG = { 1: ['m', 'Melhorou'], 0: ['n', 'Parecido'], '-1': ['gdown', 'Piorou'] };
+  const val = (r, v) => (r.kind === 'pct' ? pc(v) : nf(v, 1));
+  const evoRows = k => evo.rows.filter(r => r.kind === k).map(r => `<div class="gevo"><span>${r.name}</span><span>${val(r, r.was)} → <b>${val(r, r.now)}</b></span><span class="tbadge ${TAG[r.dir][0]}">${TAG[r.dir][1]}</span></div>`).join('');
+  const evoHtml = sec('Sua evolução', `${evo.n ? `<p class="muted small" style="margin:0">Aproveitamento: as ${evo.n} partidas mais recentes contra as ${evo.n} anteriores.</p>${evoRows('pct')}` : `<p class="small" style="margin:0">Com 16 partidas ou mais deste ritmo, aparece aqui a comparação dos resultados.</p>`}
+    ${evo.m ? `<p class="muted small" style="margin:12px 0 0">Erros por partida: as ${evo.m} analisadas mais recentes contra as ${evo.m} anteriores.</p>${evoRows('rate') || '<p class="small">Quase nenhum erro importante nos dois períodos.</p>'}` : `<p class="small" style="margin:10px 0 0">Para comparar os erros, são necessárias 16 partidas analisadas; você tem ${evo.have[1]}.</p>${x.lite ? `<div class="row">${btn('data-omore', `Analisar mais ${Math.min(20, x.lite)}`, 'soft')}</div>` : ''}`}
+    ${evo.rows.some(r => !r.dir) ? '<p class="muted small" style="margin:8px 0 0">“Parecido”: a diferença é pequena e pode ser acaso.</p>' : ''}`);
 
   // 2. rating
   const rt = St.rating([...games].reverse()), rv = rt.map(k => k.r), lo = Math.min(...rv), hi = Math.max(...rv), last = rv[rv.length - 1], diff = last - rv[0];
@@ -63,16 +76,21 @@ export function view(x) {
 
   // 3. aberturas
   const opBlock = color => {
-    const l = St.openings(games, color).filter(o => o.fam !== 'Outras'), n = color === 'w' ? W : B, shown = l.slice(0, 6);
+    const act = new Set(now.filter(g => g.color === color).map(g => g.o.fam)), l = St.openings(games, color).filter(o => o.fam !== 'Outras' && act.has(o.fam));
+    const old = St.openings(whole, color).filter(o => o.fam !== 'Outras' && !act.has(o.fam));
+    const before = new Map(St.openings(whole.filter(g => !games.includes(g)), color).map(o => [o.fam, o]));
+    const n = color === 'w' ? W : B, shown = l.slice(0, 6);
     const row = o => { const c = o.course && course(o.course), isWeak = weak.some(w => w.fam === o.fam && w.color === color);
       return `<details class="gop" data-op="${esc(o.fam)}" data-c="${color}"><summary><span class="gop-n"><b>${esc(o.fam)}</b>${isWeak ? ' <span class="tbadge l">Treinar</span>' : ''}<span class="muted small">${plural(o.games.length, 'partida')}${o.t.n ? ` · ${score(o.t)}` : ''}</span></span>${o.t.n ? `<span class="gop-r"><b>${pc(o.t.pct)}</b>${wdl(o.t)}</span>` : ''}</summary>
         <div class="gop-in">${o.t.n < St.MIN_OPEN ? '<p class="gfew">Poucas partidas para julgar.</p>' : ''}
+        ${before.has(o.fam) && before.get(o.fam).t.n >= 5 && o.t.n >= 5 ? `<p>Antes deste período: ${pc(before.get(o.fam).t.pct)} em ${before.get(o.fam).t.n} partidas. Agora: <b>${pc(o.t.pct)}</b> em ${o.t.n}.</p>` : ''}
+        ${o.last ? `<p>Última vez: ${dm(o.last)}.</p>` : ''}
         ${o.ev != null ? `<p>Depois do lance 10, sua posição fica em média em <b>${o.ev > 0 ? '+' : o.ev < 0 ? '−' : ''}${nf(Math.abs(o.ev) / 100, 1)}</b>${o.ev <= -80 ? ': você já sai da abertura pior' : o.ev >= 80 ? ': a abertura vai bem, e o que falta vem depois' : ', ou seja, equilibrada'}.</p>` : ''}
         ${o.vars.length ? `<p>Mais comuns: ${o.vars.slice(0, 3).map(([v, k]) => `${esc(v)} (${k})`).join('; ')}.</p>` : ''}
         ${c ? `<p>Curso ${esc(c.name)}: ${o.left ? `você saiu da linha antes do adversário em ${o.left} de ${plural(o.known, 'partida')}.` : 'você seguiu as linhas até o adversário sair delas.'}</p>` : ''}
         <div class="row">${c ? btn(`data-ocourse="${c.id}"`, 'Abrir o curso', 'soft') : '<span class="muted small">Ainda não há curso desta abertura no site.</span>'}</div>
         <p class="small muted" style="margin-bottom:0">Últimas: ${o.games.slice(0, 3).map(g => (g.r ? `<button class="linkbtn" data-ogame="${g.id}">${esc(x.rival(g))} (${{ v: 'V', d: 'D', e: 'E', '?': '–' }[St.resOf(g)]})</button>` : `${esc(x.rival(g))} (${{ v: 'V', d: 'D', e: 'E', '?': '–' }[St.resOf(g)]})`)).join(' · ')}</p></div></details>`; };
-    return sec(color === 'w' ? 'Aberturas de brancas' : 'Defesas de pretas', (l.length ? `<p class="muted small" style="margin:0 0 4px">${color === 'w' ? 'As que mais aparecem quando você começa.' : 'O que você mais enfrenta e como responde.'}${n.n ? ` Sua média: ${pc(n.pct)}.` : ''}</p>` + shown.map(row).join('') + (l.length > 6 ? `<details><summary class="gmoreop">Outras ${l.length - 6}</summary>${l.slice(6).map(row).join('')}</details>` : '') : '<p class="small">Nenhuma partida ainda.</p>'));
+    return sec(color === 'w' ? 'Aberturas de brancas' : 'Defesas de pretas', (l.length ? `<p class="muted small" style="margin:0 0 4px">${color === 'w' ? 'As que mais aparecem quando você começa.' : 'O que você mais enfrenta e como responde.'}${n.n ? ` Sua média: ${pc(n.pct)}.` : ''}</p>` + shown.map(row).join('') + (l.length > 6 ? `<details><summary class="gmoreop">Outras ${l.length - 6}</summary>${l.slice(6).map(row).join('')}</details>` : '') : '<p class="small">Nenhuma partida neste período.</p>') + (old.length ? `<details><summary class="gmoreop">Que você não joga há um tempo (${old.length})</summary><p class="muted small" style="margin:0">Não aparecem nas suas partidas recentes, então ficam fora das recomendações.</p>${old.map(row).join('')}</details>` : ''));
   };
 
   // 4. erros e táticas
@@ -102,12 +120,13 @@ export function view(x) {
     <h3 style="margin-top:6px">Relatório geral</h3>
     <p class="muted small" style="margin:0">${plural(games.length, 'partida')}, ${plural(done.length, 'analisada')} com o motor.${done.length < games.length ? ' Erros e táticas vêm só das analisadas.' : ''}</p>
     ${all.length > 1 ? `<div class="gwho" role="group" aria-label="Ritmo">${all.map(([p, n]) => `<button class="btn sm ${p === pace ? 'soft' : ''}" data-opace="${p}" aria-pressed="${p === pace}">${PACE[p] || esc(p)} (${n})</button>`).join('')}</div>` : ''}
+    ${spans.length > 1 ? `<div class="gwho" role="group" aria-label="Período" style="margin-top:0">${spans.map(([d, n]) => `<button class="btn sm ${d === days ? 'soft' : ''}" data-odays="${d}" aria-pressed="${d === days}">${n} (${count[d]})</button>`).join('')}</div>` : ''}
     <p class="small" style="margin:10px 0 0">Aproveitamento: vitória vale 1 ponto e empate, meio.</p>
     ${few(t.n, 10, ['partida com resultado', 'partidas com resultado'])}
     <div class="gtiles"><div><b>${t.n ? pc(t.pct) : '–'}</b><span>no total</span>${wdl(t)}<small>${score(t)}</small></div><div><b>${W.n ? pc(W.pct) : '–'}</b><span>brancas</span>${wdl(W)}<small>${score(W)}</small></div><div><b>${B.n ? pc(B.pct) : '–'}</b><span>pretas</span>${wdl(B)}<small>${score(B)}</small></div></div>
-    ${sec('O que fazer primeiro', resumo)}${chart}</div>
+    ${sec('O que fazer primeiro', resumo)}${evoHtml}${chart}</div>
     <div class="panel"><h3>Aberturas e defesas</h3>${opBlock('w')}${opBlock('b')}</div>
-    <div class="panel"><h3>Erros e táticas</h3>${x.lite ? `<div class="row" style="margin:6px 0 10px">${btn('id="omore"', `Analisar mais ${Math.min(20, x.lite)}`, 'soft')}<span class="muted small">quanto mais partidas, mais confiável</span></div>` : ''}${done.length ? `${few(done.length, 5, ['partida analisada', 'partidas analisadas'])}${sec('Erros mais comuns', errHtml)}${sec('Táticas a treinar', tactHtml)}${phHtml ? sec('Onde você perde terreno', `<p class="muted small" style="margin:0 0 4px">Quanto cada fase pesa na soma dos seus lances ruins.</p>${phHtml}`) : ''}` : '<p class="small">Nenhuma partida deste ritmo foi analisada ainda.</p>'}</div>
+    <div class="panel"><h3>Erros e táticas</h3>${x.lite ? `<div class="row" style="margin:6px 0 10px">${btn('data-omore', `Analisar mais ${Math.min(20, x.lite)}`, 'soft')}<span class="muted small">quanto mais partidas, mais confiável</span></div>` : ''}${done.length ? `${few(done.length, 5, ['partida analisada', 'partidas analisadas'])}${sec('Erros mais comuns', errHtml)}${sec('Táticas a treinar', tactHtml)}${phHtml ? sec('Onde você perde terreno', `<p class="muted small" style="margin:0 0 4px">Quanto cada fase pesa na soma dos seus lances ruins.</p>${phHtml}`) : ''}` : '<p class="small">Nenhuma partida deste ritmo foi analisada ainda.</p>'}</div>
     <div class="panel"><h3>Tempo e resultado</h3>${time}<div id="gconv"></div>${sec('Posições ganhas', conv.n ? `${meter('Viraram vitória', conv.won, conv.n, `${conv.won} de ${conv.n}`)}${few(conv.n, 5, ['posição ganha', 'posições ganhas'])}` : '<p class="small">Nenhuma vantagem clara, de 3 peões ou mais, nas partidas analisadas.</p>')}
     ${sec('Como as partidas terminam', `<ul class="gfacts"><li>Vitórias: ${how(en.v, 'nenhuma')}.</li><li>Derrotas: ${how(en.d, 'nenhuma')}.</li></ul>`)}</div>`;
   return { html, pace, done, topics, rt, kind: k => done.flatMap(g => g.r.errs.filter(e => kindOf(e) === k).map(e => ({ g, e }))) };

@@ -2,7 +2,7 @@ import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=4';
 import './theme.js?v=8';
 import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP } from './diagnose.js?v=2';
-import * as Ov from './overview.js?v=1';
+import * as Ov from './overview.js?v=2';
 // ===================== Minhas partidas: relatório, padrões e plano de estudo =====================
 // Tudo fica guardado só neste navegador. A análise usa o mesmo Stockfish da aba Jogar.
 {
@@ -521,9 +521,10 @@ import * as Ov from './overview.js?v=1';
     }
     status.textContent = S.opName || 'Toque em uma abertura para vê-la aqui';
     const open = [...panel.querySelectorAll('details.gop[open]')].map(d => d.dataset.c + d.dataset.op);
-    const v = Ov.view({ games, pace: D.ovPace, diagnose, rival, esc, plural, trained, lite: S.run ? 0 : D.games.filter(g => g.lite).length });
+    const v = Ov.view({ games, pace: D.ovPace, days: D.ovDays, topics: Object.values(TOPICS).filter(t => t.cats), diagnose, rival, esc, plural, trained, lite: S.run ? 0 : D.games.filter(g => g.lite).length });
     panel.innerHTML = v.html;
-    on('#ohome', leave); on('#omore', analyzeMore);
+    on('#ohome', leave); on('[data-omore]', analyzeMore);
+    on('[data-odays]', b => { D.ovDays = +b.dataset.odays; S.opName = ''; save(); render(); });
     on('[data-opace]', b => { D.ovPace = b.dataset.opace; S.opName = ''; save(); render(); });
     const go = l => { const t = l.filter(y => !trained(y.g, y.e)); train((t.length ? t : l).sort((a, b) => b.e.loss - a.e.loss), 'overview'); };
     on('[data-otopic]', b => go(v.topics.find(t => t.id === b.dataset.otopic).errs));
