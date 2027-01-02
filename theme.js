@@ -36,7 +36,13 @@ const SOUNDS = [
 const KEY = 'xadrez-aparencia';
 let pref = { pal: 'salvia', set: 'staunty', sound: true, anim: true, soundType: 'classico' };
 try { Object.assign(pref, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {} document.dispatchEvent(new Event('datasaved')); };
+// a conta (ou outra aba) trouxe outra aparência: aplica na hora
+document.addEventListener('dataloaded', () => {
+  let n; try { n = JSON.parse(localStorage.getItem(KEY)); } catch (e) { return; }
+  if (!n || JSON.stringify({ ...pref, ...n }) === JSON.stringify(pref)) return;
+  Object.assign(pref, n); apply(); renderPop();
+});
 const GLYPH_TYPE = { '\u265A': 'k', '\u265B': 'q', '\u265C': 'r', '\u265D': 'b', '\u265E': 'n', '\u265F': 'p' };
 const loaded = {};
 
@@ -322,7 +328,8 @@ watchBoard(document.getElementById('board'));
   const setGrade = v => { on = v; document.body.classList.toggle('no-grade', !v); try { localStorage.setItem(GKEY, v ? '1' : '0'); } catch (e) {} };
   setGrade(on);
   const cb = document.getElementById('grade-on');
-  if (cb) { cb.checked = on; cb.onchange = () => setGrade(cb.checked); }
+  if (cb) { cb.checked = on; cb.onchange = () => { setGrade(cb.checked); document.dispatchEvent(new Event('datasaved')); }; }
+  document.addEventListener('dataloaded', () => { let v; try { v = localStorage.getItem(GKEY); } catch (e) { return; } if (v != null && (v !== '0') !== on) { setGrade(v !== '0'); if (cb) cb.checked = on; } });
 }
 watchBoard(document.getElementById('tboard'));
 watchBoard(document.getElementById('pboard'));

@@ -1,6 +1,6 @@
 import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=4';
-import './theme.js?v=9';
+import './theme.js?v=10';
 import { splitPgn, parseGame, gameId, commonPlayer, analyze, plyLabel, winP, why, posKey } from './diagnose.js?v=3';
 import * as Ov from './overview.js?v=3';
 // ===================== Minhas partidas: relatório, padrões e plano de estudo =====================

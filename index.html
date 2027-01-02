@@ -346,11 +346,11 @@ footer a{color:inherit}
   <section class="right" id="gpanel"></section>
 </section>
 <!-- aumente o ?v= (aqui, no trainer.css e no import de theme.js) ao mudar esses arquivos, para o navegador não misturar versões -->
-<script type="module" src="trainer.js?v=16"></script>
-<script type="module" src="tactics.js?v=12"></script>
-<script type="module" src="middlegame.js?v=4"></script>
-<script type="module" src="games.js?v=5"></script>
-<script type="module" src="account.js?v=2"></script>
+<script type="module" src="trainer.js?v=17"></script>
+<script type="module" src="tactics.js?v=13"></script>
+<script type="module" src="middlegame.js?v=5"></script>
+<script type="module" src="games.js?v=6"></script>
+<script type="module" src="account.js?v=3"></script>
 <footer>Motor: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (versão lite, licença GPL-3.0; código-fonte no link). Nomes de aberturas: base aberta lichess-org/chess-openings (CC0). Explicações em palavras vêm de uma heurística simples.</footer>
 <div id="toast"></div>
 <script type="module">
@@ -5601,7 +5601,7 @@ function renderSuggestions(hist, myTurn) {
   // painel escondido pelo usuário: sem lances, sem setas e sem título que entregue algo da posição
   const setHidden = v => {
     S.hideSuggest = v;
-    try { localStorage.setItem('xadrez-esconder-lances', v ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem('xadrez-esconder-lances', v ? '1' : '0'); } catch (e) {} document.dispatchEvent(new Event('datasaved'));
     S.hoverArrow = null;
     renderSuggestions(S.game.history(), S.game.turn() === S.me); updateArrows();
     $('sugtoggle').focus();
@@ -5756,7 +5756,7 @@ function renderTabs(info, hist) {
   if (S.tab === 'game') bindGameTab();
   if (S.tab === 'pos') $('plantoggle').onclick = () => {
     S.showPlan = !S.showPlan;
-    try { localStorage.setItem('xadrez-plano-posicao', S.showPlan ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem('xadrez-plano-posicao', S.showPlan ? '1' : '0'); } catch (e) {} document.dispatchEvent(new Event('datasaved'));
     renderBoard(); renderPanels();
     $('plantoggle').focus();
   };
@@ -5974,9 +5974,16 @@ $('grade-on').addEventListener('change', gradeCurrent);
 $('arrows-on').checked = S.showArrows;
 $('arrows-on').onchange = e => {
   S.showArrows = e.target.checked;
-  try { localStorage.setItem('xadrez-setas', S.showArrows ? '1' : '0'); } catch (err) {}
+  try { localStorage.setItem('xadrez-setas', S.showArrows ? '1' : '0'); } catch (err) {} document.dispatchEvent(new Event('datasaved'));
   renderArrows();
 };
+// a conta (ou outra aba) trouxe outras preferências
+document.addEventListener('dataloaded', () => {
+  let a, b, c;
+  try { a = localStorage.getItem('xadrez-esconder-lances') === '1'; b = localStorage.getItem('xadrez-plano-posicao') !== '0'; c = localStorage.getItem('xadrez-setas') !== '0'; Object.assign(botPref, JSON.parse(localStorage.getItem(BOT_PREF_KEY) || '{}')); } catch (e) { return; }
+  if (a === S.hideSuggest && b === S.showPlan && c === S.showArrows) return;
+  S.hideSuggest = a; S.showPlan = b; S.showArrows = c; $('arrows-on').checked = c; refresh();
+});
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => { S.tab = t.dataset.tab; renderPanels(); });
 document.addEventListener('keydown', e => {
   if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
@@ -6055,7 +6062,7 @@ function openBotDialog(preset) {
       try { ({ line, startFen } = parseGameText(t)); } catch (e) { $('boterr').textContent = 'Não consegui ler esse FEN/PGN.'; return; }
     }
     botPref = { level: lvlV, color: colV, hide };
-    try { localStorage.setItem(BOT_PREF_KEY, JSON.stringify(botPref)); } catch (e) {}
+    try { localStorage.setItem(BOT_PREF_KEY, JSON.stringify(botPref)); } catch (e) {} document.dispatchEvent(new Event('datasaved'));
     dlg.hidden = true;
     startBot({ line, startFen, color: colV, level: lvlV, hide, name: srcV === 'preset' ? botPreset.name : null });
     botPreset = null;
