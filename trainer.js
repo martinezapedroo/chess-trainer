@@ -1,4 +1,4 @@
-import { thumb } from './theme.js?v=8';
+import { thumb } from './theme.js?v=9';
 import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=4';
 // ===================== Treino de aberturas (aprender → praticar) =====================
@@ -13,11 +13,16 @@ import { TR_COURSES } from './courses.js?v=4';
   const tnote = s => tfigText(tesc(s));
   const sqFR = sq => [TFILES.indexOf(sq[0]), +sq[1]];
 
-  // ---------- progresso (só neste navegador) ----------
+  // ---------- progresso (neste navegador e, com conta, em todos os aparelhos) ----------
   const PKEY = 'xadrez-cursos-v1';
   let PROG = {};
   try { PROG = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { PROG = {}; }
-  const saveProg = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {} };
+  const saveProg = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {} document.dispatchEvent(new Event('datasaved')); };
+  // a conta (ou outra aba) trouxe dados novos
+  document.addEventListener('dataloaded', () => {
+    try { PROG = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { return; }
+    if (document.body.classList.contains('mode-trainer') && (T.view === 'courses' || T.view === 'course')) renderTrainer();
+  });
   const lineProg = (c, l) => ((PROG[c.id] = PROG[c.id] || {})[l.id] = PROG[c.id][l.id] || { learned: false, mastered: false, best: null, runs: 0 });
 
   // ---------- estado ----------

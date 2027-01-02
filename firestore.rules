@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // cada conta só lê, grava e apaga os próprios dados; todo o resto é negado
+    match /users/{uid}/dados/{parte} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && parte in ['indice', 'cursos', 'taticas', 'meio', 'prefs', 'meta', 'g0', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7'];
+    }
+  }
+}

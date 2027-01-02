@@ -1,6 +1,6 @@
 import { Chess } from './chess.js';
 import { TR_COURSES } from './courses.js?v=4';
-import { thumb } from './theme.js?v=8';
+import { thumb } from './theme.js?v=9';
 // ===================== Treino de meio-jogo (planos depois da abertura) =====================
 // Os exercícios ficam em middlegame.json, gerado por tools/montar-meio-jogo.py a partir de tools/meio-jogo.txt.
 // Todos os lances já vêm avaliados: aqui não é preciso o motor.
@@ -38,7 +38,12 @@ import { thumb } from './theme.js?v=8';
   let PROG = {};
   try { PROG = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { PROG = {}; }
   PROG.done = PROG.done || {}; PROG.count = PROG.count || 0;
-  const save = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {} document.dispatchEvent(new Event('datasaved')); };
+  document.addEventListener('dataloaded', () => {
+    try { PROG = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { return; }
+    PROG.done = PROG.done || {}; PROG.count = PROG.count || 0;
+    if (document.body.classList.contains('mode-middle') && S.view !== 'puzzle') render();
+  });
 
   // ---------- estado ----------
   const S = {

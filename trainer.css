@@ -162,6 +162,10 @@ select.ginput{flex:0 1 auto;font-size:15px}
 .gmeter .tbar{max-width:none}.gmeter>span:last-child{text-align:right;color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}
 .gevo{display:grid;grid-template-columns:minmax(0,1fr) auto 82px;align-items:center;gap:10px;font-size:14px;line-height:1.35;padding:7px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .gevo .tbadge{margin:0;text-align:center;padding:1px 6px}.tbadge.gdown{background:var(--danger-bg);color:var(--danger)}
+.gerrt{padding:10px 0}.gerrt>div{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;line-height:1.35}.gerrt b{font-weight:600}.gerrt>div span{flex:none;color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}.gerrt p{margin:2px 0 7px;font-size:13px;line-height:1.45;color:var(--muted)}.gerrt .tbar{display:block;max-width:none}
+/* treino dos erros: explicação da sequência */
+.gwhy{margin:0;padding:0;list-style:none}.gwhy li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.5}.gwhy li:last-child{border-bottom:0}
+.gcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.gcmp>div{background:var(--soft);border-radius:var(--r-m);padding:10px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
 .gfew{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--warn)}
 .gop{border-bottom:1px solid var(--line)}
 .gop>summary{padding:11px 0;border-radius:0}
@@ -281,3 +285,7 @@ select.ginput{flex:0 1 auto;font-size:15px}
   .pc:not(.svgpc){font-size:calc((100vh - 56px) * .105)}
   .thumb .pc:not(.svgpc){font-size:11px}
 }
+
+/* conta e aparência, lado a lado no cabeçalho */
+.hright{display:flex;gap:8px;margin-left:auto}.acc-wrap,.acc-btn{display:flex;align-items:center}.acc-btn{align-self:stretch}
+@media (max-width:920px){#games.seqdone .under{order:0;margin:10px 0 2px}#games.seqdone .tsess{padding:12px 14px 18px}}

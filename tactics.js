@@ -1,5 +1,5 @@
 import { Chess } from './chess.js';
-import { thumb } from './theme.js?v=8';
+import { thumb } from './theme.js?v=9';
 // ===================== Treino de táticas (exercícios por tema) =====================
 // Para adicionar um tema: gere um JSON no mesmo formato e acrescente um item aqui.
 const THEMES = [
@@ -34,7 +34,11 @@ const THEMES = [
   const PKEY = 'xadrez-taticas-v1';
   let PROG = {};
   try { PROG = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { PROG = {}; }
-  const save = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {} document.dispatchEvent(new Event('datasaved')); };
+  document.addEventListener('dataloaded', () => {
+    try { PROG = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { return; }
+    if (document.body.classList.contains('mode-tactics') && S.view !== 'puzzle') render();
+  });
   // done[id] = { ok: acertou de primeira na última vez, at: nº do exercício em que apareceu }
   // cat[decisão certa] = { n, ok }; wrong[decisão escolhida ao errar a decisão] = vezes
   const prog = () => {
