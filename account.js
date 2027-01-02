@@ -1,6 +1,6 @@
 // Conta: entra com o Google e mantém o progresso igual em todos os aparelhos. Sem conta, nada sai do navegador.
 import { canon, hash, merge, mergeGames } from './merge.js?v=1';
-import CONFIG from './firebase-config.js?v=1';
+import CONFIG from './firebase-config.js?v=2';
 
 const KEYS = { cursos: 'xadrez-cursos-v1', taticas: 'xadrez-taticas-v1', meio: 'xadrez-meio-jogo-v1' }, GAMES = 'xadrez-partidas-v1';
 const PREFS = ['xadrez-aparencia', 'xadrez-avaliar-lances', 'xadrez-bot', 'xadrez-esconder-lances', 'xadrez-plano-posicao', 'xadrez-setas'];
