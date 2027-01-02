@@ -45,6 +45,15 @@ export function tally(games) {
   return { total, wins, draws, losses, score: total ? ((wins + draws / 2) / total) * 100 : 0 };
 }
 
+const MAX_SHARE_GAP = 0.25;
+
+/** Falso quando as derrotas foram muito mais analisadas que as vitórias (ou o contrário): médias por partida enganariam. */
+export function isFairSample(games) {
+  const analyzedShare = group => (group.length ? group.filter(game => game.r).length / group.length : null);
+  const [wins, losses] = [isWin, isLoss].map(matches => analyzedShare(games.filter(matches)));
+  return wins === null || losses === null || Math.abs(wins - losses) <= MAX_SHARE_GAP;
+}
+
 /** Dia da partida, em dias corridos, ou null quando o PGN não traz a data. */
 function dayOf({ date }) {
   const match = /^(\d{4})\.(\d\d)\.(\d\d)/.exec(date || '');

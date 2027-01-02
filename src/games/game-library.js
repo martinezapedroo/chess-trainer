@@ -95,7 +95,12 @@ export class GameLibrary {
   }
 
   releaseNextBatch() {
-    this.newestFirst().filter(game => game.lite).slice(0, ANALYSIS_BATCH).forEach(game => this.release(game));
+    this.releaseBatch(this.newestFirst().filter(game => game.lite));
+  }
+
+  /** As mais recentes entre as pedidas, até o tamanho de um lote. games: mais nova primeiro. */
+  releaseBatch(games) {
+    games.slice(0, ANALYSIS_BATCH).forEach(game => this.release(game));
   }
 
   release(game) {

@@ -30,13 +30,13 @@ export function openingsSection(overview, color) {
     previous: new Map(openingResults(previousGames, color).map(opening => [opening.family, opening.results])),
     isWeak: ({ family }) => overview.weakOpenings.some(weak => weak.family === family && weak.color === color),
   };
-  return section(TEXTS[color].title, currentHtml(current, color, overview.results, context) + abandonedHtml(abandoned, context));
+  return section(TEXTS[color].title, currentHtml(current, color, overview, context) + abandonedHtml(abandoned, context));
 }
 
-function currentHtml(openings, color, results, context) {
+function currentHtml(openings, color, { results, focus }, context) {
   if (!openings.length) return '<p class="small">Nenhuma partida neste período.</p>';
   const colorResults = color === 'w' ? results.white : results.black;
-  const average = colorResults.total ? ` Sua média: ${formatPercent(colorResults.score)}.` : '';
+  const average = colorResults.total && !focus.opening ? ` Sua média: ${formatPercent(colorResults.score)}.` : '';
   const row = opening => openingRow(opening, context);
   const hiddenCount = openings.length - VISIBLE_OPENINGS;
   return `<p class="muted small" style="margin:0 0 4px">${TEXTS[color].intro}${average}</p>${openings.slice(0, VISIBLE_OPENINGS).map(row).join('')}${hiddenCount > 0
