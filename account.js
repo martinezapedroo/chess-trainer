@@ -129,7 +129,7 @@ function later() {
 }
 document.addEventListener('datasaved', later);
 addEventListener('online', () => sync());
-addEventListener('storage', e => { if (e.key === GAMES || Object.values(KEYS).includes(e.key)) document.dispatchEvent(new CustomEvent('dataloaded')); }); // outra aba mudou os dados
+addEventListener('storage', e => { if (e.key === GAMES || Object.values(KEYS).includes(e.key) || PREFS.includes(e.key)) document.dispatchEvent(new CustomEvent('dataloaded')); }); // outra aba mudou os dados
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (timer) sync(); return; }
   document.dispatchEvent(new CustomEvent('dataloaded'));
@@ -165,7 +165,18 @@ wrap.innerHTML = `<button class="btn look-btn acc-btn" id="accbtn" aria-expanded
 const host = document.querySelector('header .hleft'), look = host.querySelector('.look-wrap'); // theme.js põe o botão Aparência dentro de .hright
 const right = document.createElement('div'); right.className = 'hright'; right.append(wrap); host.append(right); if (look) right.append(look);
 const btn = wrap.querySelector('#accbtn'), pop = wrap.querySelector('#accpop'), back = wrap.querySelector('.look-back'), dot = wrap.querySelector('.acc-dot');
-let open = false, note = '', busy = false;
+let open = false, note = '', busy = false, stuck = false;
+// sair tira os dados da pessoa deste aparelho, mas só depois de garantir que estão na conta
+async function signOut(force) {
+  if (!force) {
+    await sync();
+    if (status !== 'ok') { stuck = true; draw(); return; }
+  }
+  ask = true; clearTimeout(timer); // nada mais é enviado a partir daqui
+  await fb.A.signOut(fb.auth);
+  [...Object.values(KEYS), GAMES, ...PREFS, STATE, 'xadrez-partida', 'xadrez-treinar'].forEach(k => localStorage.removeItem(k));
+  location.reload(); // zera também o que os treinos têm na memória
+}
 const hm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 function setOpen(v) {
   open = v; pop.hidden = back.hidden = !v; btn.setAttribute('aria-expanded', v);
@@ -180,7 +191,8 @@ function draw() {
   const name = user ? user.displayName || user.email || 'Sua conta' : '';
   const top = !CONFIG ? '<p>Seu progresso fica guardado só neste navegador. Baixe uma cópia antes de limpar os dados dele ou para levar a outro aparelho.</p>'
     : ask ? `<p>Este aparelho tem progresso de outra conta. O que fazer ao entrar como <b>${esc(user.email || name)}</b>?</p><div class="row"><button class="btn primary" id="acc-only">Usar só o da conta</button><button class="btn soft" id="acc-join">Juntar os dois</button><button class="btn" id="acc-out">Cancelar</button></div><p class="small muted" style="margin:12px 0 0">“Usar só o da conta” tira deste aparelho o progresso que está aqui. Se ele não foi salvo na outra conta, baixe uma cópia antes.</p>`
-    : user ? `<div class="acc-who"><span aria-hidden="true">${esc(name[0].toUpperCase())}</span><div><b>${esc(name)}</b><br><span class="muted small">${esc(user.email && user.email !== name ? user.email : '')}</span></div></div><p role="status" class="${status === 'err' ? 'acc-err' : ''}">${esc(st)}</p><div class="row"><button class="btn soft" id="acc-sync" ${status === 'busy' ? 'disabled' : ''}>Salvar agora</button><button class="btn" id="acc-out">Sair</button></div>`
+    : user && stuck ? `<p class="acc-err" role="status">Não consegui salvar suas últimas mudanças na conta. Se sair agora, o que ainda não foi salvo será perdido.</p><div class="row"><button class="btn primary" id="acc-stay">Continuar conectado</button><button class="btn" id="acc-force">Sair mesmo assim</button></div>`
+    : user ? `<div class="acc-who"><span aria-hidden="true">${esc(name[0].toUpperCase())}</span><div><b>${esc(name)}</b><br><span class="muted small">${esc(user.email && user.email !== name ? user.email : '')}</span></div></div><p role="status" class="${status === 'err' ? 'acc-err' : ''}">${esc(st)}</p><div class="row"><button class="btn soft" id="acc-sync" ${status === 'busy' ? 'disabled' : ''}>Salvar agora</button><button class="btn" id="acc-out">Sair</button></div><p class="small muted" style="margin:12px 0 0">Ao sair, seu progresso, suas preferências e a partida aberta são tirados deste aparelho. O progresso e as preferências continuam na sua conta.</p>`
     : `<p>Entre para guardar cursos, táticas, meio-jogo e partidas na sua conta. O progresso fica igual no computador e no celular, mesmo se você limpar o navegador.</p><div class="row"><button class="btn primary" id="acc-in" ${fb && !busy ? '' : 'disabled'}>${busy ? 'Entrando…' : 'Entrar com Google'}</button></div><p class="small muted" style="margin:12px 0 0">O que você já fez aqui é somado ao que estiver na conta. O site recebe só seu nome, e-mail e foto do Google.</p>`;
   pop.innerHTML = `<div class="look-head"><b>Conta</b><button class="btn sm" id="acc-close">Fechar</button></div><h4>${user && !ask ? 'Conta conectada' : CONFIG ? 'Salvar na conta' : 'Seu progresso'}</h4>${msg}${top}
     <div class="acc-sep"></div><h4>Cópia em arquivo</h4><p>Guarda tudo em um arquivo. Ao restaurar, o conteúdo é somado ao que já está aqui.</p><div class="row"><button class="btn soft" id="acc-down">Baixar cópia</button><button class="btn" id="acc-up">Restaurar cópia</button><input type="file" id="acc-file" accept="application/json,.json" hidden></div>
@@ -196,7 +208,8 @@ function draw() {
     busy = false; draw();
   });
   on('acc-sync', () => sync());
-  on('acc-out', async () => { if (!ask) await sync(); ask = false; await fb.A.signOut(fb.auth); });
+  on('acc-out', async b => { b.disabled = true; note = ''; if (ask) { ask = false; await fb.A.signOut(fb.auth); return; } try { await signOut(false); } catch (e) { console.warn('sair', e); note = 'Não consegui sair. Tente de novo.'; ask = false; draw(); } });
+  on('acc-force', () => signOut(true)); on('acc-stay', () => { stuck = false; draw(); });
   on('acc-join', () => { ask = false; saveState({ uid: user.uid, on: true, vers: {}, base: {} }); sync(); });
   on('acc-only', () => { ask = false; [...Object.values(KEYS), GAMES].forEach(k => localStorage.removeItem(k)); saveState({ uid: user.uid, on: true, vers: {}, base: {} }); document.dispatchEvent(new CustomEvent('dataloaded')); sync(); });
   on('acc-down', download);
@@ -214,9 +227,9 @@ function draw() {
     } catch (e) { ask = false; console.warn('apagar conta', e); note = /popup/.test(e.code || '') ? 'Para apagar, confirme sua conta na janela do Google.' : 'Não consegui apagar a conta. Tente de novo.'; draw(); }
   });
 }
-btn.onclick = e => { e.stopPropagation(); setOpen(!open); };
+btn.onclick = () => setOpen(!open);
 back.onclick = () => setOpen(false);
-document.addEventListener('click', e => { if (open && e.isTrusted && e.target.isConnected && !wrap.contains(e.target)) setOpen(false); });
+document.addEventListener('click', e => { if (open && e.isTrusted && e.target.isConnected && !wrap.contains(e.target)) setOpen(false); }, true);
 document.addEventListener('keydown', e => { if (open && e.key === 'Escape') { setOpen(false); btn.focus(); } });
 if (CONFIG && loadState().on) load().catch(() => { status = 'off'; draw(); });
 window.__account = { sync, readLocal, state: () => ({ user: user && user.uid, status, ask, errTxt }), fb: () => fb };
