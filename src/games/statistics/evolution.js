@@ -1,6 +1,6 @@
 import { average } from '../../shared/collections.js';
 import { Ending, isImportant } from '../categories.js';
-import { MIN_GAMES_TO_JUDGE, hasResult, isLoss, pointsOf } from './results.js';
+import { MIN_GAMES_TO_JUDGE, hasResult, isFairSample, isLoss, pointsOf } from './results.js';
 
 const MAX_RESULTS = 40;
 const MAX_ANALYZED = 20;
@@ -11,8 +11,8 @@ export const Trend = Object.freeze({ BETTER: 1, SAME: 0, WORSE: -1 });
 
 const SHARES = [
   { name: 'No total', valueOf: pointsOf, includes: () => true, isHigherBetter: true },
-  { name: 'De brancas', valueOf: pointsOf, includes: game => game.color === 'w', isHigherBetter: true },
-  { name: 'De pretas', valueOf: pointsOf, includes: game => game.color === 'b', isHigherBetter: true },
+  { name: 'De brancas', valueOf: pointsOf, isColor: true, includes: game => game.color === 'w', isHigherBetter: true },
+  { name: 'De pretas', valueOf: pointsOf, isColor: true, includes: game => game.color === 'b', isHigherBetter: true },
   { name: 'Derrotas no tempo', valueOf: game => Number(isLoss(game) && game.end === Ending.TIME), includes: () => true, isHigherBetter: false },
 ];
 
@@ -23,7 +23,10 @@ const SHARES = [
 export function evolution(games, topics) {
   const withResult = splitInHalves(games.filter(hasResult), MAX_RESULTS);
   const analyzedGames = games.filter(game => game.r);
-  const analyzed = splitInHalves(analyzedGames, MAX_ANALYZED);
+  const halves = splitInHalves(analyzedGames, MAX_ANALYZED);
+  const isFair = !halves || isFairSample(games.slice(0, games.indexOf(halves.earlier[halves.earlier.length - 1]) + 1));
+  const analyzed = isFair ? halves : null;
+  const hasBothColors = new Set(games.map(({ color }) => color)).size > 1;
   const mistakeKinds = [
     { name: 'Erros importantes', includes: isImportant },
     ...topics.map(({ title, categories }) => ({ name: title, includes: mistake => categories.includes(mistake.cat) })),
@@ -32,7 +35,8 @@ export function evolution(games, topics) {
     resultsPerHalf: withResult ? withResult.recent.length : 0,
     analyzedPerHalf: analyzed ? analyzed.recent.length : 0,
     analyzedTotal: analyzedGames.length,
-    shares: withResult ? SHARES.map(share => compareShare(withResult, share)).filter(Boolean) : [],
+    isFair,
+    shares: withResult ? SHARES.filter(({ isColor }) => !isColor || hasBothColors).map(share => compareShare(withResult, share)).filter(Boolean) : [],
     rates: analyzed ? mistakeKinds.map(kind => compareRate(analyzed, kind)).filter(Boolean) : [],
   };
 }

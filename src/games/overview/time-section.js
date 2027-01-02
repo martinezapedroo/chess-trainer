@@ -26,15 +26,15 @@ const TIPS = [
   },
 ];
 
-export const timeAndResultPanel = ({ time, winning, endings }) => `<div class="panel"><h3>Tempo e resultado</h3>${timeSection(time)}<div id="gconv"></div>${winningSection(winning)}
+export const timeAndResultPanel = ({ time, winning, endings }) => `<div class="panel"><h3>Tempo e resultado</h3>${timeSection(time)}${winningSection(winning)}
     ${section('Como as partidas terminam', `<ul class="gfacts"><li>Vitórias: ${endingsText(endings.wins)}.</li><li>Derrotas: ${endingsText(endings.losses)}.</li></ul>`)}</div>`;
 
 function timeSection(time) {
   if (!time.losses && !time.gamesWithClock) return '';
   const tips = TIPS.filter(({ applies }) => applies(time)).slice(0, MAX_TIPS);
-  return `<div id="gtime"></div>${section('Gestão de tempo', `${lossesHtml(time)}
+  return section('Gestão de tempo', `${lossesHtml(time)}
       ${time.gamesWithClock ? clockHtml(time) : '<p class="small">Estas partidas não trazem o tempo de cada lance. As buscadas no Chess.com costumam trazer.</p>'}
-      ${tips.length ? `<div class="gcase"><b>O que fazer:</b> ${tips.map(({ text }) => text).join(' ')}</div>` : ''}`)}`;
+      ${tips.length ? `<div class="gcase"><b>O que fazer:</b> ${tips.map(({ text }) => text).join(' ')}</div>` : ''}`);
 }
 
 function lossesHtml({ losses, lossesOnTime, winsOnTime }) {
@@ -58,8 +58,12 @@ const remainingHtml = ({ games, mine, opponent }) => (games
 const quickMistakesHtml = ({ total, quick, lowOnTime }) => (total
   ? `<li>${quick} de ${pluralize(total, 'erro importante', 'erros importantes')} saíram em até 3 segundos${lowOnTime ? `, e ${lowOnTime} com menos de 10% do tempo no relógio` : ''}.</li>` : '');
 
-const winningSection = ({ total, won }) => section('Posições ganhas', total
-  ? `${meter('Viraram vitória', won, total, `${won} de ${total}`)}${smallSampleWarning(total, MIN_WINNING_POSITIONS, 'posição ganha', 'posições ganhas')}`
-  : '<p class="small">Nenhuma vantagem clara, de 3 peões ou mais, nas partidas analisadas.</p>');
+function winningSection(winning) {
+  if (!winning) return section('Posições ganhas', '<p class="small">Aparece quando vitórias e derrotas forem analisadas na mesma proporção.</p>');
+  const { total, won } = winning;
+  return section('Posições ganhas', total
+    ? `${meter('Viraram vitória', won, total, `${won} de ${total}`)}${smallSampleWarning(total, MIN_WINNING_POSITIONS, 'posição ganha', 'posições ganhas')}`
+    : '<p class="small">Nenhuma vantagem clara, de 3 peões ou mais, nas partidas analisadas.</p>');
+}
 
 const endingsText = endings => endings.map(({ ending, count }) => `${count} ${ENDING_PHRASES[ending]}`).join(', ') || 'nenhuma';

@@ -14,6 +14,7 @@ export const screen = {
   game: null,              // partida do relatório aberto
   reportOrigin: null,      // View.OVERVIEW quando o relatório foi aberto de lá
   featuredMistake: null,   // erro em destaque ao lado da lista de partidas
+  overviewFocus: { color: '', opening: '' }, // recorte do relatório geral
   openingOnBoard: '',      // abertura escolhida no relatório geral
   notes: [],               // avisos sobre as partidas enviadas
   isListExpanded: false,

@@ -23,7 +23,10 @@ function resultsHtml({ resultsPerHalf: count, shares }) {
   return `<p class="muted small" style="margin:0">Aproveitamento: as ${count} partidas mais recentes contra as ${count} anteriores.</p>${rowsHtml(shares, formatPercent)}`;
 }
 
-function mistakesHtml({ analyzedPerHalf: count, analyzedTotal, rates }, heldBackCount) {
+function mistakesHtml({ analyzedPerHalf: count, analyzedTotal, isFair, rates }, heldBackCount) {
+  if (!isFair) {
+    return `<p class="small" style="margin:10px 0 0">Para comparar os erros, falta analisar as vitórias: por enquanto o motor viu quase só derrotas.</p>${heldBackCount ? `<div class="row">${analyzeMoreButton(heldBackCount)}</div>` : ''}`;
+  }
   if (!count) {
     return `<p class="small" style="margin:10px 0 0">Para comparar os erros, são necessárias 16 partidas analisadas; você tem ${analyzedTotal}.</p>${heldBackCount ? `<div class="row">${analyzeMoreButton(heldBackCount)}</div>` : ''}`;
   }

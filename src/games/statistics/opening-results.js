@@ -8,7 +8,7 @@ const MIN_EVALUATIONS = 2;
 export const BAD_START = -80;
 export const GOOD_START = 80;
 const MIN_EVALUATIONS_TO_JUDGE = 4;
-const SCORE_GAP = 15;
+export const SCORE_GAP = 15;
 
 export const OTHER_OPENINGS = 'Outras';
 

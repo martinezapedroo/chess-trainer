@@ -74,8 +74,6 @@ function activityHtml() {
   return `<div class="panel"><h3>${analysisRun ? 'Analisando' : 'Minhas partidas'}</h3>${importing}${notesHtml()}${analysisRun ? runningHtml() : resumeHtml(waiting)}</div>`;
 }
 
-const runningHtml = () => `<div style="margin:16px 0 0" role="status"><span class="tc-prog"><span class="tbar" style="max-width:none"><i id="gbar" style="width:0"></i></span></span><div class="row" style="margin-top:6px"><span class="small muted" id="gbart" style="flex:1">Preparando o motor…</span><button class="btn sm" id="gstop">Parar</button></div></div>`;
-
 const resumeHtml = waiting => (waiting
   ? `<div class="row" style="margin-top:14px"><button class="btn primary" id="gresume">Continuar a análise (${pluralize(waiting, 'partida')})</button></div>` : '');
 
